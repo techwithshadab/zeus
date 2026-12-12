@@ -17,10 +17,10 @@ RUN pnpm build
 FROM node:22-bookworm-slim AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
-RUN groupadd --system --gid 10001 stoop && useradd --system --uid 10001 --gid stoop stoop
-COPY --from=build --chown=stoop:stoop /app/.next/standalone ./
-COPY --from=build --chown=stoop:stoop /app/.next/static ./.next/static
-COPY --from=build --chown=stoop:stoop /app/public ./public
-USER stoop
+RUN groupadd --system --gid 10001 zeus && useradd --system --uid 10001 --gid zeus zeus
+COPY --from=build --chown=zeus:zeus /app/.next/standalone ./
+COPY --from=build --chown=zeus:zeus /app/.next/static ./.next/static
+COPY --from=build --chown=zeus:zeus /app/public ./public
+USER zeus
 EXPOSE 3000
 CMD ["node", "server.js"]

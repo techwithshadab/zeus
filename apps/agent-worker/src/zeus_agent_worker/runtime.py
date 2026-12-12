@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Protocol
 
 from claude_agent_sdk import ClaudeAgentOptions
-from stoop_core.settings import ClaudeSettings, LimitsSettings, TavilySettings
+from zeus_core.settings import ClaudeSettings, LimitsSettings, TavilySettings
 
 
 @dataclass(frozen=True)
@@ -104,7 +104,7 @@ class ClaudeAgentSdkRuntime:
     async def stream(self, spec: AgentSpec, prompt: str) -> AsyncIterator[object]:
         from claude_agent_sdk import query
 
-        with tempfile.TemporaryDirectory(prefix="stoop-session-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="zeus-session-") as tmp:
             options = self.build_options(spec, Path(tmp))
             async for message in query(prompt=prompt, options=options):
                 yield message

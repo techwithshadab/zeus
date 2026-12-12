@@ -4,15 +4,15 @@
 # Role passwords come from the environment — never hard-coded.
 set -euo pipefail
 
-: "${STOOP_APP_DB_PASSWORD:?missing}"
-: "${STOOP_MCP_DB_PASSWORD:?missing}"
-: "${STOOP_PIPELINES_DB_PASSWORD:?missing}"
+: "${ZEUS_APP_DB_PASSWORD:?missing}"
+: "${ZEUS_MCP_DB_PASSWORD:?missing}"
+: "${ZEUS_PIPELINES_DB_PASSWORD:?missing}"
 
 psql -v ON_ERROR_STOP=1 \
   --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
-  -v app_pw="$STOOP_APP_DB_PASSWORD" \
-  -v mcp_pw="$STOOP_MCP_DB_PASSWORD" \
-  -v pipe_pw="$STOOP_PIPELINES_DB_PASSWORD" \
+  -v app_pw="$ZEUS_APP_DB_PASSWORD" \
+  -v mcp_pw="$ZEUS_MCP_DB_PASSWORD" \
+  -v pipe_pw="$ZEUS_PIPELINES_DB_PASSWORD" \
   -v db="$POSTGRES_DB" <<'SQL'
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS vector;
@@ -20,48 +20,48 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 -- Roles: one per writer
-CREATE ROLE stoop_app       LOGIN PASSWORD :'app_pw';
-CREATE ROLE stoop_mcp       LOGIN PASSWORD :'mcp_pw';
-CREATE ROLE stoop_pipelines LOGIN PASSWORD :'pipe_pw';
+CREATE ROLE zeus_app       LOGIN PASSWORD :'app_pw';
+CREATE ROLE zeus_mcp       LOGIN PASSWORD :'mcp_pw';
+CREATE ROLE zeus_pipelines LOGIN PASSWORD :'pipe_pw';
 
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 REVOKE CREATE ON DATABASE :"db" FROM PUBLIC;
-GRANT CONNECT ON DATABASE :"db" TO stoop_app, stoop_mcp, stoop_pipelines;
+GRANT CONNECT ON DATABASE :"db" TO zeus_app, zeus_mcp, zeus_pipelines;
 
--- Schemas and owners: Alembic (stoop_app) owns app/platform/ops;
--- dbt/dlt (stoop_pipelines) own raw/clean/serving/knowledge/insights.
-CREATE SCHEMA app       AUTHORIZATION stoop_app;
-CREATE SCHEMA platform  AUTHORIZATION stoop_app;
-CREATE SCHEMA ops       AUTHORIZATION stoop_app;
-CREATE SCHEMA raw       AUTHORIZATION stoop_pipelines;
-CREATE SCHEMA clean     AUTHORIZATION stoop_pipelines;
-CREATE SCHEMA serving   AUTHORIZATION stoop_pipelines;
-CREATE SCHEMA knowledge AUTHORIZATION stoop_pipelines;
-CREATE SCHEMA insights  AUTHORIZATION stoop_pipelines;
+-- Schemas and owners: Alembic (zeus_app) owns app/platform/ops;
+-- dbt/dlt (zeus_pipelines) own raw/clean/serving/knowledge/insights.
+CREATE SCHEMA app       AUTHORIZATION zeus_app;
+CREATE SCHEMA platform  AUTHORIZATION zeus_app;
+CREATE SCHEMA ops       AUTHORIZATION zeus_app;
+CREATE SCHEMA raw       AUTHORIZATION zeus_pipelines;
+CREATE SCHEMA clean     AUTHORIZATION zeus_pipelines;
+CREATE SCHEMA serving   AUTHORIZATION zeus_pipelines;
+CREATE SCHEMA knowledge AUTHORIZATION zeus_pipelines;
+CREATE SCHEMA insights  AUTHORIZATION zeus_pipelines;
 
 -- Extensions live in public; everyone needs to use their types/functions.
-GRANT USAGE ON SCHEMA public TO stoop_app, stoop_mcp, stoop_pipelines;
+GRANT USAGE ON SCHEMA public TO zeus_app, zeus_mcp, zeus_pipelines;
 
 -- MCP: read-only on AI-Ready layers only. No access to app (Resident data).
-GRANT USAGE ON SCHEMA serving, clean, knowledge TO stoop_mcp;
-ALTER DEFAULT PRIVILEGES FOR ROLE stoop_pipelines IN SCHEMA serving, clean, knowledge
-  GRANT SELECT ON TABLES TO stoop_mcp;
+GRANT USAGE ON SCHEMA serving, clean, knowledge TO zeus_mcp;
+ALTER DEFAULT PRIVILEGES FOR ROLE zeus_pipelines IN SCHEMA serving, clean, knowledge
+  GRANT SELECT ON TABLES TO zeus_mcp;
 
 -- App: reads AI-Ready layers + insights; owns its own schemas.
-GRANT USAGE ON SCHEMA serving, clean, knowledge, insights TO stoop_app;
-ALTER DEFAULT PRIVILEGES FOR ROLE stoop_pipelines IN SCHEMA serving, clean, knowledge, insights
-  GRANT SELECT ON TABLES TO stoop_app;
+GRANT USAGE ON SCHEMA serving, clean, knowledge, insights TO zeus_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE zeus_pipelines IN SCHEMA serving, clean, knowledge, insights
+  GRANT SELECT ON TABLES TO zeus_app;
 
 -- Pipelines: read app/ops for Watches, Civic Pulse aggregates, change events.
-GRANT USAGE ON SCHEMA app, ops, platform TO stoop_pipelines;
-ALTER DEFAULT PRIVILEGES FOR ROLE stoop_app IN SCHEMA app, ops, platform
-  GRANT SELECT ON TABLES TO stoop_pipelines;
+GRANT USAGE ON SCHEMA app, ops, platform TO zeus_pipelines;
+ALTER DEFAULT PRIVILEGES FOR ROLE zeus_app IN SCHEMA app, ops, platform
+  GRANT SELECT ON TABLES TO zeus_pipelines;
 -- Pipelines write detected Substantive Changes / Signals into ops.
-ALTER DEFAULT PRIVILEGES FOR ROLE stoop_app IN SCHEMA ops
-  GRANT INSERT, UPDATE ON TABLES TO stoop_pipelines;
+ALTER DEFAULT PRIVILEGES FOR ROLE zeus_app IN SCHEMA ops
+  GRANT INSERT, UPDATE ON TABLES TO zeus_pipelines;
 
 -- Dagster run/event storage: separate database owned by the pipelines role.
-CREATE DATABASE dagster OWNER stoop_pipelines;
+CREATE DATABASE dagster OWNER zeus_pipelines;
 SQL
 
-echo "stoop: extensions, schemas and roles created"
+echo "zeus: extensions, schemas and roles created"

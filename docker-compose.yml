@@ -1,15 +1,16 @@
-# Stoop — local / single-host deployment.
+# Zeus — local / single-host deployment.
 #
 # Profiles:  (db + redis always start)
 #   app            frontend, api, agent-worker, mcp-chicago-data
 #   data           dagster webserver + daemon (dlt + dbt pipelines)
 #   observability  self-hosted Langfuse v3 (web, worker, clickhouse, minio, postgres, redis)
 #   dev            mailpit (catches all outgoing email)
+#   quality        optional self-hosted SonarQube (see SONARQUBE_ENABLED)
 #
 # All configuration comes from .env (see .env.example). Each service receives
 # ONLY the variables it needs — least privilege (architecture §15.1).
 
-name: stoop
+name: zeus
 
 x-python-service: &python-service
   restart: unless-stopped
@@ -20,22 +21,22 @@ x-python-service: &python-service
   networks: [backend]
 
 x-runtime-env: &runtime-env
-  STOOP_ENV: ${STOOP_ENV:-local}
+  ZEUS_ENV: ${ZEUS_ENV:-local}
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
 
 services:
   # ---------------------------------------------------------------- core data
   db:
     build: ./infra/db
-    image: stoop/db:local
+    image: zeus/db:local
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-stoop}
-      POSTGRES_USER: ${POSTGRES_USER:-stoop_admin}
+      POSTGRES_DB: ${POSTGRES_DB:-zeus}
+      POSTGRES_USER: ${POSTGRES_USER:-zeus_admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make env}
-      STOOP_APP_DB_PASSWORD: ${STOOP_APP_DB_PASSWORD:?run make env}
-      STOOP_MCP_DB_PASSWORD: ${STOOP_MCP_DB_PASSWORD:?run make env}
-      STOOP_PIPELINES_DB_PASSWORD: ${STOOP_PIPELINES_DB_PASSWORD:?run make env}
+      ZEUS_APP_DB_PASSWORD: ${ZEUS_APP_DB_PASSWORD:?run make env}
+      ZEUS_MCP_DB_PASSWORD: ${ZEUS_MCP_DB_PASSWORD:?run make env}
+      ZEUS_PIPELINES_DB_PASSWORD: ${ZEUS_PIPELINES_DB_PASSWORD:?run make env}
     volumes: [db-data:/var/lib/postgresql/data]
     ports: ["127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"]
     healthcheck:
@@ -65,13 +66,13 @@ services:
     <<: *python-service
     profiles: [app]
     build: { context: ., dockerfile: apps/api/Dockerfile }
-    image: stoop/api:local
+    image: zeus/api:local
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
     environment:
       <<: *runtime-env
-      DATABASE_URL: postgresql://stoop_app:${STOOP_APP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-stoop}
+      DATABASE_URL: postgresql://zeus_app:${ZEUS_APP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-zeus}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       APP_SECRET_KEY: ${APP_SECRET_KEY:?run make env}
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?run make env}
@@ -81,7 +82,7 @@ services:
       SMTP_PORT: ${SMTP_PORT:-1025}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      EMAIL_FROM: ${EMAIL_FROM:-Stoop <no-reply@stoop.local>}
+      EMAIL_FROM: ${EMAIL_FROM:-Zeus <no-reply@zeus.local>}
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
       TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
@@ -99,9 +100,9 @@ services:
     <<: *python-service
     profiles: [app]
     build: { context: ., dockerfile: apps/agent-worker/Dockerfile }
-    image: stoop/agent-worker:local
+    image: zeus/agent-worker:local
     # Claude Code writes session state under $HOME; keep it ephemeral.
-    tmpfs: [/tmp, /home/stoop]
+    tmpfs: [/tmp, /home/zeus]
     depends_on:
       redis: { condition: service_healthy }
       mcp-chicago-data: { condition: service_healthy }
@@ -141,13 +142,13 @@ services:
     <<: *python-service
     profiles: [app]
     build: { context: ., dockerfile: services/mcp-chicago-data/Dockerfile }
-    image: stoop/mcp-chicago-data:local
+    image: zeus/mcp-chicago-data:local
     depends_on:
       db: { condition: service_healthy }
     # Read-only DB role; no Claude / Tavily keys.
     environment:
       <<: *runtime-env
-      DATABASE_URL: postgresql://stoop_mcp:${STOOP_MCP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-stoop}
+      DATABASE_URL: postgresql://zeus_mcp:${ZEUS_MCP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-zeus}
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?run make env}
       APP_SECRET_KEY: ${APP_SECRET_KEY:?run make env}
       SOCRATA_APP_TOKEN: ${SOCRATA_APP_TOKEN:-}
@@ -165,7 +166,7 @@ services:
   frontend:
     profiles: [app]
     build: ./apps/frontend
-    image: stoop/frontend:local
+    image: zeus/frontend:local
     restart: unless-stopped
     read_only: true
     tmpfs: [/tmp]
@@ -174,7 +175,7 @@ services:
     depends_on:
       api: { condition: service_healthy }
     environment:
-      STOOP_ENV: ${STOOP_ENV:-local}
+      ZEUS_ENV: ${ZEUS_ENV:-local}
       API_INTERNAL_URL: http://api:8000
       API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:8000}
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
@@ -186,16 +187,16 @@ services:
     <<: *python-service
     profiles: [data]
     build: { context: ., dockerfile: data/pipelines/Dockerfile }
-    image: stoop/pipelines:local
+    image: zeus/pipelines:local
     read_only: false  # dagster writes compute logs under DAGSTER_HOME
     depends_on:
       db: { condition: service_healthy }
     environment: &dagster-env
       <<: *runtime-env
-      DATABASE_URL: postgresql://stoop_pipelines:${STOOP_PIPELINES_DB_PASSWORD}@db:5432/${POSTGRES_DB:-stoop}
+      DATABASE_URL: postgresql://zeus_pipelines:${ZEUS_PIPELINES_DB_PASSWORD}@db:5432/${POSTGRES_DB:-zeus}
       DAGSTER_PG_HOST: db
-      DAGSTER_PG_USER: stoop_pipelines
-      DAGSTER_PG_PASSWORD: ${STOOP_PIPELINES_DB_PASSWORD:?run make env}
+      DAGSTER_PG_USER: zeus_pipelines
+      DAGSTER_PG_PASSWORD: ${ZEUS_PIPELINES_DB_PASSWORD:?run make env}
       DAGSTER_PG_DB: dagster
       SOCRATA_APP_TOKEN: ${SOCRATA_APP_TOKEN:-}
       CHICAGO_SOCRATA_DOMAIN: ${CHICAGO_SOCRATA_DOMAIN:-data.cityofchicago.org}
@@ -212,7 +213,7 @@ services:
   dagster-daemon:
     <<: *python-service
     profiles: [data]
-    image: stoop/pipelines:local
+    image: zeus/pipelines:local
     pull_policy: never  # built by dagster-webserver
     read_only: false
     depends_on:
@@ -345,17 +346,60 @@ services:
       NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:?run make env}
       AUTH_DISABLE_SIGNUP: "true"
       # Headless bootstrap: org, project and the API keys our services use.
-      LANGFUSE_INIT_ORG_ID: stoop
-      LANGFUSE_INIT_ORG_NAME: Stoop
-      LANGFUSE_INIT_PROJECT_ID: stoop
-      LANGFUSE_INIT_PROJECT_NAME: Stoop
+      LANGFUSE_INIT_ORG_ID: zeus
+      LANGFUSE_INIT_ORG_NAME: Zeus
+      LANGFUSE_INIT_PROJECT_ID: zeus
+      LANGFUSE_INIT_PROJECT_NAME: Zeus
       LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:?run make env}
       LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY:?run make env}
-      LANGFUSE_INIT_USER_EMAIL: ${LANGFUSE_INIT_USER_EMAIL:-admin@stoop.local}
-      LANGFUSE_INIT_USER_NAME: Stoop Admin
+      LANGFUSE_INIT_USER_EMAIL: ${LANGFUSE_INIT_USER_EMAIL:-admin@zeus.local}
+      LANGFUSE_INIT_USER_NAME: Zeus Admin
       LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_INIT_USER_PASSWORD:?run make env}
     ports: ["127.0.0.1:${LANGFUSE_PORT:-3030}:3000"]
     networks: [observability, backend]
+
+  # ---------------------------------------------------------------- quality profile (optional)
+  # Self-hosted SonarQube. Only needed when SONARQUBE_ENABLED=true and you are
+  # not using SonarCloud. First login: admin / admin (you will be asked to change it),
+  # then create a token and put it in SONAR_TOKEN.
+  sonarqube-db:
+    profiles: [quality]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: ${SONARQUBE_DB_PASSWORD:-sonar-local-only}
+      POSTGRES_DB: sonar
+    volumes: [sonarqube-db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sonar"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [quality]
+
+  sonarqube:
+    profiles: [quality]
+    image: sonarqube:community
+    restart: unless-stopped
+    depends_on:
+      sonarqube-db: { condition: service_healthy }
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonarqube-db:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: ${SONARQUBE_DB_PASSWORD:-sonar-local-only}
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+      - sonarqube-extensions:/opt/sonarqube/extensions
+      - sonarqube-logs:/opt/sonarqube/logs
+    ports: ["127.0.0.1:${SONARQUBE_PORT:-9000}:9000"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9000/api/system/status | grep -q '\"status\":\"UP\"'"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+    networks: [quality]
 
 # Network segmentation documents intent: only services on `egress` are meant to
 # reach the internet (Anthropic, Tavily, Socrata). Locally the networks are not
@@ -366,6 +410,7 @@ networks:
   backend: {}
   egress: {}
   observability: {}
+  quality: {}
 
 volumes:
   db-data: {}
@@ -374,3 +419,7 @@ volumes:
   langfuse-clickhouse-data: {}
   langfuse-clickhouse-logs: {}
   langfuse-minio-data: {}
+  sonarqube-db-data: {}
+  sonarqube-data: {}
+  sonarqube-extensions: {}
+  sonarqube-logs: {}

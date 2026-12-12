@@ -2,7 +2,7 @@
 
 Data tools (resolve_location, get_building_dossier, get_area_profile,
 query_dataset) arrive in slice 2. This server connects to Postgres with the
-read-only ``stoop_mcp`` role (serving/clean/knowledge only).
+read-only ``zeus_mcp`` role (serving/clean/knowledge only).
 """
 
 from __future__ import annotations
@@ -14,8 +14,8 @@ from fastmcp import FastMCP
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
-from stoop_core import logging as stoop_logging
-from stoop_core.settings import RuntimeSettings, SecuritySettings, load
+from zeus_core import logging as zeus_logging
+from zeus_core.settings import RuntimeSettings, SecuritySettings, load
 
 mcp = FastMCP(
     name="chicago-data",
@@ -55,7 +55,7 @@ class BearerTokenMiddleware(BaseHTTPMiddleware):
 
 def create_app():  # noqa: ANN201
     runtime = load(RuntimeSettings)
-    stoop_logging.configure("mcp-chicago-data", runtime.log_level)
+    zeus_logging.configure("mcp-chicago-data", runtime.log_level)
     security = load(SecuritySettings)
     app = mcp.http_app(path="/mcp")
     app.add_middleware(

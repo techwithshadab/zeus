@@ -22,7 +22,7 @@ export default async function Home() {
   const status = await apiStatus();
   return (
     <main id="main" className="mx-auto max-w-4xl px-4 py-12">
-      <h1 className="text-4xl font-semibold tracking-tight text-brick-dark">Stoop</h1>
+      <h1 className="text-4xl font-semibold tracking-tight text-brick-dark">Zeus</h1>
       <p className="mt-2 text-lg text-stone-700">Your neighbor who knows how Chicago works.</p>
 
       <form className="mt-8 flex gap-2" role="search" aria-label="Ask about an address">

@@ -1,7 +1,7 @@
-# Stoop
+# Zeus
 
 **Your neighbor who knows how Chicago works.** Unofficial, independent, free.
-Stoop is not affiliated with the City of Chicago.
+Zeus is not affiliated with the City of Chicago.
 
 - Domain glossary: [`CONTEXT.md`](CONTEXT.md) · context map: [`CONTEXT-MAP.md`](CONTEXT-MAP.md)
 - Architecture: [`docs/architecture.md`](docs/architecture.md) · use cases: [`docs/use-cases.md`](docs/use-cases.md)
@@ -36,7 +36,7 @@ secrets). Each container receives only the variables it needs: e.g. the
 agent-worker has **no database credentials** and the MCP server has **no
 Claude/Tavily keys**.
 
-`CLAUDE_AUTH_MODE=session` is refused unless `STOOP_ENV=local` (ADR-0001).
+`CLAUDE_AUTH_MODE=session` is refused unless `ZEUS_ENV=local` (ADR-0001).
 
 ## Layout
 
@@ -46,7 +46,7 @@ apps/api                FastAPI
 apps/agent-worker       Claude Agent SDK runtime (sandboxed: MCP tools only)
 services/mcp-chicago-data  FastMCP server over AI-Ready Datasets (read-only DB role)
 data/pipelines          Dagster + dlt + dbt
-packages/stoop-core     shared typed settings
+packages/zeus-core     shared typed settings
 modules/<module>        module.yaml, skills, prompts
 playbooks/              Signal → Playbook → Advisory definitions
 evals/                  eval suites (gate Module releases)

@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from stoop_api.main import create_app
+from zeus_api.main import create_app
 
 
 def test_healthz_and_meta(monkeypatch):

@@ -5,27 +5,27 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
 # Workspace manifests first (layer cache for dependencies)
 COPY pyproject.toml uv.lock ./
-COPY packages/stoop-core/pyproject.toml packages/stoop-core/
+COPY packages/zeus-core/pyproject.toml packages/zeus-core/
 COPY apps/api/pyproject.toml apps/api/
 COPY apps/agent-worker/pyproject.toml apps/agent-worker/
 COPY services/mcp-chicago-data/pyproject.toml services/mcp-chicago-data/
 COPY data/pipelines/pyproject.toml data/pipelines/
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev --package stoop-api --no-install-workspace
+    uv sync --frozen --no-dev --package zeus-api --no-install-workspace
 # Source
-COPY packages/stoop-core packages/stoop-core
+COPY packages/zeus-core packages/zeus-core
 COPY apps/api apps/api
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev --package stoop-api --no-editable
+    uv sync --frozen --no-dev --package zeus-api --no-editable
 
 # ---------- runtime ----------
 FROM python:3.13-slim-bookworm AS runtime
-RUN groupadd --system --gid 10001 stoop \
- && useradd --system --uid 10001 --gid stoop --create-home --home-dir /home/stoop stoop
-ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 HOME=/home/stoop PORT=8000
+RUN groupadd --system --gid 10001 zeus \
+ && useradd --system --uid 10001 --gid zeus --create-home --home-dir /home/zeus zeus
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 HOME=/home/zeus PORT=8000
 WORKDIR /app
-COPY --from=build --chown=stoop:stoop /app/.venv /app/.venv
+COPY --from=build --chown=zeus:zeus /app/.venv /app/.venv
 
-USER stoop
+USER zeus
 EXPOSE 8000
-CMD ["stoop-api"]
+CMD ["zeus-api"]

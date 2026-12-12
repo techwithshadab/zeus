@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import sys
 
-from stoop_core.settings import (
+from zeus_core.settings import (
     ClaudeSettings,
     ConfigError,
     LangfuseSettings,

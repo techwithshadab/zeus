@@ -1,13 +1,13 @@
 [project]
-name = "stoop"
+name = "zeus"
 version = "0.1.0"
-description = "Stoop — unofficial AI assistant for Chicago residents (workspace root)"
+description = "Zeus — unofficial AI assistant for Chicago residents (workspace root)"
 requires-python = ">=3.12,<3.14"
 dependencies = []
 
 [tool.uv.workspace]
 members = [
-    "packages/stoop-core",
+    "packages/zeus-core",
     "apps/api",
     "apps/agent-worker",
     "services/mcp-chicago-data",
@@ -15,7 +15,7 @@ members = [
 ]
 
 [tool.uv.sources]
-stoop-core = { workspace = true }
+zeus-core = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -23,6 +23,7 @@ dev = [
     "pytest-asyncio>=0.25",
     "ruff>=0.9",
     "httpx>=0.28",
+    "pytest-cov>=6.0",
 ]
 
 [tool.ruff]
@@ -32,6 +33,11 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
 ignore = ["S101"]
+
+[tool.coverage.run]
+source = ["packages", "apps", "services", "data/pipelines/src"]
+omit = ["*/tests/*"]
+relative_files = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

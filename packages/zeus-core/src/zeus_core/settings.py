@@ -1,4 +1,4 @@
-"""Typed, validated configuration for every Stoop service.
+"""Typed, validated configuration for every Zeus service.
 
 Design rules
 ------------
@@ -27,7 +27,7 @@ _SECRETS_DIR = "/run/secrets"
 
 def _base_config() -> SettingsConfigDict:
     return SettingsConfigDict(
-        env_file=os.environ.get("STOOP_ENV_FILE"),  # optional; compose passes env directly
+        env_file=os.environ.get("ZEUS_ENV_FILE"),  # optional; compose passes env directly
         extra="ignore",
         case_sensitive=False,
         secrets_dir=_SECRETS_DIR if Path(_SECRETS_DIR).is_dir() else None,
@@ -55,12 +55,12 @@ class ConfigError(RuntimeError):
 class RuntimeSettings(BaseSettings):
     model_config = _base_config()
 
-    stoop_env: Environment = Environment.LOCAL
+    zeus_env: Environment = Environment.LOCAL
     log_level: str = "INFO"
 
     @property
     def is_production(self) -> bool:
-        return self.stoop_env is Environment.PRODUCTION
+        return self.zeus_env is Environment.PRODUCTION
 
 
 class ClaudeSettings(BaseSettings):
@@ -68,7 +68,7 @@ class ClaudeSettings(BaseSettings):
 
     model_config = _base_config()
 
-    stoop_env: Environment = Environment.LOCAL
+    zeus_env: Environment = Environment.LOCAL
     claude_auth_mode: ClaudeAuthMode = ClaudeAuthMode.API_KEY
     claude_code_oauth_token: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
@@ -82,11 +82,11 @@ class ClaudeSettings(BaseSettings):
     @model_validator(mode="after")
     def _check_auth(self) -> Self:
         if self.claude_auth_mode is ClaudeAuthMode.SESSION:
-            if self.stoop_env is not Environment.LOCAL:
+            if self.zeus_env is not Environment.LOCAL:
                 raise ValueError(
-                    "CLAUDE_AUTH_MODE=session is only allowed when STOOP_ENV=local. "
+                    "CLAUDE_AUTH_MODE=session is only allowed when ZEUS_ENV=local. "
                     "Use CLAUDE_AUTH_MODE=api_key with ANTHROPIC_API_KEY for "
-                    f"STOOP_ENV={self.stoop_env.value} (ADR-0001)."
+                    f"ZEUS_ENV={self.zeus_env.value} (ADR-0001)."
                 )
             if not _present(self.claude_code_oauth_token):
                 raise ValueError(
@@ -186,7 +186,7 @@ class LangfuseSettings(BaseSettings):
 class SecuritySettings(BaseSettings):
     model_config = _base_config()
 
-    stoop_env: Environment = Environment.LOCAL
+    zeus_env: Environment = Environment.LOCAL
     app_secret_key: SecretStr
     internal_service_token: SecretStr
 
@@ -221,7 +221,7 @@ class EmailSettings(BaseSettings):
     smtp_port: int = 1025
     smtp_user: str | None = None
     smtp_password: SecretStr | None = None
-    email_from: str = "Stoop <no-reply@stoop.local>"
+    email_from: str = "Zeus <no-reply@zeus.local>"
 
 
 # --------------------------------------------------------------------------- helpers

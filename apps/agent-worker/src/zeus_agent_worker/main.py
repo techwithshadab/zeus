@@ -9,8 +9,8 @@ import os
 import sys
 
 from fastapi import FastAPI
-from stoop_core import logging as stoop_logging
-from stoop_core.settings import (
+from zeus_core import logging as zeus_logging
+from zeus_core.settings import (
     ClaudeSettings,
     ConfigError,
     LangfuseSettings,
@@ -20,14 +20,14 @@ from stoop_core.settings import (
     load,
 )
 
-from stoop_agent_worker.runtime import ClaudeAgentSdkRuntime
+from zeus_agent_worker.runtime import ClaudeAgentSdkRuntime
 
 
 def create_app() -> FastAPI:
     runtime_cfg = load(RuntimeSettings)
-    log = stoop_logging.configure("agent-worker", runtime_cfg.log_level)
+    log = zeus_logging.configure("agent-worker", runtime_cfg.log_level)
 
-    # Fail fast: refuses CLAUDE_AUTH_MODE=session outside STOOP_ENV=local.
+    # Fail fast: refuses CLAUDE_AUTH_MODE=session outside ZEUS_ENV=local.
     claude = load(ClaudeSettings)
     tavily = load(TavilySettings)
     limits = load(LimitsSettings)
@@ -36,14 +36,14 @@ def create_app() -> FastAPI:
 
     log.info(
         "agent-worker ready env=%s auth_mode=%s tavily=%s langfuse=%s pool=%s",
-        runtime_cfg.stoop_env.value,
+        runtime_cfg.zeus_env.value,
         claude.claude_auth_mode.value,
         "configured" if agent_runtime.tavily_endpoint() else "missing",
         "on" if langfuse.active else "off",
         limits.agent_worker_pool_size,
     )
 
-    app = FastAPI(title="Stoop agent-worker", docs_url=None, redoc_url=None)
+    app = FastAPI(title="Zeus agent-worker", docs_url=None, redoc_url=None)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, object]:

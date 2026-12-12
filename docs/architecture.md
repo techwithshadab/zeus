@@ -1,4 +1,4 @@
-# Architecture & Flow — Stoop (unofficial Chicago resident assistant)
+# Architecture & Flow — Zeus (unofficial Chicago resident assistant)
 
 > **Status:** Agreed in the grilling session on 2026-12-12. Domain terms are defined in [`/CONTEXT.md`](../CONTEXT.md), use cases in [`use-cases.md`](./use-cases.md), and decisions in [`adr/`](./adr/).
 
@@ -182,7 +182,7 @@ Home (address search plus Journey cards) → Journey workspace (chat on one side
 - Legal and program knowledge sources have an **expiry date**: when it passes, they become Degraded until reviewed.
 
 ### 15.10 Not the City
-- **Name: Stoop.** Tagline: "Your neighbor who knows how Chicago works. Unofficial, independent, free." **Operator:** the project owner (accountable owner) for now, shown in the footer and on the transparency page; a nonprofit or fiscal sponsor later. Counsel reviews the Data Portal indemnity before public launch. Name and trademark clearance check is pending.
+- **Name: Zeus.** Tagline: "Your neighbor who knows how Chicago works. Unofficial, independent, free." **Operator:** the project owner (accountable owner) for now, shown in the footer and on the transparency page; a nonprofit or fiscal sponsor later. Counsel reviews the Data Portal indemnity before public launch. Name and trademark clearance check is pending.
 - A persistent banner: **"Unofficial. Not affiliated with the City of Chicago."** The Data Portal terms-of-use disclaimer is shown verbatim. No City seal (Municipal Code §1-8-100), no City-style branding, no .gov-like domain.
 - Each source's license (CDP indemnity, CTA, Cook County) must be reviewed by counsel before public launch.
 

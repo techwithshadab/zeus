@@ -1,4 +1,4 @@
-"""Stoop API — slice 0: configuration, health and readiness."""
+"""Zeus API — slice 0: configuration, health and readiness."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from fastapi import FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
-from stoop_core import logging as stoop_logging
-from stoop_core.settings import (
+from zeus_core import logging as zeus_logging
+from zeus_core.settings import (
     DatabaseSettings,
     RedisSettings,
     RuntimeSettings,
@@ -42,7 +42,7 @@ class ApiConfig:
 
 def create_app(config: ApiConfig | None = None) -> FastAPI:
     cfg = config or ApiConfig.from_env()
-    log = stoop_logging.configure("api", cfg.runtime.log_level)
+    log = zeus_logging.configure("api", cfg.runtime.log_level)
 
     state: dict[str, object] = {}
 
@@ -51,13 +51,13 @@ def create_app(config: ApiConfig | None = None) -> FastAPI:
         engine: AsyncEngine = create_async_engine(cfg.db.sqlalchemy_url, pool_pre_ping=True)
         rds = aioredis.from_url(cfg.redis.redis_url.get_secret_value())
         state.update(engine=engine, redis=rds)
-        log.info("api started env=%s", cfg.runtime.stoop_env.value)
+        log.info("api started env=%s", cfg.runtime.zeus_env.value)
         yield
         await rds.aclose()
         await engine.dispose()
 
     app = FastAPI(
-        title="Stoop API",
+        title="Zeus API",
         version="0.1.0",
         lifespan=lifespan,
         docs_url=None if cfg.runtime.is_production else "/docs",
@@ -98,10 +98,10 @@ def create_app(config: ApiConfig | None = None) -> FastAPI:
     @app.get("/v1/meta", tags=["meta"])
     async def meta() -> dict[str, object]:
         return {
-            "product": "Stoop",
+            "product": "Zeus",
             "official": False,
             "disclaimer": "Unofficial. Not affiliated with the City of Chicago.",
-            "environment": cfg.runtime.stoop_env.value,
+            "environment": cfg.runtime.zeus_env.value,
         }
 
     return app
@@ -111,7 +111,7 @@ def run() -> None:
     import uvicorn
 
     uvicorn.run(
-        "stoop_api.main:create_app",
+        "zeus_api.main:create_app",
         factory=True,
         host="0.0.0.0",  # noqa: S104 — inside container
         port=int(os.environ.get("PORT", "8000")),

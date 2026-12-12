@@ -1,10 +1,10 @@
 [project]
-name = "stoop-agent-worker"
+name = "zeus-agent-worker"
 version = "0.1.0"
-description = "Stoop agent runtime pool (Claude Agent SDK), sandboxed, MCP-only tools"
+description = "Zeus agent runtime pool (Claude Agent SDK), sandboxed, MCP-only tools"
 requires-python = ">=3.12,<3.14"
 dependencies = [
-    "stoop-core",
+    "zeus-core",
     "claude-agent-sdk>=0.2",
     "langfuse>=3.0",
     "redis>=5.2",
@@ -13,11 +13,11 @@ dependencies = [
 ]
 
 [project.scripts]
-stoop-agent-worker = "stoop_agent_worker.main:run"
+zeus-agent-worker = "zeus_agent_worker.main:run"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/stoop_agent_worker"]
+packages = ["src/zeus_agent_worker"]

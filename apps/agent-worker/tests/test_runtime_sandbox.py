@@ -1,11 +1,11 @@
 from pathlib import Path
 
-from stoop_agent_worker.runtime import AgentSpec, ClaudeAgentSdkRuntime, McpEndpoint
-from stoop_core.settings import ClaudeSettings, LimitsSettings, TavilySettings, load
+from zeus_agent_worker.runtime import AgentSpec, ClaudeAgentSdkRuntime, McpEndpoint
+from zeus_core.settings import ClaudeSettings, LimitsSettings, TavilySettings, load
 
 
 def _runtime(monkeypatch) -> ClaudeAgentSdkRuntime:
-    monkeypatch.setenv("STOOP_ENV", "local")
+    monkeypatch.setenv("ZEUS_ENV", "local")
     monkeypatch.setenv("CLAUDE_AUTH_MODE", "api_key")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
     monkeypatch.setenv("TAVILY_API_KEY", "tvly-test")

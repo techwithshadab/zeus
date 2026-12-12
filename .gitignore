@@ -34,3 +34,6 @@ data/pipelines/dbt_project/dbt_packages/
 .DS_Store
 .idea/
 .vscode/
+coverage.xml
+.scannerwork/
+.env.bak*
