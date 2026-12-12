@@ -26,6 +26,7 @@ from zeus_data.models import (
     Sr311ByType,
     TaxpayerOfRecord,
 )
+from zeus_data.modes import data_mode
 
 #: Anti-retaliation floor (contracts §2). The pipeline omits smaller counts; we re-check.
 SR311_MIN_COUNT = 3
@@ -48,6 +49,7 @@ def _sr311(counts: Any) -> Sr311ByType:
     return Sr311ByType(counts=dict(sorted(safe.items(), key=lambda kv: (-kv[1], kv[0]))))
 
 
+@data_mode("get_building_dossier")
 @guarded
 def get_building_dossier(
     conn: Connection,

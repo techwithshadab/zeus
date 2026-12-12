@@ -25,6 +25,7 @@ from zeus_data.models import (
     CitywideMetric,
     CrimeFactRow,
 )
+from zeus_data.modes import data_mode
 
 COMMUNITY_AREA_RANGE = range(1, 78)
 
@@ -68,6 +69,7 @@ def _context_field(metric: str) -> str | None:
     return None
 
 
+@data_mode("get_area_profile")
 @guarded
 def get_area_profile(
     conn: Connection, community_area_number: int, *, timeout_seconds: float | None = None
@@ -128,6 +130,7 @@ def get_area_profile(
     )
 
 
+@data_mode("get_area_crime_facts")
 @guarded
 def get_area_crime_facts(
     conn: Connection, community_area_number: int, *, timeout_seconds: float | None = None

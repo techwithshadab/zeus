@@ -143,6 +143,23 @@ class SocrataSettings(BaseSettings):
         return self
 
 
+class DataMode(StrEnum):
+    """Where the data tools read from (ADR-0008)."""
+
+    AUTO = "auto"  # warehouse when its tables exist and are fresh, else live Socrata
+    WAREHOUSE = "warehouse"  # serving.* tables only (pre-built by the pipeline)
+    LIVE = "live"  # Socrata portals directly, in real time
+
+
+class DataModeSettings(BaseSettings):
+    """``DATA_MODE`` switch for the zeus-data tools (api + mcp-chicago-data)."""
+
+    model_config = _base_config()
+
+    data_mode: DataMode = DataMode.LIVE
+    data_live_cache_seconds: int = Field(600, ge=0)
+
+
 class DatabaseSettings(BaseSettings):
     """A single Postgres connection for one *role*.
 

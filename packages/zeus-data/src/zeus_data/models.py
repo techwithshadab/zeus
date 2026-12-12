@@ -49,6 +49,11 @@ class _Result(_Model):
         description="True when any dataset this result depends on is not `fresh`. "
         "Answers built on a degraded result must say so."
     )
+    source_mode: Literal["warehouse", "live"] | None = Field(
+        default=None,
+        description="`warehouse`: Zeus's pre-built, quality-checked tables. `live`: fetched just "
+        "now from the official City/County open-data portal (DATA_MODE, ADR-0008).",
+    )
 
 
 class ErrorDetail(_Model):

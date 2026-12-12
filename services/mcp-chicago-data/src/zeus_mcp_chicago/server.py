@@ -49,6 +49,7 @@ from zeus_data import (
     resolve_location,
 )
 from zeus_data.models import ErrorDetail, InsuranceProvidersResult, LiveConditionsResult
+from zeus_data.modes import is_mode_dispatched, needs_connection
 from zeus_data.registry import LIVE_QUERY_ALLOWLIST
 
 mcp = FastMCP(
@@ -100,6 +101,8 @@ def _dump(result: BaseModel) -> dict[str, Any]:
 
 async def _run_db(fn: Callable[..., BaseModel], *args: Any, **kwargs: Any) -> dict[str, Any]:
     def call() -> BaseModel:
+        if not needs_connection(fn):  # DATA_MODE=live: Socrata only (ADR-0008)
+            return fn(None, *args, timeout_seconds=_timeout(), **kwargs)
         try:
             engine = _engine()
         except Exception:  # noqa: BLE001 — misconfiguration must still be an error value
@@ -110,6 +113,8 @@ async def _run_db(fn: Callable[..., BaseModel], *args: Any, **kwargs: Any) -> di
             with read_connection(engine) as conn:
                 return fn(conn, *args, timeout_seconds=_timeout(), **kwargs)
         except Exception:  # noqa: BLE001 — e.g. connection refused before fn's guard
+            if is_mode_dispatched(fn):  # DATA_MODE=auto: no warehouse => live
+                return fn(None, *args, timeout_seconds=_timeout(), **kwargs)
             return ErrorResult(
                 error=ErrorDetail(
                     code="database_error", message="The data store is unavailable right now."

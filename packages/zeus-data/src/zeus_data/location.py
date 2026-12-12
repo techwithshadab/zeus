@@ -19,6 +19,7 @@ from zeus_data._common import (
     load_health,
 )
 from zeus_data.models import CommunityAreaRef, LocationCandidate, ResolveLocationResult
+from zeus_data.modes import data_mode
 
 MAX_CANDIDATES = 5
 MAX_QUERY_LEN = 200
@@ -304,6 +305,7 @@ def _resolve_coords(
 # --------------------------------------------------------------------------- public
 
 
+@data_mode("resolve_location")
 @guarded
 def resolve_location(
     conn: Connection, query: str, *, timeout_seconds: float | None = None

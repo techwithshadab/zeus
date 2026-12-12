@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, Path, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.engine import Connection, Engine
-from zeus_core.settings import DatabaseSettings, LimitsSettings, load
+from zeus_core.settings import DatabaseSettings, DataMode, LimitsSettings, load
 from zeus_data import (
     AreaProfileResult,
     BuildingDossierResult,
@@ -32,9 +32,9 @@ from zeus_data import (
     get_insurance_providers,
     get_live_conditions,
     list_dataset_health,
-    read_connection,
     resolve_location,
 )
+from zeus_data.modes import current_mode
 
 router = APIRouter(prefix="/v1", tags=["data"])
 
@@ -61,10 +61,24 @@ def tool_timeout_seconds() -> float:
     return float(load(LimitsSettings).tool_timeout_seconds)
 
 
-def get_data_connection() -> Iterator[Connection]:
-    """One read-only transaction per request (override in tests)."""
-    with read_connection(_engine()) as conn:
-        yield conn
+def get_data_connection() -> Iterator[Connection | None]:
+    """One read-only transaction per request (override in tests).
+
+    With DATA_MODE=live/auto an unreachable warehouse yields ``None``: the mode-dispatched
+    functions then read Socrata live (ADR-0008); DB-only routes return an error value.
+    """
+    try:
+        conn = _engine().connect()
+    except Exception:
+        if current_mode() is DataMode.WAREHOUSE:
+            raise
+        yield None
+        return
+    with conn:
+        try:
+            yield conn
+        finally:
+            conn.rollback()
 
 
 DataConn = Annotated[Connection, Depends(get_data_connection)]
@@ -199,7 +213,7 @@ def area_report(
     """
     t = tool_timeout_seconds()
     profile = _as_dict(get_area_profile(conn, community_area_number, timeout_seconds=t))
-    if "error" in profile:
+    if "error" in profile and conn is not None:
         conn.rollback()  # a failed part must not poison the next one (InFailedSqlTransaction)
     live = _as_dict(get_live_conditions(conn, community_area_number, zip, timeout_seconds=t))
     return {

@@ -16,6 +16,9 @@ import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL, Connection, Engine, make_url
 
+# DB tests exercise the warehouse queries; live-mode tests override the mode explicitly.
+os.environ.setdefault("DATA_MODE", "warehouse")
+
 TEST_DB = "zeus_test"
 FIXTURE_SQL = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "serving.sql"
 

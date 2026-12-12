@@ -130,5 +130,19 @@ REQUIRED: dict[str, tuple[str, ...]] = {
 }
 
 
+#: Socrata "computed region" boundary layers (DATA_MODE=live only). Not citable sources and not
+#: in ``DATASETS``: they map a ``:@computed_region_<id>`` value on City rows back to a Community
+#: Area number for datasets that carry no ``community_area`` column (e.g. Building Violations).
+COMPUTED_REGIONS: dict[str, Dataset] = {
+    "community_areas": Dataset(
+        "chi_community_areas_region",
+        "vrxf-vc4k",
+        Portal.CHICAGO,
+        "Community Areas (computed region)",
+        live_query=False,
+    ),
+}
+
+
 def get(key: str) -> Dataset:
     return DATASETS[key]

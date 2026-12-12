@@ -89,13 +89,19 @@ services:
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
       TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER:-}
       SENTRY_DSN: ${SENTRY_DSN:-}
+      # Data tools source (ADR-0008); live needs the Socrata token + egress.
+      DATA_MODE: ${DATA_MODE:-live}
+      DATA_LIVE_CACHE_SECONDS: ${DATA_LIVE_CACHE_SECONDS:-600}
+      SOCRATA_APP_TOKEN: ${SOCRATA_APP_TOKEN:-}
+      CHICAGO_SOCRATA_DOMAIN: ${CHICAGO_SOCRATA_DOMAIN:-data.cityofchicago.org}
+      COOK_COUNTY_SOCRATA_DOMAIN: ${COOK_COUNTY_SOCRATA_DOMAIN:-datacatalog.cookcountyil.gov}
     ports: ["${API_PORT:-8000}:8000"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/healthz')"]
       interval: 10s
       timeout: 5s
       retries: 10
-    networks: [backend, frontend]
+    networks: [backend, frontend, egress]
 
   agent-worker:
     <<: *python-service
@@ -157,6 +163,8 @@ services:
       CHICAGO_SOCRATA_DOMAIN: ${CHICAGO_SOCRATA_DOMAIN:-data.cityofchicago.org}
       COOK_COUNTY_SOCRATA_DOMAIN: ${COOK_COUNTY_SOCRATA_DOMAIN:-datacatalog.cookcountyil.gov}
       TOOL_TIMEOUT_SECONDS: ${TOOL_TIMEOUT_SECONDS:-15}
+      DATA_MODE: ${DATA_MODE:-live}
+      DATA_LIVE_CACHE_SECONDS: ${DATA_LIVE_CACHE_SECONDS:-600}
     ports: ["127.0.0.1:${MCP_PORT:-8100}:8100"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8100/healthz')"]
