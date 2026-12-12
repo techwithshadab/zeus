@@ -1,4 +1,4 @@
-# Use Case Catalog — Zeus (unofficial Chicago resident assistant)
+# Use Case Catalog — Zeus
 
 > **Status:** Housing has been reviewed (city operations, business/technology and policy expert reviews on 2026-12-12; see [`review-2026-12-12.md`](./review-2026-12-12.md)). Items marked **⚑** wait on a pending decision.
 > Rollout order: **Housing first, in depth.** Other Modules are onboarded one at a time, each in depth.

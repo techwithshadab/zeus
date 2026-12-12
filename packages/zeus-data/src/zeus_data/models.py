@@ -300,3 +300,57 @@ class DatasetHealthRow(_Model):
 
 class DatasetHealthResult(_Result):
     datasets: list[DatasetHealthRow]
+
+
+# --------------------------------------------------------------------------- live conditions
+LiveTopic = Literal[
+    "radon",
+    "air_quality",
+    "weather_alerts",
+    "flooding",
+    "extreme_temperature",
+    "utility_outages",
+    "insurance_costs",
+]
+RiskLevel = Literal["low", "moderate", "high", "unknown"]
+
+
+class LiveSource(_Model):
+    title: str
+    url: str
+    trust_level: Literal["official", "vetted", "news", "web"]
+    published_at: datetime | None = None
+
+
+class LiveMetric(_Model):
+    name: str
+    value: float
+    unit: str | None = None
+
+
+class LiveCondition(_Model):
+    topic: LiveTopic
+    scope: Literal["community_area", "zip", "citywide"] = Field(
+        description="Which scope this row came from (most specific available is used)."
+    )
+    headline: str
+    summary: str
+    level: RiskLevel = Field(
+        description="Set only by explicit numeric rules (contracts §5); otherwise 'unknown'."
+    )
+    metric: LiveMetric | None = None
+    sources: list[LiveSource]
+    retrieved_at: datetime
+    expired: bool = Field(description="True when past its refresh window (treat as stale).")
+
+
+class LiveLocation(_Model):
+    community_area_number: int | None
+    community_area_name: str | None
+    zip: str | None
+
+
+class LiveConditionsResult(_Result):
+    location: LiveLocation
+    conditions: list[LiveCondition]
+    live: Literal[True] = True

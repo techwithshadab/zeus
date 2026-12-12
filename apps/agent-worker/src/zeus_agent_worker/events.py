@@ -10,7 +10,13 @@ Outcome = Literal["resolved", "escalated", "emergency"]
 RiskTier = Literal["T1", "T2", "T3"]
 Stage = Literal["safety", "routing", "tools", "writing", "verifying"]
 PanelType = Literal[
-    "building_dossier", "area_profile", "area_crime_facts", "checklist", "escalation"
+    "building_dossier",
+    "area_profile",
+    "area_crime_facts",
+    "live_conditions",
+    "checklist",
+    "escalation",
+    "next_step",
 ]
 TrustLevel = Literal["official", "vetted", "news", "web"]
 

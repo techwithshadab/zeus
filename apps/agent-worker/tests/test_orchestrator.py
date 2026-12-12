@@ -137,7 +137,7 @@ async def test_t3_streams_live_with_panel_and_citation():
     assert rt.calls == ["concierge", "module_agent"]
     assert "panel" in names and names.index("panel") < names.index("token")
     text = "".join(e.data["text"] for e in evs if e.event == "token")
-    assert text.strip() == "This building has 2 open violations [1]."
+    assert text.strip() == "This building has 2 open violations [^c1]."
     cites = [e.data for e in evs if e.event == "citation"]
     assert cites == [
         {

@@ -186,3 +186,54 @@ Anonymous Residents are identified by an httpOnly signed cookie `zeus_rid` lasti
 
 The frontend must work against a **mock implementation** of all of the above when
 `NEXT_PUBLIC_MOCK_API=true`. Fixtures live in `apps/frontend/src/mocks/`.
+
+### 4.1 Panel payloads and footnotes (resolved 2026-12-12)
+
+- A `panel` event's `data` is **exactly** the zeus-data result object (the same JSON the read endpoints return). For example, `building_dossier` = `BuildingDossierResult` (`{building, parcel, message, citations, data_health, degraded}`), `area_profile` = `AreaProfileResult` (`{profile, citywide_context, …}`), and `area_crime_facts` = `AreaCrimeFactsResult` (`{community_area_number, rows, caveat, cpd_data_url, …}`).
+- `taxpayer_of_record` = `{label: "Taxpayer of record", value, explanation, source_dataset_key}`. `sr311_12m_by_type` = `{label, counts: {sr_type: n}, note}`.
+- `GET /v1/datasets/health` → `{datasets: [...], citations, data_health, degraded}`.
+- **Footnotes:** answer text marks a citation inline as `[^<citation id>]` (e.g. `[^c1]`). The matching `citation` event may arrive after the token that references it.
+- `checklist` data: `{title, items: [{id, text, detail?, done?, citation_ids?}]}`.
+- `escalation` data (Handoff Packet): `{title?, party: {name, kind?, phone?, url?, hours?}, jurisdiction?, request_type?, location?, description, already_tried?, attachments?, what_happens_next}`.
+- `next_step` data (the **bolt of clarity**: the single most important action, shown first): `{title, detail, action: {label, url | null} | null}`.
+- `live_conditions` data: see §5.
+
+## 5. Live conditions via Tavily (radon and other live parameters)
+
+**Topics:** `radon`, `air_quality`, `weather_alerts`, `flooding`, `extreme_temperature`, `utility_outages`, `insurance_costs`.
+
+**How it flows:**
+
+```
+Dagster schedule (per topic cadence)
+  → Tavily Search/Extract, restricted to an allowlist of domains per topic
+  → normalise (headline, cited summary, sources; level only from the structured NWS API)
+  → serving.live_conditions (provenance, retrieved_at, trust level)
+  → zeus-data get_live_conditions
+  → MCP tool + GET /v1/areas/{n}/live-conditions
+  → panel "live_conditions"
+```
+
+| Topic | Source | Cadence | Level |
+|---|---|---|---|
+| radon | **Tavily** (iema.illinois.gov, epa.gov, idph.illinois.gov) | monthly | always `unknown` (cited summary only) |
+| air_quality | **Tavily** (airnow.gov, epa.gov) | hourly | always `unknown` (future: AirNow API → AQI bands) |
+| utility_outages | **Tavily** (comed.com, peoplesgasdelivery.com) | 15 min | always `unknown` |
+| insurance_costs | **Tavily** (insurance.illinois.gov, naic.org, chicagotribune.com, suntimes.com) | monthly | always `unknown`; "averages, not quotes" |
+| weather_alerts | **NWS alerts API** (`api.weather.gov/alerts/active?zone=ILC031`) | 15 min | Warning/Emergency → high · Advisory/Watch/Statement → moderate · none → low |
+| extreme_temperature | NWS (heat/cold/wind chill/freeze events) | hourly | as above |
+| flooding | NWS (flood events) | daily | as above |
+
+**Why levels are `unknown` for Tavily topics:** the first real run showed that reading risk levels out of free web text is unsafe. An unrelated "72%" was read as a radon rate, and a page describing warning criteria was read as an active warning. Levels therefore come **only** from structured official APIs.
+
+### `serving.live_conditions`
+`scope text check (scope in ('community_area','zip','citywide')), scope_key text, topic text, headline text,
+summary text, level text check (level in ('low','moderate','high','unknown')), metric_name text null,
+metric_value float8 null, metric_unit text null, sources jsonb,   -- [{title, url, trust_level, published_at}]
+retrieved_at timestamptz, expires_at timestamptz, primary key (scope, scope_key, topic)`
+
+### `get_live_conditions(community_area_number: int | None, zip: str | None, topics: list[str] | None)`
+Returns `{location: {community_area_number, community_area_name, zip}, conditions: [{topic, headline, summary, level, metric: {name, value, unit} | null, sources, retrieved_at}], citations, data_health, degraded: true, live: true}`.
+Lookup falls back from the most specific scope to citywide. Rows past `expires_at` are flagged `degraded`.
+
+**Rules:** live web data is always `degraded: true, live: true` and is shown with `retrieved_at` and its sources. Life-safety topics (weather alerts, extreme temperature) **link to the official alert and never replace it** (Q19). Tavily is never called from the browser, the API or the MCP server. It is called by the agent-worker (live Q&A) and by Dagster (scheduled live conditions, Web Watches, knowledge ingestion). See `docs/architecture/high-level.md` §Tavily.

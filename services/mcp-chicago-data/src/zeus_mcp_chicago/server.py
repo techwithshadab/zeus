@@ -41,12 +41,13 @@ from zeus_data import (
     get_area_crime_facts,
     get_area_profile,
     get_building_dossier,
+    get_live_conditions,
     list_dataset_health,
     query_dataset,
     read_connection,
     resolve_location,
 )
-from zeus_data.models import ErrorDetail
+from zeus_data.models import ErrorDetail, LiveConditionsResult
 from zeus_data.registry import LIVE_QUERY_ALLOWLIST
 
 mcp = FastMCP(
@@ -224,6 +225,42 @@ async def get_area_profile_tool(
     Do NOT use for a specific building (use get_building_dossier) or for crime questions.
     """
     return await _run_db(get_area_profile, community_area_number)
+
+
+@mcp.tool(
+    name="get_live_conditions",
+    output_schema=_schema(LiveConditionsResult),
+    annotations={"readOnlyHint": True, "idempotentHint": True, "openWorldHint": False},
+)
+async def get_live_conditions_tool(
+    community_area_number: Annotated[
+        int | None, Field(ge=1, le=77, description="Community Area number from resolve_location.")
+    ] = None,
+    zip: Annotated[  # noqa: A002 — name matches the contract
+        str | None, Field(description="5-digit Chicago ZIP (606xx), if known.")
+    ] = None,
+    topics: Annotated[
+        list[str] | None,
+        Field(
+            description="Subset of: radon, air_quality, weather_alerts, flooding, "
+            "extreme_temperature, utility_outages, insurance_costs. Omit for all."
+        ),
+    ] = None,
+) -> dict[str, Any]:
+    """Live conditions for a place: radon, air quality, weather alerts, flooding, temperature,
+    utility outages and typical insurance costs, refreshed on a schedule from official web
+    sources via Tavily (most specific scope first, then citywide).
+
+    Use for a home or neighborhood report, or when the Resident asks about radon, air quality,
+    weather, flooding, outages or typical insurance costs.
+
+    Rules: this is LIVE WEB data, always `degraded: true` — say when it was retrieved
+    (`retrieved_at`) and cite its `sources`. Report `level` exactly; if it is `unknown`, do not
+    invent a risk rating. For weather alerts and extreme temperature, always point to the official
+    alert source and never replace it. insurance_costs are averages, not quotes; never recommend
+    an insurer. Do NOT use for a specific building's records (use get_building_dossier).
+    """
+    return await _run_db(get_live_conditions, community_area_number, zip, topics)
 
 
 @mcp.tool(

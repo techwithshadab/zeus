@@ -114,7 +114,7 @@ def create_app(config: ApiConfig | None = None) -> FastAPI:
         return {
             "product": "Zeus",
             "official": False,
-            "disclaimer": "Unofficial. Not affiliated with the City of Chicago.",
+            "tagline": "Home stuff, made clear.",
             "environment": cfg.runtime.zeus_env.value,
         }
 

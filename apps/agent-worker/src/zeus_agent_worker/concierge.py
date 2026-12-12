@@ -30,7 +30,7 @@ ROUTE_SCHEMA: dict = {
     },
 }
 
-SYSTEM_PROMPT = """You route questions from Chicago residents for Zeus, an unofficial civic assistant.
+SYSTEM_PROMPT = """You route questions from Chicago residents for Zeus, a Chicago civic assistant.
 Return ONLY the JSON object required by the schema.
 
 Modules:

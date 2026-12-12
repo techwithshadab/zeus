@@ -178,7 +178,7 @@ class StreamFilter:
                     return "".join(out), text[i:]
                 cid = self._sources.cite(text[i + 2 : end])
                 if cid:
-                    out.append(f"[{self._sources.number(cid)}]")
+                    out.append(f"[^{cid}]")  # UI renders numbered footnotes (contracts §4)
                 i = end + 2
             elif text.startswith("<<", i):
                 end = text.find(">>", i + 2)

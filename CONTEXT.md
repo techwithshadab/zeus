@@ -1,6 +1,6 @@
 # Zeus — Domain Glossary
 
-**Zeus** is an unofficial, independent and free AI assistant that helps Chicago residents get through city life: housing, City Hall, small business, and emergencies. It is not affiliated with the City of Chicago.
+**Zeus** — *Home stuff, made clear.* An AI assistant that helps Chicago residents get through city life: housing, City Hall, small business, and emergencies.
 
 ## Language
 

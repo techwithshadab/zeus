@@ -10,6 +10,7 @@ from zeus_data.building import get_building_dossier
 from zeus_data.db import create_readonly_engine, read_connection
 from zeus_data.health import list_dataset_health
 from zeus_data.live import query_dataset
+from zeus_data.live_conditions import get_live_conditions
 from zeus_data.location import resolve_location
 from zeus_data.models import (
     AreaCrimeFactsResult,
@@ -19,6 +20,7 @@ from zeus_data.models import (
     DataHealth,
     DatasetHealthResult,
     ErrorResult,
+    LiveConditionsResult,
     QueryDatasetResult,
     ResolveLocationResult,
 )
@@ -27,6 +29,7 @@ __all__ = [
     "CRIME_CAVEAT",
     "AreaCrimeFactsResult",
     "AreaProfileResult",
+    "LiveConditionsResult",
     "BuildingDossierResult",
     "Citation",
     "DataHealth",
@@ -37,6 +40,7 @@ __all__ = [
     "create_readonly_engine",
     "get_area_crime_facts",
     "get_area_profile",
+    "get_live_conditions",
     "get_building_dossier",
     "list_dataset_health",
     "query_dataset",

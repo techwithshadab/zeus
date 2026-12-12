@@ -1,7 +1,7 @@
 [project]
 name = "zeus"
 version = "0.1.0"
-description = "Zeus — unofficial AI assistant for Chicago residents (workspace root)"
+description = "Zeus — AI assistant for Chicago residents (workspace root)"
 requires-python = ">=3.12,<3.14"
 dependencies = []
 
@@ -43,4 +43,4 @@ relative_files = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-testpaths = ["packages", "apps/api/tests", "apps/agent-worker/tests", "services/mcp-chicago-data/tests"]
+testpaths = ["data/pipelines/tests", "packages", "apps/api/tests", "apps/agent-worker/tests", "services/mcp-chicago-data/tests"]

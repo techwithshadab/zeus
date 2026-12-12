@@ -23,10 +23,12 @@ from zeus_data import (
     BuildingDossierResult,
     DatasetHealthResult,
     ErrorResult,
+    LiveConditionsResult,
     ResolveLocationResult,
     create_readonly_engine,
     get_area_profile,
     get_building_dossier,
+    get_live_conditions,
     list_dataset_health,
     read_connection,
     resolve_location,
@@ -102,6 +104,24 @@ def area_profile(conn: DataConn, community_area_number: Annotated[int, Path(ge=1
     """Area Profile for one Community Area, with citywide context (no ranking)."""
     return _respond(
         get_area_profile(conn, community_area_number, timeout_seconds=tool_timeout_seconds())
+    )
+
+
+@router.get(
+    "/areas/{community_area_number}/live-conditions",
+    response_model=LiveConditionsResult,
+    responses=_ERRORS,
+)
+def area_live_conditions(
+    conn: DataConn,
+    community_area_number: Annotated[int, Path(ge=1, le=77)],
+    zip: str | None = None,  # noqa: A002
+):
+    """Live conditions (radon, air quality, alerts…) for a Community Area; live web data."""
+    return _respond(
+        get_live_conditions(
+            conn, community_area_number, zip, timeout_seconds=tool_timeout_seconds()
+        )
     )
 
 

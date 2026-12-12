@@ -32,7 +32,7 @@ def test_registered_urls_become_numbered_footnotes():
     f = StreamFilter(reg)
     text = f"Two open violations [[{VIOL}]]. DOB inspects porches [[{TAV}]].\n<<OUTCOME:resolved>>"
     out = "".join(f.feed(text[i : i + 7]) for i in range(0, len(text), 7)) + f.flush()
-    assert out == "Two open violations [1]. DOB inspects porches [2].\n"
+    assert out == "Two open violations [^c1]. DOB inspects porches [^c2].\n"
     assert f.outcome == "resolved"
     assert [c.trust_level for c in reg.cited()] == ["official", "official"]
 

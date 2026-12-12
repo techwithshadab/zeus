@@ -223,3 +223,29 @@ values
     ('cc_parcel_addresses', '3723-97qp', 'datacatalog.cookcountyil.gov', now() - interval '6 hours', null, 900000, 720, 'fresh', now()),
     ('cc_address_points', '78yw-iddh', 'datacatalog.cookcountyil.gov', now() - interval '6 hours', null, 600000, 720, 'fresh', now()),
     ('cc_res_characteristics', 'x54s-btds', 'datacatalog.cookcountyil.gov', now() - interval '6 hours', null, 700000, 720, 'fresh', now());
+
+-- live conditions (contracts §5) — fake values
+create table serving.live_conditions (
+    scope text not null check (scope in ('community_area', 'zip', 'citywide')),
+    scope_key text not null,
+    topic text not null,
+    headline text not null,
+    summary text not null,
+    level text not null check (level in ('low', 'moderate', 'high', 'unknown')),
+    metric_name text,
+    metric_value float8,
+    metric_unit text,
+    sources jsonb not null default '[]',
+    retrieved_at timestamptz not null,
+    expires_at timestamptz,
+    primary key (scope, scope_key, topic)
+);
+insert into serving.live_conditions values
+ ('citywide','chicago','radon','Radon: test every home','Example citywide radon guidance.','unknown',null,null,null,
+  '[{"title":"Example radon guide","url":"https://iema.illinois.gov/example-radon","trust_level":"official"}]', now() - interval '2 days', now() + interval '28 days'),
+ ('community_area','1','radon','Radon: some homes test high','Example: about 1 in 4 home tests above the action level.','moderate','share of home tests above 4 pCi/L',24.0,'percent',
+  '[{"title":"Example county radon data","url":"https://iema.illinois.gov/example-radon-cook","trust_level":"official"}]', now() - interval '3 days', now() + interval '27 days'),
+ ('citywide','chicago','air_quality','Air quality is good','Example AQI reading.','low','AQI',38,'AQI',
+  '[{"title":"Example AirNow","url":"https://www.airnow.gov/example","trust_level":"official"}]', now() - interval '2 hours', now() - interval '1 hour'),
+ ('citywide','chicago','insurance_costs','Typical renters insurance','Example averages, not quotes.','unknown',null,null,null,
+  '[{"title":"Example insurance article","url":"https://example-news.test/insurance","trust_level":"web"}]', now() - interval '10 days', now() + interval '20 days');

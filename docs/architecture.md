@@ -1,4 +1,4 @@
-# Architecture & Flow — Zeus (unofficial Chicago resident assistant)
+# Architecture & Flow — Zeus (decision summary)
 
 > **Status:** Agreed in the grilling session on 2026-12-12. Domain terms are defined in [`/CONTEXT.md`](../CONTEXT.md), use cases in [`use-cases.md`](./use-cases.md), and decisions in [`adr/`](./adr/).
 
@@ -121,7 +121,7 @@ Frontend → **Vercel**. api, agent-worker, mcp-chicago-data and Dagster → the
 1 Housing data (Dagster + dlt + dbt, citywide, contracts, tests, entity resolution)
 2 chicago-data MCP (resolve_location, building dossier, area profile, query_dataset)
 3 Agents (emergency classifier, Concierge, HousingAgent, Buyer skill, Risk Tiers + claim verifier, Langfuse traces)
-4 UI (Home, Journey workspace, Dossier and Area panels, Citations, "Unofficial" banner, accessibility)
+4 UI (Home, Journey workspace, Dossier and Area panels, Citations, accessibility)
 5 Evals + gate (routing, Buyer, guardrails, fair-housing pairs, emergency) ← **minimum product**
 6 Renter + Landlord + Homeowner skills and evals
 7 Proactive engine + **Cold Snap Playbook** (NWS Signal → Advisory, in-app + email)
@@ -186,8 +186,8 @@ Frontend → **Vercel**. api, agent-worker, mcp-chicago-data and Dagster → the
 - Legal and program knowledge sources have an **expiry date**: when it passes, they become Degraded until reviewed.
 
 ### 15.10 Not the City
-- **Name: Zeus.** Tagline: "Your neighbor who knows how Chicago works. Unofficial, independent, free." **Operator:** the project owner (accountable owner) for now, shown in the footer and on the transparency page; a nonprofit or fiscal sponsor later. Counsel reviews the Data Portal indemnity before public launch. Name and trademark clearance check is pending.
-- A persistent banner: **"Unofficial. Not affiliated with the City of Chicago."** The Data Portal terms-of-use disclaimer is shown verbatim. No City seal (Municipal Code §1-8-100), no City-style branding, no .gov-like domain.
+- **Name: Zeus.** Tagline: "Home stuff, made clear." **Operator:** the project owner (accountable owner) for now, shown in the footer and on the transparency page; a nonprofit or fiscal sponsor later. Counsel reviews the Data Portal indemnity before public launch. Name and trademark clearance check is pending.
+- Revised 2026-12-12 (product owner): **no "unofficial / not affiliated" wording in the product or docs.** Kept: neutral data-source attribution, "general information, not legal, insurance or inspection advice", the per-answer "AI-generated" label, and an internal agent rule never to claim to speak for the City. ⚠ Counsel to confirm whether the Data Portal terms of use require a specific disclaimer before public launch. No City seal (Municipal Code §1-8-100), no City-style branding, no .gov-like domain.
 - Each source's license (CDP indemnity, CTA, Cook County) must be reviewed by counsel before public launch.
 
 ### 15.11 Tavily capability check
