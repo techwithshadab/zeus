@@ -27,6 +27,7 @@ _OFFICIAL_SUFFIXES = (
     "cookcountytreasurer.com",
     "cookcountyclerkil.gov",
     "cookcountyboardofreview.com",
+    "naic.org",
 )
 _VETTED_DOMAINS = (
     "legalaidchicago.org",
@@ -37,6 +38,9 @@ _VETTED_DOMAINS = (
     "hud.gov",
     "consumerfinance.gov",
     "988lifeline.org",
+    "comed.com",
+    "peoplesgasdelivery.com",
+    "iii.org",
 )
 _NEWS_DOMAINS = (
     "chicagotribune.com",
@@ -88,7 +92,8 @@ class SourceRegistry:
             return None
         if "chicago-data" in tool_name and isinstance(data, dict):
             for c in data.get("citations") or []:
-                self.register(c.get("url", ""), c.get("title", ""), c.get("as_of"), "official")
+                # label by the source's actual domain (City/County portals → official)
+                self.register(c.get("url", ""), c.get("title", ""), c.get("as_of"))
         elif "tavily" in tool_name:
             for r in _iter_results(data):
                 self.register(r.get("url", ""), r.get("title", ""))

@@ -79,3 +79,20 @@ def test_next_step_marker_is_captured_and_hidden():
         "detail": "16% of local tests were high.",
         "action": None,
     }
+
+
+def test_tool_citations_are_labelled_by_their_real_domain():
+    reg = SourceRegistry()
+    payload = {
+        "citations": [
+            {"url": "https://www.comed.com/outages/check-outage-status", "title": "Outage map"},
+            {"url": "https://content.naic.org/report.pdf", "title": "NAIC"},
+            {
+                "url": "https://data.cityofchicago.org/resource/22u3-xenr.json?id=1",
+                "title": "Violations",
+            },
+        ]
+    }
+    reg.register_tool_result("mcp__chicago-data__get_live_conditions", payload)
+    labels = {c.title: c.trust_level for c in reg.by_url.values()}
+    assert labels == {"Outage map": "vetted", "NAIC": "official", "Violations": "official"}
