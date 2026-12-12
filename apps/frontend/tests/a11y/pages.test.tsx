@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import AboutPage from "@/app/about/page";
 import Home from "@/app/page";
 import { AssistantMessage } from "@/components/chat/AssistantMessage";
@@ -23,8 +23,8 @@ describe("Home", () => {
   it("supports a keyboard-only flow: resolve-as-you-type → pick candidate → choose Journey → start", async () => {
     const user = userEvent.setup();
     renderPage(<Home />);
-    // The address form lives in the Ask Zeus section.
-    const box = screen.getByRole("combobox", { name: /address or a question/i });
+    // The question box is the hero's one primary action.
+    const box = screen.getByRole("combobox", { name: /ask about an address, zip or neighborhood/i });
     await user.click(box);
     await user.keyboard("1500 W Sample");
     const list = await screen.findByRole("listbox", {}, { timeout: 3000 });
@@ -45,7 +45,7 @@ describe("Home", () => {
     expect(document.activeElement?.id).toBe("journey-buyer");
 
     await user.keyboard("{ArrowDown}"); // radio group: moves to "renter"
-    await user.click(screen.getByRole("button", { name: "Start" }));
+    await user.click(screen.getByRole("button", { name: "Ask Zeus" }));
     expect(document.activeElement?.id).toBeDefined();
     expect(pushed().at(-1)).toMatch(/^\/journeys\/renter\?address_id=addr-1500-w-sample-ct&/);
   });
@@ -57,7 +57,75 @@ describe("About", () => {
     expect(screen.getAllByText(/not legal, insurance or inspection advice/i).length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: /no paid placement/i })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/unofficial|independent|not affiliated/i);
+    expect(screen.getByRole("heading", { name: /common questions/i })).toBeTruthy();
     await expectNoAxeViolations();
+  });
+
+  it("deletes my data after a confirmation step, calling DELETE /v1/me", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("zeus-walkthrough-v1", JSON.stringify({ mode: "rent" }));
+    renderPage(<AboutPage />);
+    await user.click(screen.getByRole("button", { name: "Delete my data" }));
+    // Nothing is deleted until the Resident confirms.
+    const calls = () => (fetch as unknown as { mock: { calls: [string, RequestInit?][] } }).mock.calls;
+    expect(calls().some(([, init]) => init?.method === "DELETE")).toBe(false);
+    const confirm = screen.getByRole("group", { name: /delete all your zeus data/i });
+    expect(confirm.textContent).toMatch(/can't be undone/i);
+    expect(document.activeElement).toBe(confirm);
+    await expectNoAxeViolations();
+
+    // Cancel returns to the start.
+    await user.click(within(confirm).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("group", { name: /delete all your zeus data/i })).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Delete my data" }));
+    await user.click(screen.getByRole("button", { name: "Yes, delete my data" }));
+    const done = await screen.findByText(/your data has been deleted/i);
+    expect(done.getAttribute("role")).toBe("status");
+    expect(document.activeElement).toBe(done);
+    const del = calls().find(([, init]) => init?.method === "DELETE")!;
+    expect(String(del[0])).toBe("/api/zeus/v1/me");
+    expect(localStorage.getItem("zeus-walkthrough-v1")).toBeNull();
+    await expectNoAxeViolations();
+  });
+
+  it("shows a calm error and lets you retry if deletion fails", async () => {
+    const user = userEvent.setup();
+    const original = fetch;
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+      init?.method === "DELETE" ? new Response(JSON.stringify({ error: { code: "api_unavailable", message: "down" } }), { status: 502 }) : original(input, init),
+    ));
+    renderPage(<AboutPage />);
+    await user.click(screen.getByRole("button", { name: "Delete my data" }));
+    await user.click(screen.getByRole("button", { name: "Yes, delete my data" }));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/couldn't delete your data/i);
+    expect(screen.getByRole("button", { name: "Yes, delete my data" })).toBeTruthy();
+  });
+});
+
+describe("Journey workspace layout", () => {
+  it("is chat-first: suggested questions when empty, the property inside the composer, no empty Details pane", async () => {
+    const user = userEvent.setup();
+    renderPage(<JourneyWorkspace journey="renter" initialAddress={{ address_id: "addr-4821-n-example", label: "4821 N Example Ave" }} />);
+    const suggestions = screen.getByRole("list", { name: "Suggested questions" });
+    expect(within(suggestions).getAllByRole("button")).toHaveLength(3);
+    expect(screen.queryByRole("heading", { name: "Details" })).toBeNull();
+    const composer = screen.getByRole("form", { name: "Send a message" });
+    expect(within(composer).getByText("4821 N Example Ave")).toBeTruthy();
+    expect(within(composer).getByRole("button", { name: "Send" })).toBeTruthy();
+    await expectNoAxeViolations();
+
+    // Removing the property swaps in an optional "Add an address" control.
+    await user.click(within(composer).getByRole("button", { name: "Remove property" }));
+    await user.click(within(composer).getByRole("button", { name: /add an address/i }));
+    expect(within(composer).getByRole("combobox", { name: /property \(optional\)/i })).toBeTruthy();
+
+    // A suggested question starts the conversation; panels appear with a "Details" heading.
+    await user.click(within(suggestions).getByRole("button", { name: /won't fix the heat/i }));
+    await answerFinished();
+    expect(screen.getByRole("heading", { name: "Details" })).toBeTruthy();
+    const answer = screen.getByRole("article", { name: "Zeus's answer" });
+    expect(answer.querySelector("[data-testid=bolt-card]")).toBeTruthy();
   });
 });
 

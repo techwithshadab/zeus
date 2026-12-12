@@ -1,7 +1,7 @@
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import Home from "@/app/page";
+import ChecklistPage from "@/app/checklist/page";
 import { expectNoAxeViolations, renderPage } from "./helpers";
 
 type Handler = ((e: unknown) => void) | null;
@@ -60,7 +60,8 @@ function removeVoice() {
 
 async function openChatDialog() {
   const user = userEvent.setup();
-  renderPage(<Home />);
+  (globalThis as unknown as { __pathname: string }).__pathname = "/checklist";
+  renderPage(<ChecklistPage />);
   await user.click(screen.getByRole("button", { name: /let's chat/i }));
   const dialog = await screen.findByRole("dialog", { name: /let's chat/i });
   return { user, dialog };

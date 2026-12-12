@@ -114,14 +114,14 @@ export function WalkThrough() {
   }
 
   return (
-    <section id="checklist" aria-labelledby="checklist-heading" className="py-16 sm:py-24">
-      <div className="mx-auto grid max-w-[1320px] gap-10 px-5 lg:grid-cols-[4fr_8fr]">
+    <section aria-labelledby="checklist-heading" className="mx-auto max-w-[1200px] px-4 pt-10 sm:px-6 sm:pt-16">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-12">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <h2 id="checklist-heading" className="disp text-[clamp(44px,5vw,76px)]">
+          <h1 id="checklist-heading" className="h1">
             The walk-through
-          </h2>
-          <p className="mt-4 text-soft">Take it on your phone when you see the place. Tick as you go; it stays in this browser.</p>
-          <div className="seg my-4" role="group" aria-label="Renting or buying">
+          </h1>
+          <p className="lede mt-3">Take it on your phone when you see the place. Tick as you go; it stays in this browser.</p>
+          <div className="seg mt-6" role="group" aria-label="Renting or buying">
             <button type="button" aria-pressed={mode === "rent"} onClick={() => switchMode("rent")}>
               Renting
             </button>
@@ -130,23 +130,23 @@ export function WalkThrough() {
             </button>
           </div>
           <div
-            className="h-2 overflow-hidden rounded-full bg-[#E2DACB]"
+            className="mt-6 h-2 overflow-hidden rounded-full bg-seg"
             role="progressbar"
             aria-label="Walk-through progress"
             aria-valuemin={0}
             aria-valuemax={all.length}
             aria-valuenow={done}
           >
-            <span className="block h-full bg-accent" style={{ width: `${(done / all.length) * 100}%` }} />
+            <span className="block h-full rounded-full bg-accent transition-[width]" style={{ width: `${(done / all.length) * 100}%` }} />
           </div>
-          <p className="mt-1.5 text-sm text-soft" aria-live="polite">
+          <p className="mt-2 text-sm text-soft" aria-live="polite">
             {done === 0 ? "Nothing checked yet. Start at the front door." : finished ? "All done. Nice work." : `${done} of ${all.length} checked`}
           </p>
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            <button type="button" className="pill" onClick={copy}>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" className="btn btn-secondary btn-sm" onClick={copy}>
               Copy my list
             </button>
-            <button type="button" className="pill" onClick={reset}>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={reset}>
               Start over
             </button>
           </div>
@@ -154,7 +154,7 @@ export function WalkThrough() {
             {toast}
           </p>
           {finished && (
-            <div className="mt-3">
+            <div className="mt-2">
               <BoltCard
                 label="Bolt of clarity"
                 step={{
@@ -169,23 +169,27 @@ export function WalkThrough() {
             </div>
           )}
         </div>
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid content-start gap-4 md:grid-cols-2">
           {groups.map(([title, items], g) => (
-            <fieldset key={title} className="rounded-[22px] bg-white px-4 py-5">
+            <fieldset key={title} className="card px-3 pt-4 pb-3">
               <legend className="sr-only">{title}</legend>
-              <p className="disp mb-1.5 text-[22px]" aria-hidden="true">
+              <p className="h3 px-2 pb-1" aria-hidden="true">
                 {title}
               </p>
               {items.map(([text, hint], i) => {
                 const id = itemId(g, i);
                 return (
-                  <label key={id} htmlFor={`wt-${mode}-${id}`} className="flex cursor-pointer items-start gap-3 rounded-[12px] px-2 py-2.5 hover:bg-bg">
+                  <label
+                    key={id}
+                    htmlFor={`wt-${mode}-${id}`}
+                    className="flex cursor-pointer items-start gap-3 rounded-[10px] px-2 py-2.5 text-[15.5px] hover:bg-bg"
+                  >
                     <input
                       id={`wt-${mode}-${id}`}
                       type="checkbox"
                       checked={Boolean(ticks[id])}
                       onChange={(e) => toggle(id, e.target.checked)}
-                      className="mt-0.5 h-[22px] w-[22px] shrink-0 accent-accent"
+                      className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
                     />
                     <span className={ticks[id] ? "text-soft line-through" : ""}>
                       {text}

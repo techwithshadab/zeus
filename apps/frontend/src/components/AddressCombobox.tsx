@@ -26,6 +26,12 @@ interface Props {
   /** Called on Enter when the list is closed. */
   onSubmit?: () => void;
   hideLabel?: boolean;
+  /** Rendered beside the input (e.g. a submit button). */
+  endSlot?: React.ReactNode;
+  /** Open the candidate list above the input (for a composer pinned to the bottom). */
+  listAbove?: boolean;
+  autoFocus?: boolean;
+  labelClassName?: string;
 }
 
 const STATUS_TEXT: Record<Exclude<ResolveStatus, "resolved">, string> = {
@@ -38,7 +44,9 @@ const STATUS_TEXT: Record<Exclude<ResolveStatus, "resolved">, string> = {
  * Address box with resolve-as-you-type and an ARIA 1.2 combobox/listbox candidate picker.
  * Free-text questions are allowed too: lookups only start once the text looks like an address.
  */
-export function AddressCombobox({ id, label, placeholder, value, onChange, selected, onSelect, onSubmit, hideLabel }: Props) {
+export function AddressCombobox({
+  id, label, placeholder, value, onChange, selected, onSelect, onSubmit, hideLabel, endSlot, listAbove, autoFocus, labelClassName,
+}: Props) {
   const autoId = useId();
   const inputId = id ?? `${autoId}-input`;
   const listId = `${autoId}-list`;
@@ -135,9 +143,10 @@ export function AddressCombobox({ id, label, placeholder, value, onChange, selec
 
   return (
     <div className="relative">
-      <label htmlFor={inputId} className={hideLabel ? "sr-only" : "mb-1 block text-sm font-medium"}>
+      <label htmlFor={inputId} className={hideLabel ? "sr-only" : (labelClassName ?? "mb-2 block text-[15px] font-semibold text-ink")}>
         {label}
       </label>
+      <div className="relative flex flex-col gap-2 sm:flex-row">
       <input
         id={inputId}
         type="text"
@@ -156,14 +165,18 @@ export function AddressCombobox({ id, label, placeholder, value, onChange, selec
         }}
         onKeyDown={onKeyDown}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        className="w-full rounded-md border border-soft bg-paper px-4 py-3 text-base text-ink placeholder:text-soft"
+        autoFocus={autoFocus}
+        className="field min-w-0 flex-1"
       />
+      {endSlot}
       <ul
         id={listId}
         role="listbox"
         aria-label="Matching addresses"
         hidden={!open}
-        className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border border-line bg-paper shadow-lg"
+        className={`absolute left-0 z-30 max-h-72 w-full overflow-auto rounded-[12px] border border-hair bg-white py-1 shadow-[var(--shadow-float)] ${
+          listAbove ? "bottom-full mb-2" : "top-full mt-2"
+        }`}
       >
         {candidates.map((c, i) => (
           <li
@@ -175,7 +188,7 @@ export function AddressCombobox({ id, label, placeholder, value, onChange, selec
               e.preventDefault();
               choose(c);
             }}
-            className={`cursor-pointer px-4 py-2 text-sm ${i === active ? "bg-sky2" : ""}`}
+            className={`cursor-pointer px-4 py-2 text-[15px] ${i === active ? "bg-sky2" : "hover:bg-bg"}`}
           >
             <span className="font-medium text-ink">{shortAddress(c)}</span>
             <span className="block text-soft">
@@ -184,7 +197,8 @@ export function AddressCombobox({ id, label, placeholder, value, onChange, selec
           </li>
         ))}
       </ul>
-      <p id={hintId} className="mt-1 min-h-5 text-sm text-soft" aria-live="polite">
+      </div>
+      <p id={hintId} className={`text-sm text-soft ${message ? "mt-2" : ""}`} aria-live="polite">
         {message}
       </p>
     </div>

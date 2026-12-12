@@ -67,13 +67,13 @@ export function Drawer({ open, onClose, labelledBy, children, widthClass = "w-[m
   if (!open || typeof document === "undefined") return null;
   return createPortal(
     <div className="fixed inset-0 z-40" data-testid={testId}>
-      <div className="absolute inset-0 bg-night/45" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-night/40" onClick={onClose} aria-hidden="true" />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className={`absolute top-0 right-0 bottom-0 overflow-y-auto bg-paper shadow-2xl ${widthClass}`}
+        className={`absolute top-0 right-0 bottom-0 overflow-y-auto bg-paper shadow-[var(--shadow-float)] ${widthClass}`}
       >
         {children}
       </div>
@@ -88,7 +88,7 @@ export function CloseButton({ onClick, label = "Close" }: { onClick: () => void;
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-transparent"
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-transparent text-ink hover:bg-seg"
     >
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
         <path d="M3 3l10 10M13 3 3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

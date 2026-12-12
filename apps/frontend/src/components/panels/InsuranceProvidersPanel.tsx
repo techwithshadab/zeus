@@ -13,31 +13,38 @@ const PRODUCTS: [keyof InsuranceProvidersResult["providers"][number]["products"]
  * always shown as the ordering rule. Products appear only where the insurer's own site
  * states them; "not stated" never means "not offered". No prices, no recommendations.
  */
-export function InsuranceProvidersPanel({ data, dark = false }: { data: InsuranceProvidersResult; dark?: boolean }) {
-  const muted = dark ? "text-night-soft" : "text-soft";
-  const body = (
-    <>
-      <p className={`text-sm ${muted}`}>{data.ordering_rule}</p>
+export function InsuranceProvidersPanel({
+  data,
+  title = "Insurers in Illinois",
+  headingLevel = 3,
+}: {
+  data: InsuranceProvidersResult;
+  title?: string;
+  headingLevel?: 2 | 3 | 4;
+}) {
+  return (
+    <PanelShell title={title} headingLevel={headingLevel}>
+      <p className="text-sm text-soft">{data.ordering_rule}</p>
       <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Insurers by market share">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">Largest homeowners insurers in Illinois by market share. Not a recommendation.</caption>
           <thead>
-            <tr className={`border-b ${dark ? "border-[#2A3441]" : "border-line"} ${muted}`}>
-              <th scope="col" className="py-1.5 pr-2 font-semibold">#</th>
-              <th scope="col" className="py-1.5 pr-2 font-semibold">Insurer</th>
-              <th scope="col" className="py-1.5 pr-2 text-right font-semibold">Market share</th>
-              <th scope="col" className="py-1.5 font-semibold">Stated on their site</th>
+            <tr className="border-b border-hair text-soft">
+              <th scope="col" className="py-2 pr-3 font-semibold">#</th>
+              <th scope="col" className="py-2 pr-3 font-semibold">Insurer</th>
+              <th scope="col" className="py-2 pr-3 text-right font-semibold">Market share</th>
+              <th scope="col" className="py-2 font-semibold">Stated on their site</th>
             </tr>
           </thead>
           <tbody>
             {data.providers.map((p) => {
               const stated = PRODUCTS.filter(([k]) => p.products[k] === true).map(([, label]) => label);
               return (
-                <tr key={p.insurer_name} className={`border-b ${dark ? "border-[#2A3441]" : "border-line"} last:border-0 align-top`}>
-                  <td className={`py-1.5 pr-2 tabular-nums ${muted}`}>{p.rank_by_market_share}</td>
-                  <th scope="row" className="py-1.5 pr-2 font-medium">
+                <tr key={p.insurer_name} className="border-b border-hair align-top last:border-0">
+                  <td className="py-2 pr-3 text-soft tabular-nums">{p.rank_by_market_share}</td>
+                  <th scope="row" className="py-2 pr-3 font-semibold">
                     {p.official_site_url ? (
-                      <a href={p.official_site_url} target="_blank" rel="noopener noreferrer" className={dark ? "text-gold underline" : "text-accent underline"}>
+                      <a href={p.official_site_url} target="_blank" rel="noopener noreferrer" className="text-accent underline">
                         {p.insurer_name}
                         <span className="sr-only"> (official site, opens in a new tab)</span>
                       </a>
@@ -45,17 +52,17 @@ export function InsuranceProvidersPanel({ data, dark = false }: { data: Insuranc
                       p.insurer_name
                     )}
                   </th>
-                  <td className="py-1.5 pr-2 text-right tabular-nums">
+                  <td className="py-2 pr-3 text-right tabular-nums">
                     {p.market_share_pct != null ? `${p.market_share_pct.toFixed(1)}%` : "—"}
                   </td>
-                  <td className={`py-1.5 ${stated.length ? "" : muted}`}>{stated.length ? stated.join(" · ") : "Not stated"}</td>
+                  <td className={`py-2 ${stated.length ? "" : "text-soft"}`}>{stated.length ? stated.join(", ") : "Not stated"}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <p className={`mt-2 text-xs ${muted}`}>
+      <p className="mt-3 text-xs text-soft">
         Market share from the{" "}
         <a href={data.providers[0]?.market_share_source_url} target="_blank" rel="noopener noreferrer" className="underline">
           NAIC market share report
@@ -64,7 +71,6 @@ export function InsuranceProvidersPanel({ data, dark = false }: { data: Insuranc
         . Prices depend on your home and coverage, so get personal quotes. &quot;Not stated&quot; means we didn&apos;t find it on the
         insurer&apos;s site, not that they don&apos;t offer it.
       </p>
-    </>
+    </PanelShell>
   );
-  return dark ? <div>{body}</div> : <PanelShell title="Insurers in Illinois">{body}</PanelShell>;
 }

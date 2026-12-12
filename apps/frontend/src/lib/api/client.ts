@@ -100,6 +100,11 @@ export function reportWrongAnswer(messageId: string, reason: string) {
   });
 }
 
+/** Permanently delete this Resident's conversations, feedback and reports (contracts §7). Returns 204. */
+export function deleteMyData() {
+  return request<null>(`/v1/me`, { method: "DELETE" });
+}
+
 /**
  * Send a message and stream the answer. Yields every typed event
  * (status, emergency, token, panel, citation, done, error).

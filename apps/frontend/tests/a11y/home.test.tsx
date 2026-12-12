@@ -1,48 +1,52 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import ChecklistPage from "@/app/checklist/page";
+import InsurancePage from "@/app/insurance/page";
 import Home from "@/app/page";
+import RulesPage from "@/app/rules/page";
 import { JourneyWorkspace } from "@/components/chat/JourneyWorkspace";
-import { STORAGE_KEY } from "@/components/home/WalkThrough";
+import { officialSummary } from "@/components/guides/InsuranceOverview";
+import { STORAGE_KEY } from "@/components/guides/WalkThrough";
+import { insuranceAverages } from "@/mocks/fixtures";
 import { expectNoAxeViolations, renderPage } from "./helpers";
 
-describe("Home sections", () => {
-  it("lists insurers by market share with a visible not-a-recommendation rule", async () => {
-    renderPage(<Home />);
-    const table = await screen.findByRole("table", { name: /largest homeowners insurers/i }, { timeout: 3000 });
-    expect(within(table).getAllByRole("row").length).toBeGreaterThan(1);
-    expect(screen.getByText(/by illinois market share.*not a recommendation/i)).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/\bbest\b insurer|cheapest insurer/i);
-  });
+const BANNED = /unofficial|independent|not affiliated|\bfree\b(?! lead)/i;
 
-  it("has the reference information architecture and no 'unofficial' wording", async () => {
+describe("Home", () => {
+  it("is short, with one primary action and no 'unofficial' wording", async () => {
     renderPage(<Home />);
     const nav = screen.getByRole("navigation", { name: "Main" });
-    for (const label of ["What we cover", "Neighborhoods", "Checklist", "Chicago rules", "Ask Zeus"]) {
+    for (const label of ["Neighborhoods", "Checklist", "Chicago rules", "Insurance", "How Zeus works"]) {
       expect(within(nav).getByRole("link", { name: label })).toBeTruthy();
     }
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/your first chicago home,\s*a bolt of clarity/i);
-    for (const h of [/what zeus covers/i, /chicago\s*neighborhoods/i, /why zeus/i, /the walk-through/i, /chicago rules\s*worth knowing/i, /^ask zeus$/i]) {
-      expect(screen.getByRole("heading", { level: 2, name: h })).toBeTruthy();
-    }
-    expect(screen.getByRole("button", { name: /let's chat/i })).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/unofficial|independent|not affiliated|\bfree\b(?! lead)/i);
-    expect(document.body.textContent).toMatch(/General information, not legal, insurance or inspection advice/);
-    await screen.findByRole("table", { name: /Average (homeowners|renters) insurance/i }, { timeout: 3000 });
-    await expectNoAxeViolations();
-  });
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/home stuff, made clear/i);
+    const h2s = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(h2s).toEqual(["What Zeus covers", "Explore a neighborhood", "Guides and tools"]);
+    // Sentence case, not shouty all-caps headings.
+    for (const h of screen.getAllByRole("heading")) expect(h.className).not.toMatch(/uppercase|\bdisp\b/);
 
-  it("insurance table toggles Homeowners/Renters and says 'Averages, not quotes'", async () => {
-    const user = userEvent.setup();
-    renderPage(<Home />);
-    const table = await screen.findByRole("table", { name: /Average (homeowners|renters) insurance/i }, { timeout: 3000 });
-    expect(within(table).getAllByRole("row")).toHaveLength(78); // header + 77 areas
-    expect(screen.getByText("Averages, not quotes")).toBeTruthy();
-    expect(within(table).getAllByText(/\/yr$/).length).toBe(77);
-    const renters = screen.getByRole("button", { name: "Renters" });
-    await user.click(renters);
-    expect(renters.getAttribute("aria-pressed")).toBe("true");
-    expect(within(table).getAllByText(/\/mo$/).length).toBe(77);
+    // One primary action: the hero's question box. The floating chat button is left out here.
+    const form = screen.getByRole("form", { name: "Ask Zeus" });
+    expect(within(form).getByRole("combobox", { name: /ask about an address, zip or neighborhood/i })).toBeTruthy();
+    expect(within(form).getAllByRole("radio").map((r) => r.closest("label")!.textContent)).toEqual([
+      "Buying",
+      "Renting",
+      "Landlord",
+      "Homeowner",
+    ]);
+    expect(screen.queryByRole("button", { name: /let's chat/i })).toBeNull();
+
+    // Tools link to their own pages.
+    const tools = screen.getByRole("heading", { name: "Guides and tools" }).closest("section")!;
+    for (const href of ["/checklist", "/rules", "/insurance", "/about"]) {
+      expect(within(tools).getAllByRole("link").some((a) => a.getAttribute("href") === href)).toBe(true);
+    }
+    // Featured neighborhoods don't repeat identical insurance averages.
+    expect(document.body.textContent).not.toMatch(/\$\d/);
+    expect(document.body.textContent).not.toMatch(BANNED);
+    expect(document.body.textContent).toMatch(/General information, not legal, insurance or inspection advice/);
+    await expectNoAxeViolations();
   });
 
   it("opens a community area's home report in an accessible drawer, starting with the bolt of clarity", async () => {
@@ -63,6 +67,7 @@ describe("Home sections", () => {
     expect(live.textContent).toMatch(/Checked /);
     expect(within(live).getAllByRole("link").length).toBeGreaterThan(0);
     expect(document.activeElement && dialog.contains(document.activeElement)).toBe(true);
+    expect(within(dialog).getByRole("link", { name: /open the renting walk-through/i }).getAttribute("href")).toBe("/checklist");
     await expectNoAxeViolations();
 
     // Renting/Buying toggle reloads the report.
@@ -75,9 +80,42 @@ describe("Home sections", () => {
     expect(document.activeElement).toBe(openBtn);
   });
 
-  it("walk-through: toggle, ticks persist in localStorage, copy and start over", async () => {
+  it("a featured neighborhood card opens its report", async () => {
     const user = userEvent.setup();
     renderPage(<Home />);
+    await user.click(screen.getByRole("button", { name: /Logan Square/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Logan Square" });
+    await within(dialog).findByTestId("bolt-card", {}, { timeout: 3000 });
+  });
+
+  it("'Ask Zeus about' in a report opens Let's chat and streams an answer starting with the next step", async () => {
+    const user = userEvent.setup();
+    renderPage(<Home />);
+    await user.selectOptions(screen.getByLabelText("Community area"), "15");
+    await user.click(screen.getByRole("button", { name: "Open home report" }));
+    const report = await screen.findByRole("dialog", { name: "Portage Park" });
+    await user.click(await within(report).findByRole("button", { name: /Ask Zeus about Portage Park/ }, { timeout: 3000 }));
+    const dialog = await screen.findByRole("dialog", { name: /let's chat/i });
+    await within(dialog).findByRole("button", { name: "Helpful" }, { timeout: 5000 });
+    expect(within(dialog).getByTestId("bolt-card")).toBeTruthy();
+    expect(within(dialog).getByText("AI-generated")).toBeTruthy();
+    await expectNoAxeViolations();
+  });
+
+  it("the floating button is hidden inside the Journey workspace", () => {
+    (globalThis as unknown as { __pathname: string }).__pathname = "/journeys/renter";
+    renderPage(<JourneyWorkspace journey="renter" />);
+    expect(screen.queryByRole("button", { name: /let's chat/i })).toBeNull();
+  });
+});
+
+describe("/checklist", () => {
+  it("walk-through: toggle, ticks persist in localStorage, copy and start over", async () => {
+    (globalThis as unknown as { __pathname: string }).__pathname = "/checklist";
+    const user = userEvent.setup();
+    renderPage(<ChecklistPage />);
+    expect(screen.getByRole("heading", { level: 1, name: /the walk-through/i })).toBeTruthy();
+    expect(within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", { name: "Checklist" }).getAttribute("aria-current")).toBe("page");
     const section = screen.getByRole("heading", { name: /the walk-through/i }).closest("section")!;
     const first = within(section).getByRole("checkbox", { name: /front door and deadbolt/i });
     await user.click(first);
@@ -93,30 +131,61 @@ describe("Home sections", () => {
     expect(await navigator.clipboard.readText()).toContain("[x] Front door and deadbolt lock properly");
     await user.click(within(section).getByRole("button", { name: "Start over" }));
     expect((within(section).getByRole("checkbox", { name: /front door and deadbolt/i }) as HTMLInputElement).checked).toBe(false);
+    // Other pages keep the floating chat button.
+    expect(screen.getByRole("button", { name: /let's chat/i })).toBeTruthy();
+    await expectNoAxeViolations();
   });
+});
 
-  it("rules cards each name their rule", () => {
-    renderPage(<Home />);
+describe("/rules", () => {
+  it("rules cards each name their rule", async () => {
+    renderPage(<RulesPage />);
+    expect(screen.getByRole("heading", { level: 1, name: /chicago rules worth knowing/i })).toBeTruthy();
     const list = screen.getByRole("list", { name: "Chicago rules" });
     const cards = within(list).getAllByRole("listitem");
     expect(cards.length).toBeGreaterThan(5);
     for (const c of cards) expect(c.textContent).toMatch(/Rule:/);
+    expect(document.body.textContent).not.toMatch(BANNED);
+    await expectNoAxeViolations();
   });
+});
 
-  it("a suggested question opens Let's chat and streams an answer with a next step and live conditions", async () => {
-    const user = userEvent.setup();
-    renderPage(<Home />);
-    await user.click(screen.getByRole("button", { name: /Is radon a problem in Portage Park/ }));
-    const dialog = await screen.findByRole("dialog", { name: /let's chat/i });
-    await within(dialog).findByRole("button", { name: "Helpful" }, { timeout: 5000 });
-    expect(within(dialog).getByTestId("bolt-card").textContent).toMatch(/test for radon/i);
-    expect(within(dialog).getByText("AI-generated")).toBeTruthy();
+describe("/insurance", () => {
+  it("shows official Illinois averages once, web estimates separately, and the insurer directory", async () => {
+    renderPage(<InsurancePage />);
+    const official = (await screen.findByRole("heading", { name: "Official Illinois averages" })).closest("section")!;
+    await within(official).findByText("$1,420", {}, { timeout: 3000 });
+    expect(within(official).getByText("Averages, not quotes")).toBeTruthy();
+    expect(official.textContent).toMatch(/Homeowners\$1,420 a year/);
+    expect(official.textContent).toMatch(/Renters\$14 a month/);
+    expect(official.textContent).toMatch(/Condo\$460 a year/);
+    expect(official.textContent).toMatch(/\(2022 data\)/);
+    expect(within(official).getByRole("link", { name: /NAIC/ })).toBeTruthy();
+    // No 77-row table of identical numbers.
+    expect(screen.queryByRole("table", { name: /Average (homeowners|renters) insurance/i })).toBeNull();
+
+    const web = screen.getByRole("heading", { name: "Web estimates for Chicago" }).closest("section")!;
+    expect(within(web).getByText("Web (unverified)")).toBeTruthy();
+    expect(web.textContent).toMatch(/lower trust/i);
+
+    const table = await screen.findByRole("table", { name: /largest homeowners insurers/i }, { timeout: 3000 });
+    expect(within(table).getAllByRole("row").length).toBeGreaterThan(1);
+    expect(within(table).getByText("Not stated")).toBeTruthy();
+    expect(screen.getByText(/by illinois market share.*not a recommendation/i)).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Largest home insurers in Illinois" })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/\bbest\b insurer|cheapest insurer/i);
+    expect(document.body.textContent).not.toMatch(BANNED);
     await expectNoAxeViolations();
   });
 
-  it("the floating button is hidden inside the Journey workspace", () => {
-    (globalThis as unknown as { __pathname: string }).__pathname = "/journeys/renter";
-    renderPage(<JourneyWorkspace journey="renter" />);
-    expect(screen.queryByRole("button", { name: /let's chat/i })).toBeNull();
+  it("collapses identical per-area rows into one statewide figure when `official` is missing", () => {
+    const base = insuranceAverages();
+    const rows = base.averages.map((a) => ({ ...a, homeowners_annual_usd: 1343, renters_monthly_usd: 15, basis: "Illinois average (NAIC, 2022 data)" }));
+    expect(officialSummary({ ...base, official: undefined, averages: rows })).toMatchObject({
+      homeowners_annual_usd: 1343,
+      renters_monthly_usd: 15,
+      basis: "Illinois average (NAIC, 2022 data)",
+    });
+    expect(officialSummary({ ...base, official: undefined })).toBeNull(); // rows differ: no single figure
   });
 });

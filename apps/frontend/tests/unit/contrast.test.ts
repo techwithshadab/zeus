@@ -48,6 +48,8 @@ const PAIRS: [string, string, string][] = [
   ["white on high (emergency, mic on)", WHITE, token("high")],
   ["white on soft (disabled button)", WHITE, token("soft")],
   ["soft on seg", token("soft"), token("seg")],
+  ["ink on seg (AI-generated chip, active nav)", token("ink"), token("seg")],
+  ["goldtx on white (averages label)", token("goldtx"), WHITE],
 ];
 
 describe("palette contrast (WCAG AA, 4.5:1)", () => {

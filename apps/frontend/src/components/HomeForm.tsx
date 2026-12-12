@@ -19,7 +19,10 @@ export function workspaceHref(journey: Journey, text: string, selected: Location
   return `/journeys/${journey}${qs ? `?${qs}` : ""}`;
 }
 
-/** Home: address/question box with resolve-as-you-type, then pick a Journey. */
+/**
+ * The home page's one primary action: ask about an address, ZIP, neighborhood or anything
+ * else (addresses resolve as you type), pick who you are, and go to the chat workspace.
+ */
 export function HomeForm() {
   const router = useRouter();
   const [text, setText] = useState("");
@@ -39,74 +42,61 @@ export function HomeForm() {
 
   return (
     <form
-      className="mt-8"
       aria-label="Ask Zeus"
+      className="card p-4 sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
       }}
     >
       <AddressCombobox
-        label="An address or a question"
+        label="Ask about an address, ZIP or neighborhood"
         placeholder="e.g. 4821 N Example Ave, or “Who do I call about no heat?”"
         value={text}
         onChange={setText}
         selected={selected}
         onSelect={setSelected}
         onSubmit={submit}
+        endSlot={
+          <button type="submit" className="btn btn-primary min-h-12 shrink-0 px-6">
+            Ask Zeus
+          </button>
+        }
       />
       {selected && (
-        <p className="mt-1 text-sm text-ink">
-          <span className="font-medium">Property:</span> {shortAddress(selected)} · {selected.community_area.name} · Ward{" "}
+        <p className="mt-2 text-sm text-ink">
+          <span className="font-semibold">Property:</span> {shortAddress(selected)} · {selected.community_area.name} · Ward{" "}
           {selected.ward}
         </p>
       )}
 
-      <fieldset className="mt-8" aria-describedby={error ? "journey-error" : undefined}>
-        <legend className="text-xl font-semibold">What brings you here?</legend>
-        <p className="mt-1 text-sm text-soft">Pick a Journey. You can switch later.</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {JOURNEYS.map((id) => {
-            const j = JOURNEY_META[id];
-            const checked = journey === id;
-            return (
-              <label
-                key={id}
-                htmlFor={`journey-${id}`}
-                className={`flex cursor-pointer gap-3 rounded-lg border bg-paper p-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-accent ${
-                  checked ? "border-ink ring-2 ring-ink" : "border-line hover:border-soft"
-                }`}
-              >
-                <input
-                  id={`journey-${id}`}
-                  type="radio"
-                  name="journey"
-                  value={id}
-                  checked={checked}
-                  onChange={() => {
-                    setJourney(id);
-                    setError("");
-                  }}
-                  className="mt-1 h-4 w-4 accent-accent"
-                />
-                <span>
-                  <span className="block font-medium text-ink">{j.title}</span>
-                  <span className="mt-1 block text-sm text-soft">{j.blurb}</span>
-                </span>
-              </label>
-            );
-          })}
+      <fieldset className="mt-4" aria-describedby={error ? "journey-error" : undefined}>
+        <legend className="mb-2 text-[15px] font-semibold text-ink">What brings you here?</legend>
+        <div className="flex flex-wrap gap-2">
+          {JOURNEYS.map((id) => (
+            <label key={id} htmlFor={`journey-${id}`} className="chip">
+              <input
+                id={`journey-${id}`}
+                type="radio"
+                name="journey"
+                value={id}
+                checked={journey === id}
+                onChange={() => {
+                  setJourney(id);
+                  setError("");
+                }}
+                className="sr-only"
+              />
+              {JOURNEY_META[id].chip}
+            </label>
+          ))}
         </div>
         {error && (
-          <p id="journey-error" role="alert" className="mt-2 text-sm font-medium text-high">
+          <p id="journey-error" role="alert" className="mt-2 text-sm font-semibold text-high">
             {error}
           </p>
         )}
       </fieldset>
-
-      <button type="submit" className="mt-6 w-full rounded-md bg-ink px-6 py-3 font-medium text-white hover:bg-night2 sm:w-auto">
-        Start
-      </button>
     </form>
   );
 }

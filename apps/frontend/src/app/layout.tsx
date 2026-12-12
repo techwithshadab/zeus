@@ -11,7 +11,7 @@ const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-
 const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Zeus · Your first Chicago home, a bolt of clarity",
+  title: "Zeus · Home stuff, made clear",
   description:
     "A plain-English guide for Chicago renters and buyers: your rights, what to check, insurance costs and radon, neighborhood by neighborhood.",
 };

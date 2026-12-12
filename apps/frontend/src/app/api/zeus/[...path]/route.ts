@@ -25,6 +25,7 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: "POST", pattern: /^v1\/conversations$/ },
   { method: "POST", pattern: /^v1\/conversations\/[\w-]+\/messages$/ },
   { method: "POST", pattern: /^v1\/messages\/[\w-]+\/(feedback|report)$/ },
+  { method: "DELETE", pattern: /^v1\/me$/ }, // contracts §7: delete my data
 ];
 
 const MAX_BODY_BYTES = 32_000;
@@ -105,7 +106,9 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
     out.set("Cache-Control", "no-store");
   }
 
-  return new Response(upstream.body, { status: upstream.status, headers: out });
+  // 204/304 must not carry a body.
+  const empty = upstream.status === 204 || upstream.status === 304;
+  return new Response(empty ? null : upstream.body, { status: upstream.status, headers: out });
 }
 
-export { handle as GET, handle as POST };
+export { handle as GET, handle as POST, handle as DELETE };

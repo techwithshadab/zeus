@@ -15,19 +15,19 @@ interface Props {
   sectionProps?: React.HTMLAttributes<HTMLElement> & Record<`data-${string}`, string>;
   actions?: React.ReactNode;
   /** Heading level for the panel title (default 3). */
-  headingLevel?: 3 | 4;
+  headingLevel?: 2 | 3 | 4;
 }
 
 /** Common frame for every Capability panel: heading, data-updated date, sources, degraded note. */
 export function PanelShell({ title, subtitle, dataAsOf, citations, dataHealth, degraded, children, sectionProps, actions, headingLevel = 3 }: Props) {
-  const H = headingLevel === 4 ? "h4" : "h3";
+  const H = headingLevel === 4 ? "h4" : headingLevel === 2 ? "h2" : "h3";
   const headingId = useId();
   const stale = unhealthy(dataHealth ?? []);
   return (
-    <section aria-labelledby={headingId} className="rounded-[20px] border border-line bg-white p-4 sm:p-5" {...sectionProps}>
+    <section aria-labelledby={headingId} className="card-quiet p-4 sm:p-5" {...sectionProps}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <H id={headingId} className="text-lg font-bold text-ink">
+          <H id={headingId} className="h3">
             {title}
           </H>
           {subtitle && <p className="text-sm text-soft">{subtitle}</p>}
@@ -35,7 +35,7 @@ export function PanelShell({ title, subtitle, dataAsOf, citations, dataHealth, d
         {actions}
       </div>
       {(degraded || stale.length > 0) && (
-        <p className="mt-2 rounded border border-mod/40 bg-warn-bg px-2 py-1 text-sm text-mod">
+        <p className="mt-2 rounded-[10px] bg-warn-bg px-3 py-2 text-sm text-mod">
           Degraded data:{" "}
           {stale.length
             ? stale.map((s) => `${datasetTitle(s.dataset_key)} last updated ${formatDate(s.last_ingested_at)}`).join("; ")
@@ -45,7 +45,7 @@ export function PanelShell({ title, subtitle, dataAsOf, citations, dataHealth, d
       )}
       <div className="mt-3 text-sm text-ink">{children}</div>
       {(dataAsOf || (citations && citations.length > 0)) && (
-        <footer className="mt-4 border-t border-line pt-3 text-xs text-soft">
+        <footer className="mt-4 border-t border-hair pt-3 text-xs text-soft">
           {dataAsOf && <p>Data updated {formatDate(dataAsOf)}</p>}
           {citations && citations.length > 0 && (
             <>

@@ -27,16 +27,16 @@ export function AssistantMessage({ turn }: { turn: AssistantTurn }) {
   const markdown = withCitationLinks(visible, numberOf, turn.streaming);
 
   return (
-    <article className="rounded-[20px] border border-line bg-white p-4" aria-label="Zeus's answer">
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-        <span className="rounded bg-ink px-1.5 py-0.5 text-xs font-medium text-white">AI-generated</span>
+    <article className="card p-4 sm:p-5" aria-label="Zeus's answer">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <span className="rounded-full bg-seg px-2.5 py-0.5 text-xs font-semibold text-ink">AI-generated</span>
         {turn.done?.risk_tier === "T2" && (
           <span className="text-xs text-soft">Rights or money topic: checked against official sources</span>
         )}
       </div>
 
       {turn.nextStep && (
-        <div className="mb-3">
+        <div className="mb-4">
           <BoltCard step={turn.nextStep} label="Your next step" compact />
         </div>
       )}
@@ -49,7 +49,7 @@ export function AssistantMessage({ turn }: { turn: AssistantTurn }) {
       </div>
 
       {turn.error && (
-        <p role="alert" className="mt-2 rounded border border-high/40 bg-paper px-3 py-2 text-sm text-high">
+        <p role="alert" className="mt-2 rounded-[10px] bg-paper px-3 py-2 text-sm text-high">
           {turn.error.message}
         </p>
       )}
@@ -59,9 +59,9 @@ export function AssistantMessage({ turn }: { turn: AssistantTurn }) {
       )}
 
       {turn.citations.length > 0 && (
-        <section aria-label="Sources for this answer" className="mt-4 border-t border-line pt-3">
-          <h3 className="text-xs font-semibold tracking-wide text-soft uppercase">Sources</h3>
-          <ol className="mt-1 space-y-1.5 text-sm">
+        <section aria-label="Sources for this answer" className="mt-5 border-t border-hair pt-4">
+          <h3 className="text-sm font-semibold text-ink">Sources</h3>
+          <ol className="mt-2 space-y-2 text-sm">
             {turn.citations.map((c, i) => (
               <li key={c.id} id={`${base}-cite-${i + 1}`} className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="tabular-nums text-soft">[{i + 1}]</span>
