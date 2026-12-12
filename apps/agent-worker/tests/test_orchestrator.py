@@ -40,6 +40,10 @@ def _result(structured=None, text=None):
     )
 
 
+def _ev(event):
+    return StreamEvent(uuid="u", session_id="s", event=event)
+
+
 def _delta(text):
     return StreamEvent(
         uuid="u",
@@ -78,8 +82,15 @@ class FakeRuntime:
                     )
                 ]
             )
+            # narration in a message that calls a tool must never reach the Resident
+            yield _ev({"type": "message_start"})
+            yield _delta("Let me check the records.")
+            yield _ev({"type": "content_block_start", "content_block": {"type": "tool_use"}})
+            yield _ev({"type": "message_stop"})
+            yield _ev({"type": "message_start"})
             for i in range(0, len(self.answer), 9):
                 yield _delta(self.answer[i : i + 9])
+            yield _ev({"type": "message_stop"})
             yield _result()
         elif spec.role == "verifier":
             yield _result(structured=self.verified)
@@ -138,6 +149,7 @@ async def test_t3_streams_live_with_panel_and_citation():
     assert "panel" in names and names.index("panel") < names.index("token")
     text = "".join(e.data["text"] for e in evs if e.event == "token")
     assert text.strip() == "This building has 2 open violations [^c1]."
+    assert "Let me check" not in text
     cites = [e.data for e in evs if e.event == "citation"]
     assert cites == [
         {

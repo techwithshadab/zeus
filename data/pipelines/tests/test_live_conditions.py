@@ -72,3 +72,42 @@ def test_trust_levels():
     assert trust_for("https://www.weather.gov/lot/") == "official"
     assert trust_for("https://www.chicagotribune.com/x") == "news"
     assert trust_for("https://www.comed.com/outages") == "vetted"
+
+
+from zeus_pipelines.live_conditions import build_aqi_row, build_radon_rows  # noqa: E402
+
+AIRNOW_SAMPLE = "\n".join(
+    [
+        "12/12/26|12/12/26|14:00|CST|0|O|Y|Chicago|IL|41.8410|-87.6745|PM2.5|39|Good|No||Illinois EPA",
+        "12/12/26|12/12/26|14:00|CST|0|O|N|Chicago|IL|41.8410|-87.6745|OZONE|20|Good|No||Illinois EPA",
+        "12/10/26|12/13/26||CST|1|F|Y|Chicago|IL|41.8410|-87.6745|PM2.5||Moderate|No||Illinois EPA",
+        "12/12/26|12/12/26|14:00|CST|0|O|Y|Peoria|IL|40.7|-89.6|PM2.5|160|Unhealthy|No||Illinois EPA",
+    ]
+)
+
+
+def test_aqi_uses_chicago_observed_primary_pollutant():
+    row = build_aqi_row(AIRNOW_SAMPLE, NOW)
+    assert (row.level, row.metric_value, row.metric_name) == ("low", 39.0, "AQI (PM2.5)")
+    assert "Good (AQI 39, PM2.5)" in row.summary and "Tomorrow's forecast: Moderate" in row.summary
+
+
+def test_aqi_missing_chicago_returns_none():
+    assert build_aqi_row("x|y", NOW) is None
+
+
+def test_radon_rows_exact_shares_with_small_zip_suppression():
+    totals = {
+        60641: {"n": 377, "mean": 2.6},
+        60657: {"n": 660, "mean": 0.8},
+        60601: {"n": 11, "mean": 0.8},
+    }
+    high = {60641: {"n": 61}, 60657: {"n": 2}}
+    rows = {(r.scope, r.scope_key): r for r in build_radon_rows(totals, high, NOW)}
+    assert ("zip", "60601") not in rows  # < 20 tests → suppressed
+    r = rows[("zip", "60641")]
+    assert r.metric_value == 16.2 and r.metric_unit == "percent"
+    assert r.level == "unknown"  # never a reassuring badge for radon
+    assert "only way to know" in r.summary and r.sources[0]["trust_level"] == "official"
+    city = rows[("citywide", "chicago")]
+    assert city.metric_value == round(100 * 63 / 1048, 1)  # includes the suppressed ZIP's tests

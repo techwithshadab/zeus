@@ -183,16 +183,32 @@ class Orchestrator:
 
         yield events.status("writing" if live else "tools", "Working on it…")
         spec = self._module_spec(route)
+        # Text is buffered per model message: a message that turns out to call a tool is
+        # narration ("Let me check…") and is dropped; only tool-free messages are shown.
+        msg_buf: list[str] = []
+        msg_has_tool = False
         async for msg in self._rt.stream(spec, self._prompt(req, route)):
             if isinstance(msg, StreamEvent):
-                delta = _text_delta(msg.event)
-                if delta:
-                    raw_text.append(delta)
-                    if live:
-                        out = filt.feed(delta)
-                        if out:
-                            streamed_any = True
-                            yield events.token(out)
+                etype = msg.event.get("type")
+                if etype == "message_start":
+                    msg_buf, msg_has_tool = [], False
+                elif etype == "content_block_start":
+                    if (msg.event.get("content_block") or {}).get("type") == "tool_use":
+                        msg_has_tool = True
+                elif etype == "message_stop":
+                    if not msg_has_tool and msg_buf:
+                        chunk = "".join(msg_buf)
+                        raw_text.append(chunk)
+                        if live:
+                            out = filt.feed(chunk)
+                            if out:
+                                streamed_any = True
+                                yield events.token(out)
+                    msg_buf, msg_has_tool = [], False
+                else:
+                    delta = _text_delta(msg.event)
+                    if delta:
+                        msg_buf.append(delta)
             elif isinstance(msg, AssistantMessage):
                 for block in msg.content:
                     if isinstance(block, ToolUseBlock):
