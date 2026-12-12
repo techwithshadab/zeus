@@ -1,0 +1,45 @@
+version: 2
+
+# Raw tables are written by the dlt runner (zeus_pipelines.ingest); one table per dataset key
+# in docs/contracts.md §0. All Socrata values are text; `_ingested_at` is the extraction time.
+sources:
+  - name: raw
+    schema: raw
+    loaded_at_field: _ingested_at
+    tables:
+      - name: _zeus_dataset_registry
+        description: Mirror of zeus_pipelines.ingest.datasets.DATASETS (one row per dataset key).
+      - name: _zeus_ingestion_log
+        description: One row per ingestion run (dataset or monthly partition).
+      - name: chi_building_violations
+        description: Building Violations (22u3-xenr), full history, incremental on violation_last_modified_date.
+        freshness: {warn_after: {count: 48, period: hour}, error_after: {count: 96, period: hour}}
+      - name: chi_building_permits
+        description: Building Permits (ydr8-5enu), full history, incremental on :updated_at.
+        freshness: {warn_after: {count: 48, period: hour}, error_after: {count: 96, period: hour}}
+      - name: chi_311
+        description: 311 Service Requests (v6vf-nfxy), monthly partitions on created_date, last 13 months initially.
+        freshness: {warn_after: {count: 48, period: hour}, error_after: {count: 96, period: hour}}
+      - name: chi_crimes
+        description: Crimes 2001-present (ijzp-q8t2), monthly partitions on date, 5 full years + YTD.
+        freshness: {warn_after: {count: 72, period: hour}, error_after: {count: 144, period: hour}}
+      - name: chi_wards_2023
+        description: Ward boundaries 2023- (p293-wvbd).
+      - name: chi_community_areas
+        description: Community Area boundaries (igwz-8jzy).
+      - name: chi_scofflaw
+        description: Building Code Scofflaw List (crg5-4zyp).
+      - name: chi_vacant_violations
+        description: Vacant and Abandoned Buildings - Violations (kc9i-wq85).
+      - name: chi_house_share_prohibited
+        description: House Share Prohibited Buildings List (7bzs-jsyj).
+      - name: chi_affordable_rental
+        description: Affordable Rental Housing Developments (s6ha-ppgi).
+      - name: cc_parcel_universe
+        description: Assessor Parcel Universe (nj4t-kc8j), latest year, City triad.
+      - name: cc_parcel_addresses
+        description: Assessor Parcel Addresses (3723-97qp), latest year, Chicago. mail_address_name = Taxpayer of Record.
+      - name: cc_address_points
+        description: Cook County Address Points (78yw-iddh), Chicago only.
+      - name: cc_res_characteristics
+        description: Assessor Residential Improvement Characteristics (x54s-btds), latest year, Chicago townships.

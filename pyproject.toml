@@ -41,4 +41,4 @@ relative_files = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-testpaths = ["packages", "apps/api/tests", "apps/agent-worker/tests"]
+testpaths = ["packages", "apps/api/tests", "apps/agent-worker/tests", "data/pipelines/tests"]

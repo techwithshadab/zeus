@@ -84,7 +84,7 @@ source_freshness jsonb, data_as_of timestamptz`
 
 ### `serving.area_crime_facts` (shown only when asked — D3)
 `community_area_number int, year int, category text check (category in ('violent','property','other')),
-incidents int, primary key (community_area_number, year, category)`
+incidents int, data_as_of timestamptz, primary key (community_area_number, year, category)`
 Last 5 full years plus year-to-date. The category mapping comes from `primary_type` and is documented in the dbt model.
 
 ### `serving.citywide_summary`
@@ -94,9 +94,30 @@ Last 5 full years plus year-to-date. The category mapping comes from `primary_ty
 ### `serving.dataset_health`
 `dataset_key text pk, dataset_id text, portal text, last_ingested_at timestamptz,
 source_rows_updated_at timestamptz null, row_count bigint, freshness_sla_hours int,
-status text check (status in ('fresh','stale','degraded'))`
+status text check (status in ('fresh','stale','degraded')), data_as_of timestamptz`
+One row for **every** dataset key in §0 (built from the dataset registry, so a dataset that was
+never ingested still appears, as `degraded`). `portal` is the portal domain
+(e.g. `data.cityofchicago.org`). `fresh` = last successful ingest within `freshness_sla_hours`,
+`stale` = within 2× the SLA, `degraded` = older, never ingested, or the latest attempt failed.
 
 Owner: role `zeus_pipelines`. `zeus_mcp` and `zeus_app` get SELECT automatically (default privileges).
+
+### 2.1 Pipeline conventions (slice 1)
+
+- `_source_record_id` (clean) and `source_record_id` (inside `open_violations` / `recent_permits`)
+  hold the record id used in record URLs: `id` for violations, permits and crimes; `sr_number`
+  for 311; `record_id` (scofflaw), `application_id` (house share), `area_numbe` / `ward`
+  (boundaries), `row_id` / `objectid` (Cook County). Vacant-building violations and affordable
+  rental developments have no natural id, so they use the Socrata row id (`id_field = ":id"`).
+- `address_id` = `ap-<objectid>` (Cook County address point) or `pa-<pin14>` (Assessor parcel
+  address not covered by a point, e.g. condo units, which carry `unit`).
+- `normalized_address` is produced by `clean.normalize_address(text)` in the warehouse and by
+  `zeus_pipelines.addresses.normalize_address` in Python (identical rules; normalize user input
+  with it before a trigram lookup).
+- `building_dossier.taxpayer_of_record` is null unless all parcels of the Building share one
+  Taxpayer of Record (condo unit owners are private individuals); `parcel_summary` has it per PIN.
+- All `data_as_of` values = the oldest last-successful-ingest among the datasets the row uses;
+  `dataset_health.data_as_of` = when the health row was computed.
 
 ## 3. `zeus-data` library + MCP tools (server `chicago-data`)
 

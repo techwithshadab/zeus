@@ -1,0 +1,231 @@
+version: 2
+
+# clean: typed, deduplicated, normalized, spatially joined and entity-resolved.
+# Every row carries provenance: _source_dataset (Socrata dataset id), _source_record_id
+# (the record id used in record URLs), _ingested_at.
+
+models:
+  - name: community_areas
+    description: Chicago's 77 Community Areas with boundaries.
+    data_tests:
+      - not_empty: {arguments: {min_rows: 77}}
+    columns:
+      - name: community_area_number
+        data_tests: [unique, not_null]
+      - name: community_area_name
+        data_tests: [not_null]
+      - name: geom
+        data_tests: [not_null]
+  - name: wards
+    description: City Council wards (2023 boundaries).
+    data_tests:
+      - not_empty: {arguments: {min_rows: 50}}
+    columns:
+      - name: ward
+        data_tests: [unique, not_null]
+  - name: community_areas_subdivided
+    description: Community Area polygons subdivided for fast point-in-polygon joins.
+  - name: wards_subdivided
+    description: Ward polygons subdivided for fast point-in-polygon joins.
+  - name: parcels
+    description: One row per Parcel (pin14), latest assessor year, City triad.
+    columns:
+      - name: pin14
+        data_tests: [unique, not_null]
+      - name: pin10
+        data_tests: [not_null]
+  - name: buildings
+    description: One row per Building (pin10).
+    columns:
+      - name: building_id
+        data_tests: [unique, not_null]
+  - name: address_points
+    description: Cook County Address Points in Chicago, normalized and linked to a Parcel/Building.
+    columns:
+      - name: address_id
+        data_tests: [unique, not_null]
+  - name: addresses
+    description: All searchable addresses (address points + parcel addresses not covered by one).
+    columns:
+      - name: address_id
+        data_tests: [unique, not_null]
+  - name: address_lookup
+    description: normalized address -> Building, with confidence.
+    columns:
+      - name: normalized_address
+        data_tests: [unique, not_null]
+  - name: building_violations
+    description: Building Violations (22u3-xenr), typed and linked to a Building.
+    columns:
+      - name: violation_id
+        data_tests: [unique, not_null]
+      - name: violation_status
+        data_tests:
+          - accepted_values: {arguments: {values: ['OPEN', 'COMPLIED', 'NO ENTRY']}, config: {severity: warn}}
+      - name: _source_dataset
+        description: Socrata dataset id the row comes from.
+        data_tests: [not_null]
+      - name: _source_record_id
+        description: Record id in the source dataset (record URL ...json?<id_field>=<this>).
+        data_tests: [not_null]
+      - name: _ingested_at
+        description: When the row was extracted from Socrata.
+        data_tests: [not_null]
+      - name: match_method
+        description: How the record was linked to a Building - pin, address or spatial (null = unlinked).
+        data_tests:
+          - accepted_values: {arguments: {values: ['pin', 'address', 'spatial']}}
+      - name: match_confidence
+        description: Confidence (0-1) of the Building link.
+        data_tests:
+          - expression_is_true: {arguments: {expression: "match_confidence is null or match_confidence between 0 and 1"}}
+  - name: building_permits
+    description: Building Permits (ydr8-5enu), typed and linked to a Building.
+    columns:
+      - name: permit_id
+        data_tests: [unique, not_null]
+      - name: _source_dataset
+        description: Socrata dataset id the row comes from.
+        data_tests: [not_null]
+      - name: _source_record_id
+        description: Record id in the source dataset (record URL ...json?<id_field>=<this>).
+        data_tests: [not_null]
+      - name: _ingested_at
+        description: When the row was extracted from Socrata.
+        data_tests: [not_null]
+      - name: match_method
+        description: How the record was linked to a Building - pin, address or spatial (null = unlinked).
+        data_tests:
+          - accepted_values: {arguments: {values: ['pin', 'address', 'spatial']}}
+      - name: match_confidence
+        description: Confidence (0-1) of the Building link.
+        data_tests:
+          - expression_is_true: {arguments: {expression: "match_confidence is null or match_confidence between 0 and 1"}}
+  - name: service_requests_311
+    description: 311 Service Requests (v6vf-nfxy) in the loaded window, linked to a Building.
+    columns:
+      - name: sr_number
+        data_tests: [unique, not_null]
+      - name: _source_dataset
+        description: Socrata dataset id the row comes from.
+        data_tests: [not_null]
+      - name: _source_record_id
+        description: Record id in the source dataset (record URL ...json?<id_field>=<this>).
+        data_tests: [not_null]
+      - name: _ingested_at
+        description: When the row was extracted from Socrata.
+        data_tests: [not_null]
+      - name: match_method
+        description: How the record was linked to a Building - pin, address or spatial (null = unlinked).
+        data_tests:
+          - accepted_values: {arguments: {values: ['pin', 'address', 'spatial']}}
+      - name: match_confidence
+        description: Confidence (0-1) of the Building link.
+        data_tests:
+          - expression_is_true: {arguments: {expression: "match_confidence is null or match_confidence between 0 and 1"}}
+  - name: crimes
+    description: Crimes (ijzp-q8t2) at Community Area level only.
+    columns:
+      - name: crime_id
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: ['violent', 'property', 'other']}}
+      - name: _source_dataset
+        description: Socrata dataset id the row comes from.
+        data_tests: [not_null]
+      - name: _source_record_id
+        description: Record id in the source dataset (record URL ...json?<id_field>=<this>).
+        data_tests: [not_null]
+      - name: _ingested_at
+        description: When the row was extracted from Socrata.
+        data_tests: [not_null]
+  - name: scofflaw
+    description: Building Code Scofflaw List (crg5-4zyp).
+    columns:
+      - name: record_id
+        data_tests: [unique, not_null]
+      - name: _source_dataset
+        description: Socrata dataset id the row comes from.
+        data_tests: [not_null]
+      - name: _source_record_id
+        description: Record id in the source dataset (record URL ...json?<id_field>=<this>).
+        data_tests: [not_null]
+      - name: _ingested_at
+        description: When the row was extracted from Socrata.
+        data_tests: [not_null]
+      - name: match_method
+        description: How the record was linked to a Building - pin, address or spatial (null = unlinked).
+        data_tests:
+          - accepted_values: {arguments: {values: ['pin', 'address', 'spatial']}}
+      - name: match_confidence
+        description: Confidence (0-1) of the Building link.
+        data_tests:
+          - expression_is_true: {arguments: {expression: "match_confidence is null or match_confidence between 0 and 1"}}
+  - name: vacant_building_violations
+    description: Vacant and Abandoned Buildings - Violations (kc9i-wq85).
+    columns:
+      - name: _socrata_id
+        data_tests: [unique, not_null]
+      - name: _source_dataset
+        description: Socrata dataset id the row comes from.
+        data_tests: [not_null]
+      - name: _source_record_id
+        description: Record id in the source dataset (record URL ...json?<id_field>=<this>).
+        data_tests: [not_null]
+      - name: _ingested_at
+        description: When the row was extracted from Socrata.
+        data_tests: [not_null]
+      - name: match_method
+        description: How the record was linked to a Building - pin, address or spatial (null = unlinked).
+        data_tests:
+          - accepted_values: {arguments: {values: ['pin', 'address', 'spatial']}}
+      - name: match_confidence
+        description: Confidence (0-1) of the Building link.
+        data_tests:
+          - expression_is_true: {arguments: {expression: "match_confidence is null or match_confidence between 0 and 1"}}
+  - name: house_share_prohibited
+    description: House Share Prohibited Buildings List (7bzs-jsyj).
+    columns:
+      - name: application_id
+        data_tests: [unique, not_null]
+      - name: _source_dataset
+        description: Socrata dataset id the row comes from.
+        data_tests: [not_null]
+      - name: _source_record_id
+        description: Record id in the source dataset (record URL ...json?<id_field>=<this>).
+        data_tests: [not_null]
+      - name: _ingested_at
+        description: When the row was extracted from Socrata.
+        data_tests: [not_null]
+      - name: match_method
+        description: How the record was linked to a Building - pin, address or spatial (null = unlinked).
+        data_tests:
+          - accepted_values: {arguments: {values: ['pin', 'address', 'spatial']}}
+      - name: match_confidence
+        description: Confidence (0-1) of the Building link.
+        data_tests:
+          - expression_is_true: {arguments: {expression: "match_confidence is null or match_confidence between 0 and 1"}}
+  - name: affordable_rental
+    description: Affordable Rental Housing Developments (s6ha-ppgi).
+    columns:
+      - name: _socrata_id
+        data_tests: [unique, not_null]
+      - name: _source_dataset
+        description: Socrata dataset id the row comes from.
+        data_tests: [not_null]
+      - name: _source_record_id
+        description: Record id in the source dataset (record URL ...json?<id_field>=<this>).
+        data_tests: [not_null]
+      - name: _ingested_at
+        description: When the row was extracted from Socrata.
+        data_tests: [not_null]
+      - name: match_method
+        description: How the record was linked to a Building - pin, address or spatial (null = unlinked).
+        data_tests:
+          - accepted_values: {arguments: {values: ['pin', 'address', 'spatial']}}
+      - name: match_confidence
+        description: Confidence (0-1) of the Building link.
+        data_tests:
+          - expression_is_true: {arguments: {expression: "match_confidence is null or match_confidence between 0 and 1"}}

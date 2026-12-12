@@ -1,0 +1,16 @@
+# All connection values come from the environment (never commit secrets).
+# zeus_pipelines.db.ensure_dbt_env() derives these from DATABASE_URL when unset.
+zeus:
+  target: "{{ env_var('DBT_TARGET', 'warehouse') }}"
+  outputs:
+    warehouse:
+      type: postgres
+      host: "{{ env_var('ZEUS_DB_HOST', 'localhost') }}"
+      port: "{{ env_var('ZEUS_DB_PORT', '5432') | int }}"
+      user: "{{ env_var('ZEUS_DB_USER', 'zeus_pipelines') }}"
+      password: "{{ env_var('ZEUS_DB_PASSWORD', '') }}"
+      dbname: "{{ env_var('ZEUS_DB_NAME', 'zeus') }}"
+      schema: clean
+      threads: "{{ env_var('DBT_THREADS', '4') | int }}"
+      connect_timeout: 30
+      keepalives_idle: 60

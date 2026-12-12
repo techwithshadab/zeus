@@ -2,7 +2,7 @@
 SHELL := /bin/bash
 COMPOSE := docker compose
 
-.PHONY: help env check-env test test-cov lint scan sonar snyk up-quality up up-app up-data up-obs up-all down logs ps clean-volumes
+.PHONY: help env check-env test test-cov lint scan sonar snyk up-quality up up-app up-data up-obs up-all down logs ps clean-volumes pipelines-validate ingest dbt-build
 
 help: ## Show targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n",$$1,$$2}'
@@ -30,6 +30,15 @@ sonar: ## SonarQube scan (needs SONARQUBE_ENABLED=true + SONAR_TOKEN)
 
 snyk: ## Snyk scan (needs SNYK_ENABLED=true + SNYK_TOKEN)
 	@./scripts/scan.sh snyk
+
+pipelines-validate: ## Validate the Dagster code location (no database needed)
+	cd data/pipelines && DAGSTER_HOME=$$(mktemp -d) uv run --package zeus-pipelines dagster definitions validate -m zeus_pipelines.definitions
+
+ingest: ## Ingest one dataset outside Dagster (make ingest d=chi_scofflaw [p=2026-01-01]); needs DATABASE_URL + SOCRATA_APP_TOKEN
+	uv run --package zeus-pipelines python -m zeus_pipelines.ingest run $(d) $(if $(p),--partition $(p),)
+
+dbt-build: ## dbt build against the warehouse (DATABASE_URL or ZEUS_DB_* env vars)
+	uv run --package zeus-pipelines python -m zeus_pipelines.dbt_cli build
 
 up-quality: ## Start self-hosted SonarQube (http://localhost:9000)
 	$(COMPOSE) --profile quality up -d

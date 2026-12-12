@@ -1,0 +1,454 @@
+version: 2
+
+# AI-Ready serving layer — the binding contract is docs/contracts.md §2.
+# Column descriptions are the source for generated MCP tool descriptions: write them for a
+# model that has to explain the value to a resident.
+
+models:
+  - name: address_index
+    description: >
+      One row per street address in Chicago (Cook County Address Points plus Assessor parcel
+      addresses, including condo units), normalized and linked to a Parcel and Building.
+      Used to resolve what a resident types into a Location.
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - data_as_of_present
+      - not_empty: {arguments: {min_rows: 400000}}
+      - lat_lon_in_chicago
+    columns:
+      - name: address_id
+        description: Stable id of the address ("ap-<objectid>" for an address point, "pa-<pin14>" for an Assessor parcel address).
+        data_type: text
+        constraints: [{type: primary_key}]
+        data_tests: [unique, not_null]
+      - name: normalized_address
+        description: Canonical street address without unit, city or ZIP, e.g. "3300 W BELMONT AVE" (uppercase, one-letter direction, USPS street type, first number of a range).
+        data_type: text
+        constraints: [{type: not_null}]
+        data_tests: [not_null]
+      - name: street_number
+        description: House number (first number of a range).
+        data_type: text
+      - name: street_dir
+        description: Street direction prefix, one of N, S, E, W.
+        data_type: text
+        data_tests:
+          - accepted_values: {arguments: {values: ['N', 'S', 'E', 'W']}}
+      - name: street_name
+        description: Street name without direction or type, e.g. "BELMONT".
+        data_type: text
+      - name: street_type
+        description: USPS street type abbreviation, e.g. AVE, ST, BLVD.
+        data_type: text
+      - name: unit
+        description: Unit / apartment number when the address is a condo unit parcel; null for building-level addresses.
+        data_type: text
+      - name: zip
+        description: 5-digit ZIP code.
+        data_type: text
+      - name: lat
+        description: Latitude (WGS84).
+        data_type: float8
+      - name: lon
+        description: Longitude (WGS84).
+        data_type: float8
+      - name: geom
+        description: Point geometry (SRID 4326).
+        data_type: geometry(Point,4326)
+        data_tests: [not_null, within_chicago]
+      - name: building_id
+        description: Building the address belongs to (= pin10, the first 10 digits of the PIN); null when no Building could be linked.
+        data_type: text
+        data_tests:
+          - relationships: {arguments: {to: ref('building_dossier'), field: building_id}, config: {severity: warn}}
+      - name: pin14
+        description: 14-digit Parcel PIN the address belongs to, when known.
+        data_type: text
+      - name: ward
+        description: City Council ward (2023 boundaries), from a spatial join on the address point.
+        data_type: int
+        data_tests:
+          - expression_is_true: {arguments: {expression: "ward is null or ward between 1 and 50"}}
+      - name: community_area_number
+        description: Chicago Community Area number (1-77), from a spatial join.
+        data_type: int
+        constraints: [{type: not_null}]
+        data_tests: [not_null]
+      - name: community_area_name
+        description: Community Area name, e.g. "Avondale".
+        data_type: text
+        data_tests: [not_null]
+      - name: census_tract
+        description: Census tract GEOID of the linked Building's parcel (11 digits), when known.
+        data_type: text
+      - name: match_confidence
+        description: Confidence (0-1) that building_id/pin14 is right for this address. 1.0 = the Assessor or the address point's own PIN; lower values are inferred matches.
+        data_type: float8
+        data_tests:
+          - not_null
+          - expression_is_true: {arguments: {expression: "match_confidence between 0 and 1"}}
+      - name: data_as_of
+        description: When the underlying data was last refreshed (oldest last-ingest among the source datasets).
+        data_type: timestamptz
+        data_tests: [not_null]
+
+  - name: building_dossier
+    description: >
+      One row per Building (pin10) in Chicago: assessor facts plus the City records linked to
+      it (building violations, permits, scofflaw list, vacant-building violations, house-share
+      prohibition, 311 requests). City records are linked by normalized address, falling back
+      to the nearest address point within 25 m.
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - data_as_of_present
+      - not_empty: {arguments: {min_rows: 300000}}
+      - lat_lon_in_chicago
+      - expression_is_true: {arguments: {expression: "violations_open <= violations_total"}}
+      - expression_is_true: {arguments: {expression: "jsonb_array_length(open_violations) <= 25"}}
+      - expression_is_true: {arguments: {expression: "jsonb_array_length(recent_permits) <= 15"}}
+      - expression_is_true:
+          name: building_dossier_sr311_anti_retaliation
+          arguments:
+            expression: "not exists (select 1 from jsonb_each_text(sr311_12m_by_type) e where e.value::int < 3)"
+    columns:
+      - name: building_id
+        description: Building id = pin10, the first 10 digits of the Cook County PIN (condo units share it).
+        data_type: text
+        constraints: [{type: primary_key}]
+        data_tests: [unique, not_null]
+      - name: pin10
+        description: First 10 digits of the PIN (same as building_id).
+        data_type: text
+        constraints: [{type: not_null}]
+      - name: primary_address
+        description: The Building's main street address (most common parcel address).
+        data_type: text
+      - name: addresses
+        description: All known street addresses of the Building (normalized, without units).
+        data_type: text[]
+      - name: lat
+        description: Latitude of the Building (centroid of its parcels).
+        data_type: float8
+      - name: lon
+        description: Longitude of the Building.
+        data_type: float8
+      - name: ward
+        description: City Council ward (2023 boundaries), from a spatial join.
+        data_type: int
+      - name: community_area_number
+        description: Community Area number (1-77), from a spatial join.
+        data_type: int
+        constraints: [{type: not_null}]
+      - name: community_area_name
+        description: Community Area name.
+        data_type: text
+      - name: year_built
+        description: Year built per the Assessor (residential characteristics; null for non-residential and condo buildings).
+        data_type: int
+      - name: building_class
+        description: Most common Assessor property class code among the Building's parcels (e.g. 211 = 2-6 unit apartment, 299 = condominium).
+        data_type: text
+      - name: num_units
+        description: Number of residential units per the Assessor (apartments, or condo unit parcels); null when unknown.
+        data_type: int
+      - name: parcel_count
+        description: Number of 14-digit parcels (PINs) in the Building, e.g. condo units.
+        data_type: int
+        data_tests:
+          - not_null
+          - expression_is_true: {arguments: {expression: "parcel_count >= 1"}}
+      - name: violations_total
+        description: All Department of Buildings violations ever recorded at the Building.
+        data_type: int
+        data_tests: [not_null]
+      - name: violations_open
+        description: Violations whose status is OPEN (not yet complied).
+        data_type: int
+        data_tests: [not_null]
+      - name: violations_last_5y
+        description: Violations dated in the last 5 years.
+        data_type: int
+      - name: last_violation_date
+        description: Date of the most recent violation.
+        data_type: date
+      - name: open_violations
+        description: "Up to 25 open violations, newest first: [{violation_code, description, status, violation_date, source_record_id}]. source_record_id is the Building Violations `id`."
+        data_type: jsonb
+      - name: permits_last_10y
+        description: Building permits issued in the last 10 years.
+        data_type: int
+      - name: last_permit_date
+        description: Issue date of the most recent permit.
+        data_type: date
+      - name: recent_permits
+        description: "Up to 15 most recent permits: [{permit_number, permit_type, work_description, issue_date, source_record_id}]. source_record_id is the Building Permits `id`."
+        data_type: jsonb
+      - name: is_scofflaw
+        description: True when the Building is on the City's Building Code Scofflaw List.
+        data_type: bool
+        data_tests: [not_null]
+      - name: scofflaw_list_date
+        description: Date the Building was added to the Scofflaw List.
+        data_type: date
+      - name: vacant_violations
+        description: Number of Vacant and Abandoned Building violations at the Building.
+        data_type: int
+      - name: house_share_prohibited
+        description: True when the Building is on the House Share Prohibited Buildings List (no Airbnb-style rentals allowed).
+        data_type: bool
+        data_tests: [not_null]
+      - name: sr311_12m_by_type
+        description: >
+          311 requests at this Building by request type for the 12 months ending 30 days ago.
+          Any type with fewer than 3 requests is omitted (anti-retaliation rule), so an absent
+          type does not mean zero requests.
+        data_type: jsonb
+      - name: taxpayer_of_record
+        description: >
+          Name on the Assessor's tax-bill mailing address — the "taxpayer of record". It is NOT
+          necessarily the owner; always label it as taxpayer of record. Null when the Building
+          has several (e.g. condo units).
+        data_type: text
+      - name: source_freshness
+        description: "{dataset_key: last successful ingest time} for every dataset used in this row."
+        data_type: jsonb
+      - name: data_as_of
+        description: When the underlying data was last refreshed (oldest last-ingest among the source datasets).
+        data_type: timestamptz
+        data_tests: [not_null]
+
+  - name: parcel_summary
+    description: One row per 14-digit Parcel (PIN) in a Chicago Building, latest assessor year.
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - data_as_of_present
+      - not_empty: {arguments: {min_rows: 500000}}
+    columns:
+      - name: pin14
+        description: 14-digit Cook County Property Index Number.
+        data_type: text
+        constraints: [{type: primary_key}]
+        data_tests: [unique, not_null]
+      - name: building_id
+        description: Building the parcel belongs to (pin10).
+        data_type: text
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('building_dossier'), field: building_id}}
+      - name: property_class
+        description: Assessor property class code (e.g. 203 = single-family, 299 = condo unit).
+        data_type: text
+      - name: township_name
+        description: Assessor township (Chicago has eight, e.g. Lake View, Jefferson).
+        data_type: text
+      - name: year_built
+        description: Year built per the Assessor residential characteristics.
+        data_type: int
+      - name: bldg_sf
+        description: Building square footage.
+        data_type: int
+      - name: land_sf
+        description: Land square footage.
+        data_type: int
+      - name: beds
+        description: Number of bedrooms.
+        data_type: int
+      - name: apts
+        description: Number of apartments (for 2-6 unit buildings).
+        data_type: int
+      - name: taxpayer_of_record
+        description: Name on the parcel's tax-bill mailing address — the taxpayer of record, NOT necessarily the owner.
+        data_type: text
+      - name: assessor_year
+        description: Assessor tax year of these values.
+        data_type: int
+        data_tests: [not_null]
+      - name: data_as_of
+        description: When the underlying data was last refreshed.
+        data_type: timestamptz
+        data_tests: [not_null]
+
+  - name: area_profile
+    description: >
+      One row per Community Area: building, violation, permit, 311 and affordable-housing
+      context. Contains no crime data, rankings or demographics (D3).
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - data_as_of_present
+      - not_empty: {arguments: {min_rows: 77}}
+    columns:
+      - name: community_area_number
+        description: Community Area number (1-77).
+        data_type: int
+        constraints: [{type: primary_key}]
+        data_tests:
+          - unique
+          - not_null
+          - expression_is_true: {arguments: {expression: "community_area_number between 1 and 77"}}
+      - name: community_area_name
+        description: Community Area name.
+        data_type: text
+        data_tests: [not_null]
+      - name: buildings_count
+        description: Number of Buildings (pin10) in the area.
+        data_type: int
+      - name: violations_open_per_100_buildings
+        description: Open building violations per 100 Buildings in the area.
+        data_type: float8
+      - name: permits_new_construction_12m
+        description: New-construction permits issued in the last 12 months.
+        data_type: int
+      - name: sr311_12m_top_types
+        description: "Top 10 311 request types in the area for the 12 months ending 30 days ago: [{sr_type, count}]."
+        data_type: jsonb
+      - name: sr311_water_in_basement_12m
+        description: '"Water in Basement Complaint" 311 requests in the 12 months ending 30 days ago.'
+        data_type: int
+      - name: affordable_developments
+        description: Affordable rental housing developments (City list) in the area.
+        data_type: int
+      - name: affordable_units
+        description: Units in those affordable rental developments.
+        data_type: int
+      - name: reporting_caveat
+        description: Fixed caveat to show with 311 figures — volume reflects reporting habits, not only conditions.
+        data_type: text
+        data_tests: [not_null]
+      - name: source_freshness
+        description: "{dataset_key: last successful ingest time} for the datasets used."
+        data_type: jsonb
+      - name: data_as_of
+        description: When the underlying data was last refreshed.
+        data_type: timestamptz
+        data_tests: [not_null]
+
+  - name: area_crime_facts
+    description: >
+      Reported crime incidents per Community Area, year and category for the last 5 full years
+      plus year to date. Show ONLY when a resident explicitly asks about crime or safety; never
+      rank or compare areas. Category mapping from CPD primary_type is documented in the model SQL.
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - data_as_of_present
+      - not_empty: {arguments: {min_rows: 1386}}
+      - unique_combination_of_columns: {arguments: {combination_of_columns: ['community_area_number', 'year', 'category']}}
+    constraints:
+      - type: primary_key
+        columns: [community_area_number, year, category]
+    columns:
+      - name: community_area_number
+        description: Community Area number (1-77).
+        data_type: int
+        constraints: [{type: not_null}]
+        data_tests: [not_null]
+      - name: year
+        description: Calendar year (the current year is year to date).
+        data_type: int
+        constraints: [{type: not_null}]
+        data_tests: [not_null]
+      - name: category
+        description: violent, property or other (mapping documented in the model).
+        data_type: text
+        constraints:
+          - type: not_null
+          - type: check
+            expression: "category in ('violent', 'property', 'other')"
+        data_tests:
+          - accepted_values: {arguments: {values: ['violent', 'property', 'other']}}
+      - name: incidents
+        description: Number of reported incidents.
+        data_type: int
+        data_tests:
+          - not_null
+          - expression_is_true: {arguments: {expression: "incidents >= 0"}}
+      - name: data_as_of
+        description: When the crimes dataset was last refreshed.
+        data_type: timestamptz
+        data_tests: [not_null]
+
+  - name: citywide_summary
+    description: Citywide reference values (sums and medians across Community Areas) for context, never for ranking.
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - data_as_of_present
+    columns:
+      - name: metric
+        description: Metric name, e.g. violations_open_per_100_buildings, sr311_water_in_basement_12m_per_area_median.
+        data_type: text
+        constraints: [{type: primary_key}]
+        data_tests: [unique, not_null]
+      - name: value
+        description: Metric value.
+        data_type: float8
+      - name: unit
+        description: Unit of the value.
+        data_type: text
+      - name: data_as_of
+        description: When the underlying data was last refreshed.
+        data_type: timestamptz
+        data_tests: [not_null]
+
+  - name: dataset_health
+    description: >
+      Freshness of every curated dataset (one row per dataset key in contracts §0). A dataset
+      that is not "fresh" makes answers using it Degraded.
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - data_as_of_present
+      - not_empty: {arguments: {min_rows: 14}}
+    columns:
+      - name: dataset_key
+        description: Dataset key, e.g. chi_building_violations.
+        data_type: text
+        constraints: [{type: primary_key}]
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [chi_building_violations, chi_building_permits, chi_311, chi_crimes,
+                         chi_wards_2023, chi_community_areas, chi_scofflaw, chi_vacant_violations,
+                         chi_house_share_prohibited, chi_affordable_rental, cc_parcel_universe,
+                         cc_parcel_addresses, cc_address_points, cc_res_characteristics]
+      - name: dataset_id
+        description: Socrata dataset id (4x4), e.g. 22u3-xenr.
+        data_type: text
+        data_tests: [not_null]
+      - name: portal
+        description: Socrata portal domain, e.g. data.cityofchicago.org.
+        data_type: text
+        data_tests: [not_null]
+      - name: last_ingested_at
+        description: When the dataset was last successfully ingested.
+        data_type: timestamptz
+      - name: source_rows_updated_at
+        description: When the publisher last updated the dataset's rows (Socrata rowsUpdatedAt).
+        data_type: timestamptz
+      - name: row_count
+        description: Rows in the warehouse raw table after the last ingest.
+        data_type: bigint
+      - name: freshness_sla_hours
+        description: Maximum age, in hours, for the dataset to count as fresh.
+        data_type: int
+        data_tests: [not_null]
+      - name: status
+        description: fresh (within SLA), stale (within 2x SLA) or degraded (older, never ingested, or last ingest failed).
+        data_type: text
+        constraints:
+          - type: check
+            expression: "status in ('fresh', 'stale', 'degraded')"
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: ['fresh', 'stale', 'degraded']}}
+      - name: data_as_of
+        description: When this health row was computed.
+        data_type: timestamptz
+        data_tests: [not_null]

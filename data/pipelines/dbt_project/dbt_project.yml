@@ -1,0 +1,37 @@
+# Zeus warehouse transforms: raw (dlt) -> clean (typed, resolved) -> serving (AI-Ready).
+# Binding contract for serving: docs/contracts.md §2.
+name: zeus
+version: "1.0.0"
+config-version: 2
+profile: zeus
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+snapshot-paths: ["snapshots"]
+seed-paths: ["seeds"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+on-run-start:
+  - "{{ create_address_functions() }}"
+
+vars:
+  # Turn on dbt snapshots (SCD2 history for Watches, architecture §15.4).
+  enable_snapshots: false
+  # Freeze "now" (ISO timestamp, Chicago local time) for reproducible builds/tests.
+  reference_ts: null
+
+models:
+  zeus:
+    +materialized: table
+    clean:
+      +schema: clean
+    serving:
+      +schema: serving
+      +contract:
+        enforced: true
+
+data_tests:
+  zeus:
+    +severity: error

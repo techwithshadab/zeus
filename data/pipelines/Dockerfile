@@ -26,7 +26,12 @@ ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 HOME=/home/zeus PORT=3000
 WORKDIR /app
 COPY --from=build --chown=zeus:zeus /app/.venv /app/.venv
 COPY --chown=zeus:zeus data/pipelines /app/data/pipelines
-ENV DAGSTER_HOME=/app/data/pipelines
+ENV DAGSTER_HOME=/app/data/pipelines \
+    ZEUS_DBT_PROJECT_DIR=/app/data/pipelines/dbt_project \
+    DLT_DATA_DIR=/home/zeus/.dlt
 USER zeus
+# Build the dbt manifest into the image (dbt parse needs no database connection;
+# target/ is excluded from the build context by .dockerignore).
+RUN dbt parse --project-dir "$ZEUS_DBT_PROJECT_DIR" --profiles-dir "$ZEUS_DBT_PROJECT_DIR" --quiet
 EXPOSE 3000
 CMD ["dagster-webserver","-h","0.0.0.0","-p","3000","-w","/app/data/pipelines/workspace.yaml"]
