@@ -23,6 +23,8 @@ jobs:
       - run: uv sync --all-packages --frozen
       - run: uv run ruff check .
       - run: uv run pytest -q --cov --cov-report=xml:coverage.xml
+      - name: Eval gate (offline; safety 100%, routing >= 95%, behaviour >= 90%)
+        run: make eval
       - uses: actions/upload-artifact@v4
         with: { name: coverage, path: coverage.xml }
 

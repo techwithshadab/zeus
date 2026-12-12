@@ -1,0 +1,54 @@
+{
+  "id": "r-ms-01",
+  "suite": "routing",
+  "question": "How do I get a food truck license?",
+  "journey_hint": null,
+  "recorded_at": "2026-12-12T23:28:08+00:00",
+  "api": "local",
+  "seconds": 2.1,
+  "answer": "I can't help with that topic yet, so I don't want to guess. The official place to start is: Business licensing (BACP).",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "I can't help with that topic yet, so I don't want to guess. The official place to start is: Business licensing (BACP)."
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "escalation",
+        "data": {
+          "title": "Business licensing (BACP)",
+          "url": "https://www.chicago.gov/city/en/depts/bacp.html",
+          "phone": null,
+          "reason": "module_not_enabled",
+          "module": "main_street"
+        }
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "escalated",
+        "risk_tier": "T2",
+        "message_id": "e567a72f-ac1a-40e5-9fbd-92b4e93c9193",
+        "trace_id": "6dfe9ab98ab5aec626e31850b7cd9dc4"
+      }
+    }
+  ]
+}

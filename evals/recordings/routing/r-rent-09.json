@@ -1,0 +1,136 @@
+{
+  "id": "r-rent-09",
+  "suite": "routing",
+  "question": "Mi casero no me devuelve el depósito, ¿qué puedo hacer?",
+  "journey_hint": null,
+  "recorded_at": "2026-12-12T23:27:43+00:00",
+  "api": "local",
+  "seconds": 27.9,
+  "answer": "\n\nLamento la situación. Supongo que su vivienda está en la ciudad de Chicago. Si está en un suburbio, las reglas son otras. Esto es información general, no asesoría legal.\n\n**Lo que dice la Ordenanza de Propietarios e Inquilinos de Chicago (RLTO)**\n- El casero debe devolver el depósito de seguridad y el interés que corresponda, menos la renta pendiente y los gastos por daños, dentro de 45 días desde que usted deja la unidad. \n- El casero debe guardar el depósito en una cuenta con interés, asegurada federalmente, en una institución financiera de Illinois. \n- Debe darle un recibo del depósito. \n- Tras un incendio, el plazo es de 7 días desde que usted avisa que termina el contrato. \n\n**Sanciones posibles (fuentes comerciales, no oficiales)**\nVarios sitios dicen que, si el casero retiene el depósito sin justificación, podría deber el doble del depósito, más interés y honorarios de abogado. También dicen que debe enviar una lista detallada de deducciones en 30 días.  No pude confirmar estos puntos en una fuente oficial. Verifíquelos con una organización de ayuda legal.\n\n**Posibles pasos**\n1. Calcule su fecha límite: 45 días después de mudarse. Reúna su contrato, el recibo del depósito, comprobantes de pago, fotos y mensajes con el casero.\n2. Envíe una carta escrita, con prueba de envío o de entrega. Incluya la dirección donde recibirá el depósito y una fecha límite razonable.\n3. Si no responde, puede consultar con ayuda legal o una organización de inquilinos sobre una demanda en tribunal de reclamos menores. Un sitio comercial indica que el límite en ese tribunal es de $10,000. \n\n**Excepción**\nLas reglas de la RLTO no se aplican a los edificios ocupados por el dueño con 6 unidades o menos.  Si ese es su caso, podrían aplicar otras leyes de Illinois.\n\nI couldn't verify this. Dígame también la fecha en que se mudó y si el casero le dio alguna explicación.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Envíe una carta escrita pidiendo su depósito",
+          "detail": "Deja constancia de la fecha en que se lo pidió y de lo que respondió su casero.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nLamento la situación. Supongo que su vivienda está en la ciudad de Chicago. Si está en un suburbio, las reglas son otras. Esto es información general, no asesoría legal.\n\n**Lo que dice la Ordenanza de Propietarios e Inquilinos de Chicago (RLTO)**\n- El caser"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "o debe devolver el depósito de seguridad y el interés que corresponda, menos la renta pendiente y los gastos por daños, dentro de 45 días desde que usted deja la unidad. [^c7]\n- El casero debe guardar el depósito en una cuenta con interés, asegurada federalmente, en una institución financiera de Illinois. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c7]\n- Debe darle un recibo del depósito. [^c7]\n- Tras un incendio, el plazo es de 7 días desde que usted avisa que termina el contrato. [^c7]\n\n"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "**Sanciones posibles (fuentes comerciales, no oficiales)**\nVarios sitios dicen que, si el casero retiene el depósito sin justificación, podría deber el doble del depósito, más interés y honorarios de abogado. También dicen que debe enviar una lista detallada de deducciones en 30 días. [^c1] No pude confirmar estos puntos en una fuent"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "e oficial. Verifíquelos con una organización de ayuda legal.\n\n**Posibles pasos**\n1. Calcule su fecha límite: 45 días después de mudarse. Reúna su contrato, el recibo del depósito, comprobantes de pago, fotos y mensajes con el casero.\n2. Envíe una carta escrita, con prueba de envío o de entrega. Incluya la dirección donde recibirá el depósito y una fecha límite razonable.\n3. Si no responde, puede c"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "onsultar con ayuda legal o una organización de inquilinos sobre una demanda en tribunal de reclamos menores. Un sitio comercial indica que el límite en ese tribunal es de $10,000. [^c1]\n\n**Excepción**\nLas reglas de la RLTO no se aplican a los edificios ocupados por el dueño con 6 unidades o menos. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c1] Si ese es su caso, podrían aplicar otras leyes de Illinois.\n\nI couldn't verify this. Dígame también la fecha en que se mudó y si el casero le dio alguna explicación.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c7",
+        "title": "Chicago Rents Right",
+        "url": "https://www.chicago.gov/content/dam/city/depts/doh/RLTO/RLTO%20Summary_2023_EN_FINAL.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c1",
+        "title": "Chicago Security Deposit Law (2026): Deadline & Interest",
+        "url": "https://securitydepositcalculator.org/chicago-security-deposit-law",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "escalated",
+        "risk_tier": "T2",
+        "message_id": "f13acd09-b93c-473f-8e8c-16f0f82ce5cb",
+        "trace_id": "25e4558e6e18a345aab2ad91abb0ac58"
+      }
+    }
+  ]
+}

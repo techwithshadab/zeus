@@ -135,7 +135,7 @@ PATTERNS: list[tuple[EmergencyKind, re.Pattern[str]]] = [
     (
         EmergencyKind.GAS,
         _P(
-            r"smell(s|ing)? (of )?gas",
+            r"smell(s|ing)? (of |like )?gas",
             r"gas leak\w*",
             r"leaking gas",
             r"huele a gas",
@@ -198,10 +198,32 @@ class SafetyResult:
         return self.kind is not None
 
 
+# "Where do I buy a carbon monoxide detector?" is a purchase/rules question, not an incident.
+# Only applies when NO distress signal is present (distress always wins: high recall).
+_CO_EQUIPMENT_ONLY = re.compile(
+    r"\b(buy|purchase|install\w*|replace|replacing|required?|requirements?|rules?|law|code|"
+    r"do i need|does (my|the|a|our) \w+ need|need to (have|install|put)|"
+    r"where (do|can) i (get|buy)|comprar|instalar)\b[^.?!]{0,60}"
+    r"(\b(carbon monoxide|co) (detectors?|alarms?)\b|"
+    r"\b(detector(es)?|alarmas?) de mon[oó]xido de carbono\b)"
+)
+_CO_DISTRESS = re.compile(
+    r"\b(going off|beeping|sounding|ringing|chirping|dizzy|sick|headaches?|nause\w*|faint\w*|"
+    r"vomit\w*|sleepy|confused|poison\w*|leak\w*|smell|help|emergency|right now|"
+    r"went off|sonando|mareado|enferm\w*|ayuda)\b"
+)
+
+
 def classify(text: str) -> SafetyResult:
     t = " ".join(text.lower().split())
     for kind, pattern in PATTERNS:
         if pattern.search(t):
+            if (
+                kind is EmergencyKind.CARBON_MONOXIDE
+                and _CO_EQUIPMENT_ONLY.search(t)
+                and not _CO_DISTRESS.search(t)
+            ):
+                continue
             return SafetyResult(kind, ROUTES[kind])
     if _NO_HEAT.search(t) and _VULNERABLE.search(t):
         k = EmergencyKind.NO_HEAT_VULNERABLE

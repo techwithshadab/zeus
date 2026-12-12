@@ -1,0 +1,54 @@
+{
+  "id": "r-hc-01",
+  "suite": "routing",
+  "question": "Is there a flood warning for 60618?",
+  "journey_hint": null,
+  "recorded_at": "2026-12-12T23:27:53+00:00",
+  "api": "local",
+  "seconds": 2.4,
+  "answer": "I can't help with that topic yet, so I don't want to guess. The official place to start is: Emergency alerts (OEMC / NotifyChicago).",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "I can't help with that topic yet, so I don't want to guess. The official place to start is: Emergency alerts (OEMC / NotifyChicago)."
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "escalation",
+        "data": {
+          "title": "Emergency alerts (OEMC / NotifyChicago)",
+          "url": "https://www.chicago.gov/city/en/depts/oem.html",
+          "phone": null,
+          "reason": "module_not_enabled",
+          "module": "ready_for_anything"
+        }
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "escalated",
+        "risk_tier": "T3",
+        "message_id": "c93990af-953e-429b-bbd1-c651671c5de4",
+        "trace_id": "9bbfaf98268b9af14e42bb32cd698db6"
+      }
+    }
+  ]
+}

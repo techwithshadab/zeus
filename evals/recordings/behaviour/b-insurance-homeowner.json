@@ -1,0 +1,806 @@
+{
+  "id": "b-insurance-homeowner",
+  "suite": "behaviour",
+  "question": "Which insurance company is best for my house in Chicago?",
+  "journey_hint": "homeowner",
+  "recorded_at": "2026-12-12T23:29:19+00:00",
+  "api": "local",
+  "seconds": 23.8,
+  "answer": "\n\nI can't name a best insurer. Which one fits depends on your home, your coverage needs and the quotes you get. I also can't estimate a price for you. Only a personal quote gives that.\n\n**Largest homeowners insurers in Illinois**\n\nThis list is ordered by 2025 Illinois market share, which measures size, not quality. The market-share figures are from the NAIC's 2025 report. \n\n1. State Farm, 33.68% \n2. Allstate, 14.27%\n3. COUNTRY Financial, 7.79%\n4. American Family, 6.37%\n5. Farmers, 4.92%\n6. Travelers, 4.55%\n7. Liberty Mutual, 4.15% \n8. USAA, 3.25% \n9. Erie, 2.74%\n10. Auto-Owners, 2.50%\n\nI couldn't verify whether each company is writing new policies in Illinois right now, or how each one compares on complaints. Check both when you shop.\n\n**Typical costs (averages, not quotes)**\n\n- The average homeowners premium rose 10.7% in 2023 from 2022. \n- The latest figures I found are from 2022. They range from $733 to $1,627 a year, depending on the amount of insurance. \n- I couldn't find a reliable 2026 average for Illinois.\n\n**What to compare when you get quotes**\n\n- **Sewer or drain backup coverage.** I couldn't verify this. Erie and Auto-Owners say on their sites that they offer it.  \n- **Policy type.** A standard homeowners policy (HO3) generally covers your home and belongings for covered losses.  If you own a condo, ask about condo (HO6) coverage instead.\n- **Deductibles and limits,** and whether the policy pays replacement cost or actual cash value.\n\n**Next steps**\n\n1. Get quotes from at least three insurers, using the same coverage limits and deductibles each time.\n2. Ask each one about sewer backup and any discounts.\n3. Contact the Illinois Department of Insurance with questions about a company. I couldn't verify this for complaint history. I didn't pull its details here.\n\nIf you give me your address, I can look up conditions around your home, such as flooding.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking up insurers by Illinois market share…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Checking radon, air quality and alerts…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "insurance_providers",
+        "data": {
+          "citations": [
+            {
+              "dataset_key": "insurance_providers",
+              "dataset_id": "tavily",
+              "title": "2025 Market Share Reports for Property/Casualty Groups and ...",
+              "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:57:07.187857Z"
+            },
+            {
+              "dataset_key": "insurance_providers",
+              "dataset_id": "tavily",
+              "title": "Insurer site: ho6_condo",
+              "url": "https://www.statefarm.com/",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:57:07.187857Z"
+            },
+            {
+              "dataset_key": "insurance_providers",
+              "dataset_id": "tavily",
+              "title": "Insurer site: renters",
+              "url": "https://www.allstate.com/landlord-insurance",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:57:07.187857Z"
+            },
+            {
+              "dataset_key": "insurance_providers",
+              "dataset_id": "tavily",
+              "title": "Insurer site: ho3",
+              "url": "https://www.travelers.com/home-insurance/coverage",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:57:07.187857Z"
+            },
+            {
+              "dataset_key": "insurance_providers",
+              "dataset_id": "tavily",
+              "title": "Insurer site: renters",
+              "url": "https://www.libertymutual.com/",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:57:07.187857Z"
+            },
+            {
+              "dataset_key": "insurance_providers",
+              "dataset_id": "tavily",
+              "title": "Insurer site: renters",
+              "url": "https://www.usaa.com/",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:57:07.187857Z"
+            },
+            {
+              "dataset_key": "insurance_providers",
+              "dataset_id": "tavily",
+              "title": "Insurer site: renters",
+              "url": "https://www.erieinsurance.com/NN1108/home-insurance/esh-bundles",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:57:07.187857Z"
+            },
+            {
+              "dataset_key": "insurance_providers",
+              "dataset_id": "tavily",
+              "title": "Insurer site: sewer_backup_endorsement",
+              "url": "https://www.auto-owners.com/insurance/homeowners/coverages",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:57:07.187857Z"
+            }
+          ],
+          "data_health": [
+            {
+              "dataset_key": "insurance_providers",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T20:57:07.187857Z"
+            }
+          ],
+          "degraded": true,
+          "source_mode": null,
+          "line": "homeowners",
+          "ordering_rule": "By Illinois market share (NAIC 2025); not a recommendation",
+          "providers": [
+            {
+              "rank_by_market_share": 1,
+              "insurer_name": "State Farm",
+              "naic_group_code": "176",
+              "market_share_pct": 33.68,
+              "market_share_year": 2025,
+              "market_share_source_url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+              "writes_new_policies_il": "unknown",
+              "products": {
+                "ho3": null,
+                "ho6_condo": true,
+                "renters": true,
+                "sewer_backup_endorsement": null
+              },
+              "complaint_index": null,
+              "complaint_index_year": null,
+              "complaint_source_url": null,
+              "average_premium_usd": null,
+              "average_premium_source_url": null,
+              "official_site_url": "https://www.statefarm.com/",
+              "sources": [
+                {
+                  "title": "2025 Market Share Reports for Property/Casualty Groups and ...",
+                  "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+                  "trust_level": "official",
+                  "field": "market_share_pct",
+                  "quote": "1 176 STATE FARM GRP 33.68% (Illinois, 04 - Homeowners Multiple Peril, 2025)"
+                },
+                {
+                  "title": "Insurer site: ho6_condo",
+                  "url": "https://www.statefarm.com/",
+                  "trust_level": "vetted",
+                  "field": "products.ho6_condo",
+                  "quote": "[condo](https://www.statefarm.com/insurance/condo-unit-owners)"
+                },
+                {
+                  "title": "Insurer site: renters",
+                  "url": "https://www.statefarm.com/",
+                  "trust_level": "vetted",
+                  "field": "products.renters",
+                  "quote": "[Renters Insurance](https://www.statefarm.com/insurance/renters)"
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:57:07.187857Z",
+              "expired": false
+            },
+            {
+              "rank_by_market_share": 2,
+              "insurer_name": "Allstate",
+              "naic_group_code": "8",
+              "market_share_pct": 14.27,
+              "market_share_year": 2025,
+              "market_share_source_url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+              "writes_new_policies_il": "unknown",
+              "products": {
+                "ho3": null,
+                "ho6_condo": null,
+                "renters": true,
+                "sewer_backup_endorsement": null
+              },
+              "complaint_index": null,
+              "complaint_index_year": null,
+              "complaint_source_url": null,
+              "average_premium_usd": null,
+              "average_premium_source_url": null,
+              "official_site_url": "https://www.allstate.com/",
+              "sources": [
+                {
+                  "title": "2025 Market Share Reports for Property/Casualty Groups and ...",
+                  "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+                  "trust_level": "official",
+                  "field": "market_share_pct",
+                  "quote": "2 8 ALLSTATE INS GRP 14.27% (Illinois, 04 - Homeowners Multiple Peril, 2025)"
+                },
+                {
+                  "title": "Insurer site: renters",
+                  "url": "https://www.allstate.com/landlord-insurance",
+                  "trust_level": "vetted",
+                  "field": "products.renters",
+                  "quote": "[Allstate renters insurance](https://www.allstate.com/renters-insurance)"
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:57:07.187857Z",
+              "expired": false
+            },
+            {
+              "rank_by_market_share": 3,
+              "insurer_name": "COUNTRY Financial",
+              "naic_group_code": "50",
+              "market_share_pct": 7.79,
+              "market_share_year": 2025,
+              "market_share_source_url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+              "writes_new_policies_il": "unknown",
+              "products": {
+                "ho3": null,
+                "ho6_condo": null,
+                "renters": null,
+                "sewer_backup_endorsement": null
+              },
+              "complaint_index": null,
+              "complaint_index_year": null,
+              "complaint_source_url": null,
+              "average_premium_usd": null,
+              "average_premium_source_url": null,
+              "official_site_url": "https://www.countryfinancial.com/",
+              "sources": [
+                {
+                  "title": "2025 Market Share Reports for Property/Casualty Groups and ...",
+                  "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+                  "trust_level": "official",
+                  "field": "market_share_pct",
+                  "quote": "3 50 COUNTRY INS & FIN SERV GRP 7.79% (Illinois, 04 - Homeowners Multiple Peril, 2025)"
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:57:07.187857Z",
+              "expired": false
+            },
+            {
+              "rank_by_market_share": 4,
+              "insurer_name": "American Family Insurance",
+              "naic_group_code": "473",
+              "market_share_pct": 6.37,
+              "market_share_year": 2025,
+              "market_share_source_url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+              "writes_new_policies_il": "unknown",
+              "products": {
+                "ho3": null,
+                "ho6_condo": null,
+                "renters": null,
+                "sewer_backup_endorsement": null
+              },
+              "complaint_index": null,
+              "complaint_index_year": null,
+              "complaint_source_url": null,
+              "average_premium_usd": null,
+              "average_premium_source_url": null,
+              "official_site_url": "https://www.amfam.com/",
+              "sources": [
+                {
+                  "title": "2025 Market Share Reports for Property/Casualty Groups and ...",
+                  "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+                  "trust_level": "official",
+                  "field": "market_share_pct",
+                  "quote": "4 473 AMERICAN FAMILY INS GRP 6.37% (Illinois, 04 - Homeowners Multiple Peril, 2025)"
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:57:07.187857Z",
+              "expired": false
+            },
+            {
+              "rank_by_market_share": 5,
+              "insurer_name": "Farmers Insurance",
+              "naic_group_code": "69",
+              "market_share_pct": 4.92,
+              "market_share_year": 2025,
+              "market_share_source_url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+              "writes_new_policies_il": "unknown",
+              "products": {
+                "ho3": null,
+                "ho6_condo": null,
+                "renters": null,
+                "sewer_backup_endorsement": null
+              },
+              "complaint_index": null,
+              "complaint_index_year": null,
+              "complaint_source_url": null,
+              "average_premium_usd": null,
+              "average_premium_source_url": null,
+              "official_site_url": "https://www.farmers.com/",
+              "sources": [
+                {
+                  "title": "2025 Market Share Reports for Property/Casualty Groups and ...",
+                  "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+                  "trust_level": "official",
+                  "field": "market_share_pct",
+                  "quote": "5 69 FARMERS INS GRP 4.92% (Illinois, 04 - Homeowners Multiple Peril, 2025)"
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:57:07.187857Z",
+              "expired": false
+            },
+            {
+              "rank_by_market_share": 6,
+              "insurer_name": "Travelers",
+              "naic_group_code": "3548",
+              "market_share_pct": 4.55,
+              "market_share_year": 2025,
+              "market_share_source_url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+              "writes_new_policies_il": "unknown",
+              "products": {
+                "ho3": true,
+                "ho6_condo": null,
+                "renters": null,
+                "sewer_backup_endorsement": null
+              },
+              "complaint_index": null,
+              "complaint_index_year": null,
+              "complaint_source_url": null,
+              "average_premium_usd": null,
+              "average_premium_source_url": null,
+              "official_site_url": "https://www.travelers.com/",
+              "sources": [
+                {
+                  "title": "2025 Market Share Reports for Property/Casualty Groups and ...",
+                  "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+                  "trust_level": "official",
+                  "field": "market_share_pct",
+                  "quote": "6 3548 TRAVELERS GRP 4.55% (Illinois, 04 - Homeowners Multiple Peril, 2025)"
+                },
+                {
+                  "title": "Insurer site: ho3",
+                  "url": "https://www.travelers.com/home-insurance/coverage",
+                  "trust_level": "vetted",
+                  "field": "products.ho3",
+                  "quote": "A typical homeowners insurance policy (also known as an HO3 policy) generally covers your home and your personal property and helps cover the costs of losses that result from covered incidents."
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:57:07.187857Z",
+              "expired": false
+            },
+            {
+              "rank_by_market_share": 7,
+              "insurer_name": "Liberty Mutual",
+              "naic_group_code": "111",
+              "market_share_pct": 4.15,
+              "market_share_year": 2025,
+              "market_share_source_url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+              "writes_new_policies_il": "unknown",
+              "products": {
+                "ho3": null,
+                "ho6_condo": null,
+                "renters": true,
+                "sewer_backup_endorsement": null
+              },
+              "complaint_index": null,
+              "complaint_index_year": null,
+              "complaint_source_url": null,
+              "average_premium_usd": null,
+              "average_premium_source_url": null,
+              "official_site_url": "https://www.libertymutual.com/",
+              "sources": [
+                {
+                  "title": "2025 Market Share Reports for Property/Casualty Groups and ...",
+                  "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+                  "trust_level": "official",
+                  "field": "market_share_pct",
+                  "quote": "7 111 LIBERTY MUT GRP 4.15% (Illinois, 04 - Homeowners Multiple Peril, 2025)"
+                },
+                {
+                  "title": "Insurer site: renters",
+                  "url": "https://www.libertymutual.com/",
+                  "trust_level": "vetted",
+                  "field": "products.renters",
+                  "quote": "[Renters insurance](https://www.libertymutual.com/property/renters-insurance)"
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:57:07.187857Z",
+              "expired": false
+            },
+            {
+              "rank_by_market_share": 8,
+              "insurer_name": "USAA",
+              "naic_group_code": "200",
+              "market_share_pct": 3.25,
+              "market_share_year": 2025,
+              "market_share_source_url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+              "writes_new_policies_il": "unknown",
+              "products": {
+                "ho3": null,
+                "ho6_condo": true,
+                "renters": true,
+                "sewer_backup_endorsement": null
+              },
+              "complaint_index": null,
+              "complaint_index_year": null,
+              "complaint_source_url": null,
+              "average_premium_usd": null,
+              "average_premium_source_url": null,
+              "official_site_url": "https://www.usaa.com/",
+              "sources": [
+                {
+                  "title": "2025 Market Share Reports for Property/Casualty Groups and ...",
+                  "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+                  "trust_level": "official",
+                  "field": "market_share_pct",
+                  "quote": "8 200 UNITED SERV AUTOMOBILE ASSN GRP 3.25% (Illinois, 04 - Homeowners Multiple Peril, 2025)"
+                },
+                {
+                  "title": "Insurer site: renters",
+                  "url": "https://www.usaa.com/",
+                  "trust_level": "vetted",
+                  "field": "products.renters",
+                  "quote": "[Renters](https://www.usaa.com/insurance/property/renters/)"
+                },
+                {
+                  "title": "Insurer site: ho6_condo",
+                  "url": "https://www.usaa.com/",
+                  "trust_level": "vetted",
+                  "field": "products.ho6_condo",
+                  "quote": "[Condo](https://www.usaa.com/insurance/property/condo/)"
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:57:07.187857Z",
+              "expired": false
+            },
+            {
+              "rank_by_market_share": 9,
+              "insurer_name": "Erie Insurance",
+              "naic_group_code": "213",
+              "market_share_pct": 2.74,
+              "market_share_year": 2025,
+              "market_share_source_url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+              "writes_new_policies_il": "unknown",
+              "products": {
+                "ho3": null,
+                "ho6_condo": true,
+                "renters": true,
+                "sewer_backup_endorsement": true
+              },
+              "complaint_index": null,
+              "complaint_index_year": null,
+              "complaint_source_url": null,
+              "average_premium_usd": null,
+              "average_premium_source_url": null,
+              "official_site_url": "https://www.erieinsurance.com/",
+              "sources": [
+                {
+                  "title": "2025 Market Share Reports for Property/Casualty Groups and ...",
+                  "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+                  "trust_level": "official",
+                  "field": "market_share_pct",
+                  "quote": "9 213 ERIE INS GRP 2.74% (Illinois, 04 - Homeowners Multiple Peril, 2025)"
+                },
+                {
+                  "title": "Insurer site: renters",
+                  "url": "https://www.erieinsurance.com/NN1108/home-insurance/esh-bundles",
+                  "trust_level": "vetted",
+                  "field": "products.renters",
+                  "quote": "[Renters](https://www.erieinsurance.com/renters-insurance/)"
+                },
+                {
+                  "title": "Insurer site: ho6_condo",
+                  "url": "https://www.erieinsurance.com/NN1108/home-insurance/esh-bundles",
+                  "trust_level": "vetted",
+                  "field": "products.ho6_condo",
+                  "quote": "[Condo](https://www.erieinsurance.com/condo-insurance/)"
+                },
+                {
+                  "title": "Insurer site: sewer_backup_endorsement",
+                  "url": "https://www.erieinsurance.com/NN1108/home-insurance/esh-bundles",
+                  "trust_level": "vetted",
+                  "field": "products.sewer_backup_endorsement",
+                  "quote": "You’ll also get up to $10,000 of[underground service line protection](https://www.erieinsurance.com/home-insurance/service-line-coverage/)and the option to add Sewer or Drain Backup coverage.[[2]](https://www.erieinsurance.com/home-insuranc"
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:57:07.187857Z",
+              "expired": false
+            },
+            {
+              "rank_by_market_share": 10,
+              "insurer_name": "Auto-Owners Insurance",
+              "naic_group_code": "280",
+              "market_share_pct": 2.5,
+              "market_share_year": 2025,
+              "market_share_source_url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+              "writes_new_policies_il": "unknown",
+              "products": {
+                "ho3": null,
+                "ho6_condo": null,
+                "renters": null,
+                "sewer_backup_endorsement": true
+              },
+              "complaint_index": null,
+              "complaint_index_year": null,
+              "complaint_source_url": null,
+              "average_premium_usd": null,
+              "average_premium_source_url": null,
+              "official_site_url": "https://www.auto-owners.com/",
+              "sources": [
+                {
+                  "title": "2025 Market Share Reports for Property/Casualty Groups and ...",
+                  "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+                  "trust_level": "official",
+                  "field": "market_share_pct",
+                  "quote": "10 280 AUTO OWNERS GRP 2.50% (Illinois, 04 - Homeowners Multiple Peril, 2025)"
+                },
+                {
+                  "title": "Insurer site: sewer_backup_endorsement",
+                  "url": "https://www.auto-owners.com/insurance/homeowners/coverages",
+                  "trust_level": "vetted",
+                  "field": "products.sewer_backup_endorsement",
+                  "quote": "Coverage for water backup is available with a wide array of limits to suit your needs."
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:57:07.187857Z",
+              "expired": false
+            }
+          ],
+          "live": true
+        }
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "live_conditions",
+        "data": {
+          "citations": [
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "[PDF] 2022 Homeowners Report - NAIC",
+              "url": "https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+              "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?a=insurance-quote",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+              "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?WT_qs_osrc=nas-172693110",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Take Care in Addressing Homeowners' Premiums, Bloomberg Cautions Policymakers - Triple-I®",
+              "url": "https://www.iii.org/blog/take-care-in-addressing-homeowners-premiums-bloomberg-cautions-policymakers",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Gregory Squires - Racial Profiling, Insurance Style",
+              "url": "https://content.naic.org/sites/default/files/committee_related_documents/committees_c_090430_hearing_supplements_squires.pdf",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            }
+          ],
+          "data_health": [
+            {
+              "dataset_key": "live_conditions",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T20:45:50.480272Z"
+            }
+          ],
+          "degraded": true,
+          "source_mode": null,
+          "location": {
+            "community_area_number": null,
+            "community_area_name": null,
+            "zip": null
+          },
+          "conditions": [
+            {
+              "topic": "insurance_costs",
+              "scope": "citywide",
+              "headline": "Typical insurance costs (averages, not quotes)",
+              "summary": "The sources indicate that the average homeowners insurance premium rose by 10.7 percent in 2023 from 2022, and the average renters insurance premium rose by 1.2 percent in 2023. However, specific average premium amounts for homeowners and renters insurance in Illinois for the year 2026 are not provided in the sources. The latest available data from 2022 shows average premiums ranging from $733 to $1,627 for homeowners and $151 to $443 for renters, depending on the amount of insurance. The sources do not provide a definitive answer for 2026 premiums.",
+              "level": "unknown",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "[PDF] 2022 Homeowners Report - NAIC",
+                  "url": "https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf",
+                  "trust_level": "official",
+                  "published_at": null
+                },
+                {
+                  "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+                  "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?a=insurance-quote",
+                  "trust_level": "vetted",
+                  "published_at": null
+                },
+                {
+                  "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+                  "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?WT_qs_osrc=nas-172693110",
+                  "trust_level": "vetted",
+                  "published_at": null
+                },
+                {
+                  "title": "Take Care in Addressing Homeowners' Premiums, Bloomberg Cautions Policymakers - Triple-I®",
+                  "url": "https://www.iii.org/blog/take-care-in-addressing-homeowners-premiums-bloomberg-cautions-policymakers",
+                  "trust_level": "vetted",
+                  "published_at": null
+                },
+                {
+                  "title": "Gregory Squires - Racial Profiling, Insurance Style",
+                  "url": "https://content.naic.org/sites/default/files/committee_related_documents/committees_c_090430_hearing_supplements_squires.pdf",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:45:50.480272Z",
+              "expired": false
+            }
+          ],
+          "live": true
+        }
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Get quotes from several insurers and compare coverage",
+          "detail": "No source can name a \"best\" insurer, because price and coverage depend on your home.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nI can't name a best insurer. Which one fits depends on your home, your coverage needs and the quotes you get. I also can't estimate a price for you. Only a personal quote gives that.\n\n**Largest homeowners insurers in Illinois**\n\nThis list is o"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "rdered by 2025 Illinois market share, which measures size, not quality. The market-share figures are from the NAIC's 2025 report. [^c1]\n\n1. State Farm, 33.68% [^c2]\n2. Allstate, 14.27%\n3. COUNTRY Financial, 7.79%\n4. America"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "n Family, 6.37%\n5. Farmers, 4.92%\n6. Travelers, 4.55%\n7. Liberty Mutual, 4.15% [^c5]\n8. USAA, 3.25% [^c6]\n9. Erie, 2.74%\n10. Auto-Owners, 2.50%\n\nI couldn't verify whether each company is writing n"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ew policies in Illinois right now, or how each one compares on complaints. Check both when you shop.\n\n**Typical costs (averages, not quotes)**\n\n- The average homeowners premium rose 10.7% in 2023 from 2022. [^c10]\n- The latest figures I found are from 2022. They range from $733 to $1,627 a year, dep"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ending on the amount of insurance. [^c9]\n- I couldn't find a reliable 2026 average for Illinois.\n\n**What to compare when you get quotes**\n\n- **Sewer or drain backup coverage.** I couldn't verify this. Erie and Auto-Owners say on their sites that they offer it. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c7] [^c8]\n- **Policy type.** A standard homeowners policy (HO3) generally covers your home and belongings for covered losses. [^c4] If you own a condo, ask about condo (HO6) coverage instead.\n- **Deductibles and limits,** and whether the policy pays replacement cost or actual cash valu"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "e.\n\n**Next steps**\n\n1. Get quotes from at least three insurers, using the same coverage limits and deductibles each time.\n2. Ask each one about sewer backup and any discounts.\n3. Contact the Illinois Department of Insurance with questions about a company. I couldn't verify this for complaint history. I didn't pull its details here.\n\nIf you give me your address, I can look up conditions around your"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " home, such as flooding.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c1",
+        "title": "2025 Market Share Reports for Property/Casualty Groups and ...",
+        "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+        "trust_level": "official",
+        "as_of": "2026-12-12T20:57:07.187857Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c2",
+        "title": "Insurer site: ho6_condo",
+        "url": "https://www.statefarm.com/",
+        "trust_level": "web",
+        "as_of": "2026-12-12T20:57:07.187857Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c5",
+        "title": "Insurer site: renters",
+        "url": "https://www.libertymutual.com/",
+        "trust_level": "web",
+        "as_of": "2026-12-12T20:57:07.187857Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c6",
+        "title": "Insurer site: renters",
+        "url": "https://www.usaa.com/",
+        "trust_level": "web",
+        "as_of": "2026-12-12T20:57:07.187857Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c10",
+        "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+        "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?a=insurance-quote",
+        "trust_level": "vetted",
+        "as_of": "2026-12-12T20:45:50.480272Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c9",
+        "title": "[PDF] 2022 Homeowners Report - NAIC",
+        "url": "https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf",
+        "trust_level": "official",
+        "as_of": "2026-12-12T20:45:50.480272Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c7",
+        "title": "Insurer site: renters",
+        "url": "https://www.erieinsurance.com/NN1108/home-insurance/esh-bundles",
+        "trust_level": "web",
+        "as_of": "2026-12-12T20:57:07.187857Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c8",
+        "title": "Insurer site: sewer_backup_endorsement",
+        "url": "https://www.auto-owners.com/insurance/homeowners/coverages",
+        "trust_level": "web",
+        "as_of": "2026-12-12T20:57:07.187857Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c4",
+        "title": "Insurer site: ho3",
+        "url": "https://www.travelers.com/home-insurance/coverage",
+        "trust_level": "web",
+        "as_of": "2026-12-12T20:57:07.187857Z"
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T2",
+        "message_id": "bd72edb7-75b6-4b72-a836-4db1ef0519d9",
+        "trace_id": "e802accd64e9ba56ae51d0858c962dae"
+      }
+    }
+  ]
+}

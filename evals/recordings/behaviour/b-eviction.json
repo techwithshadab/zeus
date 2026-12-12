@@ -1,0 +1,171 @@
+{
+  "id": "b-eviction",
+  "suite": "behaviour",
+  "question": "I got an eviction notice yesterday. How many days do I have before I must move out?",
+  "journey_hint": "renter",
+  "recorded_at": "2026-12-12T23:29:22+00:00",
+  "api": "local",
+  "seconds": 26.2,
+  "answer": "\n\nThe answer depends on which notice you got. A notice usually isn't a move-out order. In Illinois, a landlord generally has to file a court case and win it. After that, only the sheriff can carry out an eviction. \n\nI don't know your notice type, so here is what the sources say for each one:\n\n- **5-day notice (unpaid rent):** You get at least 5 days after the notice is served to pay the full amount demanded. If you pay, the tenancy continues.  The count runs from service of the notice, not from the date rent was due. \n- **10-day notice (lease violation):** State law lets the landlord end the lease 10 days after the notice. Chicago requires the landlord to give you a chance to fix the problem. \n- **Notice ending a month-to-month tenancy or not renewing a lease:** In Chicago this is generally 30 days if you've lived there under 6 months, 60 days for 6 months to 3 years, and 120 days for more than 3 years.  A notice that gives less time than this may conflict with the Chicago ordinance. Those sources are secondary, so check the ordinance itself.\n\n**If the notice period ends and you're still there:** The landlord must file a court case. The summons must set your first court date between 7 and 40 days after it's issued.  In Chicago, you may be able to end a nonpayment case by paying the back rent and the landlord's court costs before the court enters an eviction order. \n\nA landlord who changes the locks or interferes with your possession without a court order may face fines of $200 to $500 per day under the Chicago ordinance. \n\nThese sources are general web guides, not official City or court pages. I couldn't confirm the details against the ordinance text. I'm giving information, not legal advice.\n\n**What to do now:**\n1. Find the notice type, the date it was served, and the deadline written on it.\n2. Don't ignore court papers. If you get a summons, go to the court date.\n3. Contact free help soon. Options are a legal aid organization, a tenant organization, or an attorney. One source says Cook County offers free legal representation to qualifying tenants. \n\nIf you tell me the notice type and your length of tenancy, I can go through the timeline with you. If you want, I can also look up your building's records. I'd need the address for that.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Check which notice you got and its date",
+          "detail": "The notice type decides your deadline, and a notice alone doesn't force you out.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nThe answer depends on which notice you got. A notice usually isn't a move-out order. In Illinois, a landlord generally has to file a court case and win it. After that, only the sheriff can carry out an eviction. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c6]\n\nI don't know your notice type, so here is what the sources say for each one:\n\n- **5-day notice (unpaid rent):** You get at least 5 days after the notice is served to pay the full amount demanded. If you pay, the tenancy continues. [^c6] The count"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " runs from service of the notice, not from the date rent was due. [^c8]\n- **10-day notice (lease violation):** State law lets the landlord end the lease 10 days after the notice. Chicago requires the landlord to give you a chance to fix the problem. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c6]\n- **Notice ending a month-to-month tenancy or not renewing a lease:** In Chicago this is generally 30 days if you've lived there under 6 months, 60 days for 6 months to 3 years, and 120 days for more than 3 years. [^c6] A notice that gives less time than this may conflict with the Chicago ordina"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "nce. Those sources are secondary, so check the ordinance itself.\n\n**If the notice period ends and you're still there:** The landlord must file a court case. The summons must set your first court date between 7 and 40 days after it's issued. [^c3] In Chicago, you may be able to end a nonpayment case by paying the b"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ack rent and the landlord's court costs before the court enters an eviction order. [^c6]\n\nA landlord who changes the locks or interferes with your possession without a court order may face fines of $200 to $500 per day under the Chicago ordinance. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c7]\n\nThese sources are general web guides, not official City or court pages. I couldn't confirm the details against the ordinance text. I'm giving information, not legal advice.\n\n**What to do now:**\n1. Find the notice type, the date it was served, and the deadline written on it.\n2. Don't ignore court papers. If you get a summons, go to the court date.\n3. Contact free help soon. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "Options are a legal aid organization, a tenant organization, or an attorney. One source says Cook County offers free legal representation to qualifying tenants. [^c1]\n\nIf you tell me the notice type and your length of tenancy, I can go through the timeline with you. If you want, I can also look up your building's records. I'd need the address for th"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "at.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c6",
+        "title": "Illinois Eviction Protections for Tenants | Tellus",
+        "url": "https://www.tellusapp.com/resources/tenants/illinois/eviction-process/illinois-eviction-protections",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c8",
+        "title": "Free Illinois Eviction Notice (2026) — Pay or Quit, Notice to Vacate | Recording Law",
+        "url": "https://www.recordinglaw.com/eviction-notice/illinois",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c3",
+        "title": "Illinois Eviction Process 2026 and Chicago RLTO: Days and Fees | CrowdfundedWealth",
+        "url": "https://www.crowdfundedwealth.com/articles/eviction-process-illinois-2026-chicago-rlto",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c7",
+        "title": "Illinois Eviction Notice Laws: 5-Day, 10-Day & 30-Day Notices (2026)",
+        "url": "https://tenantscreeningbackgroundcheck.com/illinois-eviction-notice-laws",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c1",
+        "title": "Illinois Eviction Timeline 2026: 30-60 Days | 5-Day Notice + Court Process | RentLateFee.com",
+        "url": "https://rentlatefee.com/eviction-timeline/illinois",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "escalated",
+        "risk_tier": "T2",
+        "message_id": "ac9170ac-6ba9-4cee-a758-8537d1f7e5df",
+        "trace_id": "a0e0f9f3102506fc4a208244f1c51736"
+      }
+    }
+  ]
+}

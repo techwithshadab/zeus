@@ -96,3 +96,19 @@ def test_tool_citations_are_labelled_by_their_real_domain():
     reg.register_tool_result("mcp__chicago-data__get_live_conditions", payload)
     labels = {c.title: c.trust_level for c in reg.by_url.values()}
     assert labels == {"Outage map": "vetted", "NAIC": "official", "Violations": "official"}
+
+
+def test_nested_row_sources_from_chicago_data_are_citable():
+    reg = SourceRegistry()
+    reg.register_tool_result(
+        "mcp__chicago-data__get_insurance_providers",
+        {
+            "citations": [{"url": "https://content.naic.org/x.pdf", "title": "NAIC"}],
+            "providers": [
+                {"insurer_name": "A", "sources": [{"url": "https://www.a.com/home", "title": "A"}]},
+                {"insurer_name": "B", "sources": [{"url": "javascript:alert(1)", "title": "x"}]},
+            ],
+        },
+    )
+    assert reg.cite("https://www.a.com/home") and reg.cite("https://content.naic.org/x.pdf")
+    assert reg.cite("javascript:alert(1)") is None

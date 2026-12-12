@@ -227,7 +227,7 @@ class LimitsSettings(BaseSettings):
     per_turn_budget_usd: float = Field(0.50, gt=0)
     agent_max_turns: int = Field(12, ge=1, le=50)
     agent_worker_pool_size: int = Field(4, ge=1, le=64)
-    agent_turn_timeout_seconds: int = Field(60, ge=5)
+    agent_turn_timeout_seconds: int = Field(120, ge=5)
     tool_timeout_seconds: int = Field(15, ge=1)
 
 

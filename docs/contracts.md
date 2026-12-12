@@ -186,7 +186,7 @@ Anonymous Residents are identified by an httpOnly signed cookie `zeus_rid` lasti
 | `token` | `{text}`: streamed answer text |
 | `panel` | `{type: "building_dossier"\|"area_profile"\|"area_crime_facts"\|"checklist"\|"escalation", data}` where `data` is the matching function output, or a checklist/Handoff Packet |
 | `citation` | `{id, title, url, trust_level: "official"\|"vetted"\|"news"\|"web", as_of}` |
-| `done` | `{outcome: "resolved"\|"escalated"\|"emergency", risk_tier: "T1"\|"T2"\|"T3", message_id, trace_id}` |
+| `done` | `{outcome: "resolved"\|"escalated"\|"emergency", risk_tier: "T1"\|"T2"\|"T3", message_id, trace_id, module?, journey?}` (`module`/`journey` are present once routing has happened; absent on emergencies) |
 | `error` | `{code, message}` |
 
 - `POST /v1/messages/{message_id}/feedback` `{rating: "up"|"down", comment?}` and `POST /v1/messages/{message_id}/report` `{reason}` ("Report a wrong answer").

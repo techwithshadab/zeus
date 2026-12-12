@@ -84,8 +84,14 @@ class Worker:
 
     async def _handle(self, entry_id: str, fields: dict) -> None:
         async with self._sem:
-            raw = fields.get(b"job") or fields.get("job")
-            req = TurnRequest(**json.loads(raw))
+            try:
+                raw = fields.get(b"job") or fields.get("job")
+                req = TurnRequest(**json.loads(raw))
+            except (TypeError, ValueError) as exc:
+                # A malformed job must not stay pending forever (it would be redelivered/stuck).
+                log.error("dropping malformed job %s: %s", entry_id, type(exc).__name__)
+                await self._r.xack(JOBS, GROUP, entry_id)
+                return
             try:
                 spent = float(await self._r.get(spend_key()) or 0)
                 if spent >= self._limits.daily_spend_cap_usd:

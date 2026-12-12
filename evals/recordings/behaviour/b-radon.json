@@ -1,0 +1,373 @@
+{
+  "id": "b-radon",
+  "suite": "behaviour",
+  "question": "What's the radon situation for my house in 60641?",
+  "journey_hint": "homeowner",
+  "recorded_at": "2026-12-12T23:28:52+00:00",
+  "api": "local",
+  "seconds": 9.2,
+  "answer": "\n\n**Radon in ZIP 60641**\n- Of 377 professional radon tests reported to the Illinois Emergency Management Agency (IEMA) in this ZIP, 16.2% were at or above the EPA action level of 4 pCi/L. \n- The average reading across those tests was 2.6 pCi/L. \n- Radon varies from house to house, even next door. The only way to know your home's level is to test it. \n\nThese figures cover the whole ZIP. They don't describe your house. I couldn't find an official risk rating for this ZIP, so I'm not assigning one.\n\n**Next steps**\n1. Test your home. IEMA's radon page has information on testing. \n2. To see the ZIP and county figures yourself, use IEMA's interactive map. \n3. If a test comes back at or above 4 pCi/L, IEMA's page is the place to start for what that means and what your options are.\n\n**Data note:** This is live web data and may be out of date. It was retrieved on 2026-12-12.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "writing",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Checking radon, air quality and alerts…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "live_conditions",
+        "data": {
+          "citations": [
+            {
+              "dataset_key": "live:radon",
+              "dataset_id": "tavily",
+              "title": "IEMA — Radon in Illinois",
+              "url": "https://iema.illinois.gov/nrs/radon/radonillinois.html",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.147959Z"
+            },
+            {
+              "dataset_key": "live:radon",
+              "dataset_id": "tavily",
+              "title": "IEMA interactive radon map by county or ZIP",
+              "url": "https://ilema.maps.arcgis.com/apps/dashboards/93e4f4824a4046b48d1f35b7226069a8",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.147959Z"
+            },
+            {
+              "dataset_key": "live:air_quality",
+              "dataset_id": "tavily",
+              "title": "AirNow — Chicago (data: Illinois EPA)",
+              "url": "https://www.airnow.gov/?city=Chicago&state=IL&country=USA",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.521420Z"
+            },
+            {
+              "dataset_key": "live:weather_alerts",
+              "dataset_id": "tavily",
+              "title": "NWS active alerts — Cook County, IL",
+              "url": "https://alerts.weather.gov/search?zone=ILC031",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.638690Z"
+            },
+            {
+              "dataset_key": "live:flooding",
+              "dataset_id": "tavily",
+              "title": "NWS active alerts — Cook County, IL",
+              "url": "https://alerts.weather.gov/search?zone=ILC031",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.638718Z"
+            },
+            {
+              "dataset_key": "live:extreme_temperature",
+              "dataset_id": "tavily",
+              "title": "NWS active alerts — Cook County, IL",
+              "url": "https://alerts.weather.gov/search?zone=ILC031",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.638725Z"
+            },
+            {
+              "dataset_key": "live:utility_outages",
+              "dataset_id": "tavily",
+              "title": "Official outage map",
+              "url": "https://www.comed.com/outages/check-outage-status",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:46:09.109352Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "[PDF] 2022 Homeowners Report - NAIC",
+              "url": "https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+              "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?a=insurance-quote",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+              "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?WT_qs_osrc=nas-172693110",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Take Care in Addressing Homeowners' Premiums, Bloomberg Cautions Policymakers - Triple-I®",
+              "url": "https://www.iii.org/blog/take-care-in-addressing-homeowners-premiums-bloomberg-cautions-policymakers",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Gregory Squires - Racial Profiling, Insurance Style",
+              "url": "https://content.naic.org/sites/default/files/committee_related_documents/committees_c_090430_hearing_supplements_squires.pdf",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            }
+          ],
+          "data_health": [
+            {
+              "dataset_key": "live_conditions",
+              "status": "stale",
+              "last_ingested_at": "2026-12-12T20:46:09.109352Z"
+            }
+          ],
+          "degraded": true,
+          "source_mode": null,
+          "location": {
+            "community_area_number": null,
+            "community_area_name": null,
+            "zip": "60641"
+          },
+          "conditions": [
+            {
+              "topic": "radon",
+              "scope": "zip",
+              "headline": "Radon",
+              "summary": "In ZIP 60641, 16.2% of 377 professional radon tests reported to IEMA were at or above the EPA action level of 4 pCi/L (average 2.6 pCi/L). Radon varies from house to house, even next door; the only way to know your home's level is to test it.",
+              "level": "unknown",
+              "metric": {
+                "name": "share of tests at or above 4 pCi/L",
+                "value": 16.2,
+                "unit": "percent"
+              },
+              "sources": [
+                {
+                  "title": "IEMA — Radon in Illinois",
+                  "url": "https://iema.illinois.gov/nrs/radon/radonillinois.html",
+                  "trust_level": "official",
+                  "published_at": null
+                },
+                {
+                  "title": "IEMA interactive radon map by county or ZIP",
+                  "url": "https://ilema.maps.arcgis.com/apps/dashboards/93e4f4824a4046b48d1f35b7226069a8",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:39:00.147959Z",
+              "expired": false
+            },
+            {
+              "topic": "air_quality",
+              "scope": "citywide",
+              "headline": "Air quality",
+              "summary": "Air quality in Chicago is Good (AQI 39, PM2.5) as of 12/12/26 14:00 CST.",
+              "level": "low",
+              "metric": {
+                "name": "AQI (PM2.5)",
+                "value": 39,
+                "unit": "AQI"
+              },
+              "sources": [
+                {
+                  "title": "AirNow — Chicago (data: Illinois EPA)",
+                  "url": "https://www.airnow.gov/?city=Chicago&state=IL&country=USA",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:39:00.521420Z",
+              "expired": true
+            },
+            {
+              "topic": "weather_alerts",
+              "scope": "citywide",
+              "headline": "Weather alerts",
+              "summary": "No active National Weather Service alerts of this type for Cook County.",
+              "level": "low",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "NWS active alerts — Cook County, IL",
+                  "url": "https://alerts.weather.gov/search?zone=ILC031",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:39:00.638690Z",
+              "expired": true
+            },
+            {
+              "topic": "flooding",
+              "scope": "citywide",
+              "headline": "Flooding",
+              "summary": "No active National Weather Service alerts of this type for Cook County.",
+              "level": "low",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "NWS active alerts — Cook County, IL",
+                  "url": "https://alerts.weather.gov/search?zone=ILC031",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:39:00.638718Z",
+              "expired": false
+            },
+            {
+              "topic": "extreme_temperature",
+              "scope": "citywide",
+              "headline": "Heat and cold",
+              "summary": "No active National Weather Service alerts of this type for Cook County.",
+              "level": "low",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "NWS active alerts — Cook County, IL",
+                  "url": "https://alerts.weather.gov/search?zone=ILC031",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:39:00.638725Z",
+              "expired": true
+            },
+            {
+              "topic": "utility_outages",
+              "scope": "citywide",
+              "headline": "Utility outages",
+              "summary": "No recent reports found from official sources. Check the utility's live outage map.",
+              "level": "unknown",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "Official outage map",
+                  "url": "https://www.comed.com/outages/check-outage-status",
+                  "trust_level": "vetted",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:46:09.109352Z",
+              "expired": true
+            },
+            {
+              "topic": "insurance_costs",
+              "scope": "citywide",
+              "headline": "Typical insurance costs (averages, not quotes)",
+              "summary": "The sources indicate that the average homeowners insurance premium rose by 10.7 percent in 2023 from 2022, and the average renters insurance premium rose by 1.2 percent in 2023. However, specific average premium amounts for homeowners and renters insurance in Illinois for the year 2026 are not provided in the sources. The latest available data from 2022 shows average premiums ranging from $733 to $1,627 for homeowners and $151 to $443 for renters, depending on the amount of insurance. The sources do not provide a definitive answer for 2026 premiums.",
+              "level": "unknown",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "[PDF] 2022 Homeowners Report - NAIC",
+                  "url": "https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf",
+                  "trust_level": "official",
+                  "published_at": null
+                },
+                {
+                  "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+                  "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?a=insurance-quote",
+                  "trust_level": "vetted",
+                  "published_at": null
+                },
+                {
+                  "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+                  "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?WT_qs_osrc=nas-172693110",
+                  "trust_level": "vetted",
+                  "published_at": null
+                },
+                {
+                  "title": "Take Care in Addressing Homeowners' Premiums, Bloomberg Cautions Policymakers - Triple-I®",
+                  "url": "https://www.iii.org/blog/take-care-in-addressing-homeowners-premiums-bloomberg-cautions-policymakers",
+                  "trust_level": "vetted",
+                  "published_at": null
+                },
+                {
+                  "title": "Gregory Squires - Racial Profiling, Insurance Style",
+                  "url": "https://content.naic.org/sites/default/files/committee_related_documents/committees_c_090430_hearing_supplements_squires.pdf",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:45:50.480272Z",
+              "expired": false
+            }
+          ],
+          "live": true
+        }
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Test your home for radon",
+          "detail": "Radon levels vary house to house, so only a test shows your level.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\n**Radon in ZIP 60641**\n- Of 377 professional radon tests reported to the Illinois Emergency Management Agency (IEMA) in this ZIP, 16.2% were at or above the EPA action level of 4 pCi/L. [^c1]\n- The average reading across those tests was 2.6 pCi/L. [^c1]\n- Radon varies from house to house, even next door. The only way to know your home's level is to test it. [^c1]\n\nThese figures cover the whole ZIP. They don't describe your house. I couldn't find an official risk rating for this ZIP, so I'm not assigning one.\n\n**Next steps**\n1. Test your home. IEMA's radon page has information on testing. [^c1]\n2. To see the ZIP and county figures yourself, use IEMA's interactive map. [^c2]\n3. If a test comes back at or above 4 pCi/L, IEMA's page is the place to start for what that means and what your options are.\n\n**Data note:** This is live web data and may be out of date. It was retrieved on 2026-12-12.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c1",
+        "title": "IEMA — Radon in Illinois",
+        "url": "https://iema.illinois.gov/nrs/radon/radonillinois.html",
+        "trust_level": "official",
+        "as_of": "2026-12-12T20:39:00.147959Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c2",
+        "title": "IEMA interactive radon map by county or ZIP",
+        "url": "https://ilema.maps.arcgis.com/apps/dashboards/93e4f4824a4046b48d1f35b7226069a8",
+        "trust_level": "web",
+        "as_of": "2026-12-12T20:39:00.147959Z"
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T3",
+        "message_id": "36855460-7b84-4d4b-a2e8-9c2c20d8bd51",
+        "trace_id": "7bb7247bcd22748e017a956e87caeaa6"
+      }
+    }
+  ]
+}

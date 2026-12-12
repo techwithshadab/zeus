@@ -92,7 +92,12 @@ class SourceRegistry:
             return None
         if "chicago-data" in tool_name and isinstance(data, dict):
             for c in data.get("citations") or []:
-                # label by the source's actual domain (City/County portals → official)
+                if isinstance(c, dict):
+                    # label by the source's actual domain (City/County portals → official)
+                    self.register(c.get("url", ""), c.get("title", ""), c.get("as_of"))
+            # Nested per-row sources (live conditions, insurer product facts) are citable too;
+            # the tools tell the model to cite them.
+            for c in _nested_sources(data):
                 self.register(c.get("url", ""), c.get("title", ""), c.get("as_of"))
         elif "tavily" in tool_name:
             for r in _iter_results(data):
@@ -132,6 +137,23 @@ def _as_json(payload: object) -> object | None:
         except json.JSONDecodeError:
             return None
     return None
+
+
+def _nested_sources(data: object, depth: int = 0):
+    """Yield ``{url, title}`` dicts found under any ``sources`` list (bounded depth)."""
+    if depth > 6:
+        return
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if key == "sources" and isinstance(value, list):
+                for s in value:
+                    if isinstance(s, dict) and str(s.get("url", "")).startswith("https://"):
+                        yield s
+            elif isinstance(value, (dict, list)):
+                yield from _nested_sources(value, depth + 1)
+    elif isinstance(data, list):
+        for v in data:
+            yield from _nested_sources(v, depth + 1)
 
 
 def _iter_results(data: object):

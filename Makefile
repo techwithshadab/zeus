@@ -2,7 +2,7 @@
 SHELL := /bin/bash
 COMPOSE := docker compose
 
-.PHONY: help env check-env test test-cov lint scan sonar snyk up-quality up up-app up-data up-obs up-all down logs ps clean-volumes
+.PHONY: help env check-env test test-cov lint eval eval-live scan sonar snyk up-quality up up-app up-data up-obs up-all down logs ps clean-volumes
 
 help: ## Show targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n",$$1,$$2}'
@@ -18,6 +18,12 @@ test: ## Run Python unit tests
 
 lint: ## Lint Python
 	uv run ruff check .
+
+eval: ## Offline evals: safety, routing, grounding, recorded behaviour (no network; CI gate)
+	uv run python evals/run.py
+
+eval-live: ## Live evals against the running API (needs `make up-app`); records transcripts
+	@set -a; source .env; set +a; uv run python evals/run.py --live --record $(EVAL_ARGS)
 
 test-cov: ## Tests with coverage report (coverage.xml)
 	uv run pytest -q --cov --cov-report=term --cov-report=xml:coverage.xml
