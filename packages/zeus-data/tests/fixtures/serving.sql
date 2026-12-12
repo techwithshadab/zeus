@@ -249,3 +249,38 @@ insert into serving.live_conditions values
   '[{"title":"Example AirNow","url":"https://www.airnow.gov/example","trust_level":"official"}]', now() - interval '2 hours', now() - interval '1 hour'),
  ('citywide','chicago','insurance_costs','Typical renters insurance','Example averages, not quotes.','unknown',null,null,null,
   '[{"title":"Example insurance article","url":"https://example-news.test/insurance","trust_level":"web"}]', now() - interval '10 days', now() + interval '20 days');
+
+create table serving.insurance_providers (
+    line text not null check (line in ('homeowners', 'renters')),
+    rank_by_market_share int not null,
+    insurer_name text not null,
+    naic_group_code text,
+    market_share_pct float8,
+    market_share_year int,
+    market_share_source_url text not null,
+    writes_new_policies_il text not null default 'unknown'
+        check (writes_new_policies_il in ('yes', 'no', 'unknown')),
+    products jsonb not null default '{}',
+    complaint_index float8,
+    complaint_index_year int,
+    complaint_source_url text,
+    average_premium_usd float8,
+    average_premium_source_url text,
+    official_site_url text,
+    sources jsonb not null default '[]',
+    retrieved_at timestamptz not null,
+    expires_at timestamptz,
+    primary key (line, insurer_name)
+);
+-- FAKE insurers only. Note: no percent signs in this file (the loader treats them as placeholders).
+insert into serving.insurance_providers values
+ ('homeowners',2,'Sample Casualty Group','9002',12.5,2025,'https://content.naic.org/example-market-share.pdf','unknown',
+  '{"ho3":null,"ho6_condo":null,"renters":null,"sewer_backup_endorsement":null}',null,null,null,null,null,'https://www.sample-casualty.test/',
+  '[{"title":"Example NAIC market share report","url":"https://content.naic.org/example-market-share.pdf","trust_level":"official","field":"market_share_pct"}]',
+  now() - interval '40 days', now() - interval '5 days'),
+ ('homeowners',1,'Example Mutual','9001',30.25,2025,'https://content.naic.org/example-market-share.pdf','unknown',
+  '{"ho3":null,"ho6_condo":true,"renters":true,"sewer_backup_endorsement":null}',0.85,2025,'https://content.naic.org/example-complaints',null,null,'https://www.example-mutual.test/',
+  '[{"title":"Example NAIC market share report","url":"https://content.naic.org/example-market-share.pdf","trust_level":"official","field":"market_share_pct"},
+    {"title":"Insurer site: renters","url":"https://www.example-mutual.test/","trust_level":"vetted","field":"products.renters","quote":"[Renters](https://www.example-mutual.test/renters)"},
+    {"title":"Odd source","url":"https://www.example-mutual.test/x","trust_level":"sponsored"}]',
+  now() - interval '2 days', now() + interval '33 days');

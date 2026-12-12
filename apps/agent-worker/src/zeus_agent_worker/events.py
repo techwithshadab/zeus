@@ -14,6 +14,7 @@ PanelType = Literal[
     "area_profile",
     "area_crime_facts",
     "live_conditions",
+    "insurance_providers",
     "checklist",
     "escalation",
     "next_step",

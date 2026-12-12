@@ -23,11 +23,13 @@ from zeus_data import (
     BuildingDossierResult,
     DatasetHealthResult,
     ErrorResult,
+    InsuranceProvidersResult,
     LiveConditionsResult,
     ResolveLocationResult,
     create_readonly_engine,
     get_area_profile,
     get_building_dossier,
+    get_insurance_providers,
     get_live_conditions,
     list_dataset_health,
     read_connection,
@@ -123,6 +125,16 @@ def area_live_conditions(
             conn, community_area_number, zip, timeout_seconds=tool_timeout_seconds()
         )
     )
+
+
+@router.get("/insurance/providers", response_model=InsuranceProvidersResult, responses=_ERRORS)
+def insurance_providers(
+    conn: DataConn,
+    line: Annotated[str, Query(pattern="^(homeowners|renters)$")] = "homeowners",
+):
+    """Insurer groups ordered by official Illinois market share (a directory, not a ranking
+    of quality; contracts §6). Live web data."""
+    return _respond(get_insurance_providers(conn, line, timeout_seconds=tool_timeout_seconds()))
 
 
 @router.get("/datasets/health", response_model=DatasetHealthResult, responses=_ERRORS)

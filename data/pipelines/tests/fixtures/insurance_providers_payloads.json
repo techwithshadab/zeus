@@ -1,0 +1,109 @@
+{
+ "naic_search": {
+  "query": "NAIC market share report homeowners insurance by state Illinois top 10 groups",
+  "results": [
+   {
+    "url": "https://content.naic.org/sites/default/files/publication-msr-hb-accident-health.pdf",
+    "title": "2025 Market Share Reports",
+    "content": "GEN INS CO 11,613 % - % 99.99 99 L 64580 ILLINOIS MUT LIFE INS CO 10,416 % - % 99.99 100 L 56499 ASSURED LIFE ASSN 10,188 % - % 99.99 101 L 3436 LIBERTY LIFE GRP TRUST GRP 9,989 % - % 99.99 102 785 MARKEL GRP 9,632 % - % 100.00 103 L 730 MEDICAL MUT OF OH GRP 8,700 % - % 100.00 104 L 4011 GENWORTH F"
+   },
+   {
+    "url": "https://content.naic.org/research_actuarial_dept.htm",
+    "title": "Research & Actuarial Department",
+    "content": "The NAIC's Research & Actuarial Department is providing 2025 Market Share premium data for the top 25 insurers of select property/casualty and life/fraternal lines of business as the data is received. This report includes countrywide direct written premium for the top 25 groups and companies as repo"
+   },
+   {
+    "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+    "title": "2025 Market Share Reports for Property/Casualty Groups ... - NAIC",
+    "content": "% % 5 123 SHELTER INS GRP % 67.40 % 8.46 154,012 147,878 81.17 81.99 % % 6 200 UNITED SERV AUTOMOBILE ASSN GRP % 73.60 % 6.20 112,827 104,335 73.73 73.89 % % 7 3548 TRAVELERS GRP % 77.52 % 3.92 71,304 72,653 56.36 56.94 % % 8 111 LIBERTY MUT GRP % 81.43 % 3.91 71,212 65,815 32.21 32.31 % % 9 280 AUT"
+   },
+   {
+    "url": "https://content.naic.org/sites/default/files/research-actuarial-property-casualty-market-share.pdf",
+    "title": "research-actuarial-property-casualty-market-share.pdf",
+    "content": " 2026 National Association of Insurance Commissioners PROPERTY AND CASUALTY INSURANCE INDUSTRY 2025 TOP 25 GROUPS AND COMPANIES BY COUNTRYWIDE PREMIUM States, U.S. Territories, Canada and Aggregate Other Alien 35-Total All Lines RANK GROUP/ COMPANY CODE GROUP/COMPANY NAME DIRECT PREMIUMS WRITTEN DI"
+   },
+   {
+    "url": "https://content.naic.org/sites/default/files/MSR-PB%202021.pdf",
+    "title": "2021 Market Share Reports for Property/Casualty Groups ... - NAIC",
+    "content": "10 12 AMERICAN INTL GRP % 89.21 % 2.65 11,176 11,095 11.91 11.67 % % STATE TOTAL % 89.21 % 100.00 422,377 401,547 41.65 43.71 % % © 2022 National Association of Insurance Commissioners 157 Property and Casualty Insurance Industry 2021 Market Share Report ‐ Total Premium BY STATE BY GROUP 04 ‐ Homeow"
+   },
+   {
+    "url": "https://content.naic.org/publications",
+    "title": "Publications",
+    "content": "# Publications\n## Directory of Receivership and Run-off Resources\n  Free Download\n\n## Dwelling, Fire, Homeowners Owner-Occupied, and Homeowners Tenant and Condominium/Cooperative Unit Owner's Insurance\n\nHMR\n\nReports on homeowners dwelling, fire and tenant insurance. Contains a summary of market dist"
+   },
+   {
+    "url": "https://content.naic.org/sites/default/files/publications-key-facts-market-trends-illinois.pdf",
+    "title": "State Insurance Regulation: Key Facts and Market Trends - NAIC",
+    "content": "State Insurance Regulation: Key Facts and Market Trends 2025 | Illinois Data for calendar year 2024 1,740 total licensed domestic and foreign insurers.\nTotal direct premium written in-state has increased 84% since 2015.\nInsurance carriers and related activities make up 40.96% of the gross domestic p"
+   },
+   {
+    "url": "https://content.naic.org/sites/default/files/mcas-homeowners-property-insurance-market-dynamics-report.pdf",
+    "title": "https://content.naic.org/sites/default/files/mcas-homeowners-property-insurance-market-dynamics-report.pdf",
+    "content": "Looking only at national averages can hide important differences. This more detailed, data-driven view helps regulators separate broad trends from local conditions and identify where action may be most needed. It also helps frame key questions about market health, insurer behavior, affordability, av"
+   }
+  ]
+ },
+ "naic_extract": {
+  "results": [
+   {
+    "url": "https://content.naic.org/sites/default/files/publication-msr-pb-property-casualty.pdf",
+    "raw_content": "2025 Market Share Reports For Property/Casualty Groups and Companies by State and Countrywide August 2026 The NAIC is the authoritative source for insurance industry information. Our expert solutions support the efforts of regulators, insurers and researchers by providing detailed and comprehensive insurance information. The NAIC offers a wide range of publications in the following categories: Accounting & Reporting Information about statutory accounting principles and the procedures necessary for filing financial annual statements and conducting risk-based capital calculations.\nConsumer Infor ... 51 55.14 56.52 % % 153 © 2026 National Association of Insurance Commissioners Property and Casualty Insurance Industry 2025 Market Share Report - Total Premium BY STATE BY GROUP 04 - Homeowners Multiple Peril Group/ Company Code Group/ Company Name Rank Premiums STATE Cumulative Market Market Share Share Written Premiums Direct Direct Earned Ratio Loss Ratio Containment Loss & Cost (000) (000) 1 111 LIBERTY MUT GRP % 19.52 % 19.52 189,239 178,318 Idaho 31.40 31.90 % % 2 176 STATE FARM GRP % 35.36 % 15.84 153,610 141,156 47.08 48.21 % % 3 69 FARMERS INS GRP % 44.52 % 9.17 88,904 89,516 27.55 28.05 % % 4 8 ALLSTATE INS GRP % 53.62 % 9.10 88,232 81,893 43.13 44.53 % % 5 842 FARM BUREAU GRP % 62.63 % 9.00 87,289 78,153 50.94 51.95 % % 6 200 UNITED SERV AUTOMOBILE ASSN GRP % 71.00 % 8.38 81,214 75,083 46.88 47.30 % % 7 473 AMERICAN FAMILY INS GRP % 76.79 % 5.79 56,153 50,807 43.31 43.22 % % 8 3548 TRAVELERS GRP % 81.33 % 4.53 43,968 42,551 41.97 42.99 % % 9 280 AUTO OWNERS GRP % 84.96 % 3.63 35,208 32,824 28.72 29.62 % % 10 626 CHUBB LTD GRP % 86.81 % 1.85 17,937 17,896 13.39 13.10 % % **STATE TOTAL** % 100.00 % 100.00 969,693 914,275 40.54 41.29 % % 1 176 STATE FARM GRP % 33.68 % 33.68 2,336,966 2,177,809 Illinois 77.37 78.68 % % 2 8 ALLSTATE INS GRP % 47.95 % 14.27 990,077 924,907 58.17 59.86 % % 3 50 COUNTRY INS & FIN SERV GRP % 55.74 % 7.79 540,489 530,568 58.29 58.73 % % 4 473 AMERICAN FAMILY INS GRP % 62.11 % 6.37 442,164 438,278 32.74 32.58 % % 5 69 FARMERS INS GRP % 67.03 % 4.92 341,236 326,817 45.71 46.47 % % 6 3548 TRAVELERS GRP % 71.58 % 4.55 315,606 311,548 46.76 47.52 % % 7 111 LIBERTY MUT GRP % 75.73 % 4.15 287,762 279,823 39.29 39.95 % % 8 200 UNITED SERV AUTOMOBILE ASSN GRP % 78.97 % 3.25 225,231 213,840 84.50 84.77 % % 9 213 ERIE INS GRP % 81.71 % 2.74 190,294 177,427 91.52 93.61 % % 10 280 AUTO OWNERS GRP % 84.22 % 2.50 173,619 160,542 41.13 41.75 % % **STATE TOTAL** % 100.00 % 100.00 6,938,582 6,614,140 61.35 62.47 % % 1 176 STATE FARM GRP % 23.56 % 23.56 836,569 793,447 Indiana 60.49 61.64 % % 2 8 ALLSTATE INS GRP % 33.64 % 10.08 357,831 332,539 55.56 57.01 % % 3 213 ERIE INS GRP % 41.49 % 7.85 278,595 264,743 80.88 82.04 % % 4 542 INDIANA FARM BUREAU GRP % 49.03 % 7.54 267,684 257,198 83.48 83.81 % % 5 473 AMERICAN FAMILY INS GRP % 56.47 % 7.44 264,122 256,536 45.64 45.80 % % 6 111 LIBERTY MUT GRP % 63.07 % 6.60 234,370 231,005 42.42 42.90 % % 7 280 AUTO OWNERS GRP % 68.60 % 5.53 196,345 184,582 52.35 53.50 % % 8 200 UNITED SERV AUTOMOBILE ASSN GRP % 72.08 % 3.48 123,591 118,611 69.33 69.67 % % 9 3548 TRAVELERS GRP % 75.42 % 3.34 118,665 114,751 52.83 53.60 % % 10 69 FARMERS INS GRP % 78.15 % 2.73 96,847 89,578 49.97 50.91 % % **STATE TOTAL** % 100.00 % 100.00 3,550,510 3,399,238 59.13 60.08 % %  ... © 2026 National Association of Insurance Commissioners Property and Casualty Insurance Industry 2025 Market Share Report - Total Premium BY STATE BY GROUP 05 - Total Commercial Multiple Peril Group/ Company Code 1 176 STATE FARM GRP % 9.99 % 9.99 1 1 Illinois"
+   }
+  ],
+  "failed_results": []
+ },
+ "statefarm_extract": {
+  "results": [
+   {
+    "url": "https://www.statefarm.com/insurance/renters/coverage-options",
+    "raw_content": "[Skip to Main Content](#oneX-main-content)\n\n# Renters insurance coverage\n\nYour furniture is in place. Your utilities are hooked up, and your rental unit is starting to look like a home. But renters insurance should be an important part of that to-do list. It may be more important, accessible and competitively priced than you think when it comes to coverage for your stuff.\n\n## What does renters insurance cover?\n\nIn short, renters insurance helps cover what you own and for what you’re liable. Most landlords’ insurance covers only the building and damages due to negligence. A renters insurance po"
+   },
+   {
+    "url": "https://www.statefarm.com/insurance/home-and-property/condo",
+    "raw_content": "ase of a homeowners policy with [car insurance](/insurance/auto.html) from a quality auto insurance brand — earning perfect scores from TIME magazine in likability, loyalty, and usage.[4](#footnote4) You can also combine auto with [renters](/insurance/renters.html), [condo](/insurance/condo-unit-owners.html) or [life insurance](/insurance/life.html).\n\n## What do I need to get a homeowners insurance quote?\n\nWe can start the quote process with things you already know. It may take less than 10 minutes.\n\n#### What to expect\n\n1. Provide property address of the home to be insured, date of birth and "
+   },
+   {
+    "url": "https://www.statefarm.com/insurance/home-and-property/homeowners",
+    "raw_content": "farm.com/insurance/auto) from a quality auto insurance brand — earning perfect scores from TIME magazine in likability, loyalty, and usage.[4](https://www.statefarm.com/insurance/homeowners#footnote4)You can also combine auto with [renters](https://www.statefarm.com/insurance/renters), [condo](https://www.statefarm.com/insurance/condo-unit-owners) or [life insurance](https://www.statefarm.com/insurance/life).\n\nZIP Code Enter 5 digits  _____\n\nBundle with an agent\n\n![Image 34: Standing behind a black SUV with open hatch, a pair of roommates pack a lamp and notebooks into a box](https://www.state"
+   }
+  ],
+  "failed_results": []
+ },
+ "statefarm_search": {
+  "results": [
+   {
+    "url": "https://newsroom.statefarm.com/what-every-homeowner-should-know-about-insurance",
+    "title": "Protecting Your Home: Insurance Basics - State Farm"
+   },
+   {
+    "url": "https://www.statefarm.com/simple-insights/residence/what-is-ho6-insurance",
+    "title": "Condo Insurance Basics"
+   },
+   {
+    "url": "https://www.statefarm.com/simple-insights/residence/what-is-homeowners-insurance-and-what-does-it-cover",
+    "title": "What is Homeowners Insurance and What Does it Cover? - State Farm®"
+   },
+   {
+    "url": "https://www.statefarm.com/newsroom/statefarm-blog/what-every-homeowner-should-know-about-insurance",
+    "title": "Protecting Your Home: What Every Homeowner Should Know About Insurance"
+   },
+   {
+    "url": "https://statefarm.com/simple-insights/residence/do-i-need-flood-insurance",
+    "title": "Flood Insurance: What To Know"
+   },
+   {
+    "url": "https://www.statefarm.com/simple-insights/residence/what-to-do-when-your-basement-floods",
+    "title": "What To Do When Your Basement Floods in 10 Steps - State Farm®"
+   },
+   {
+    "url": "https://www.statefarm.com/simple-insights/residence/do-i-need-flood-insurance",
+    "title": "Flood Insurance: What To Know - State Farm®"
+   },
+   {
+    "url": "https://www.statefarm.com/insurance/renters/coverage-options",
+    "title": "State Farm Renters Insurance coverage - State Farm®"
+   }
+  ]
+ }
+}

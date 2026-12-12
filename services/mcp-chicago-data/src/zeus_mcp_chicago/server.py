@@ -11,7 +11,7 @@ import hmac
 import os
 from collections.abc import Callable
 from functools import lru_cache
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import anyio
 from fastmcp import FastMCP
@@ -41,13 +41,14 @@ from zeus_data import (
     get_area_crime_facts,
     get_area_profile,
     get_building_dossier,
+    get_insurance_providers,
     get_live_conditions,
     list_dataset_health,
     query_dataset,
     read_connection,
     resolve_location,
 )
-from zeus_data.models import ErrorDetail, LiveConditionsResult
+from zeus_data.models import ErrorDetail, InsuranceProvidersResult, LiveConditionsResult
 from zeus_data.registry import LIVE_QUERY_ALLOWLIST
 
 mcp = FastMCP(
@@ -261,6 +262,41 @@ async def get_live_conditions_tool(
     an insurer. Do NOT use for a specific building's records (use get_building_dossier).
     """
     return await _run_db(get_live_conditions, community_area_number, zip, topics)
+
+
+@mcp.tool(
+    name="get_insurance_providers",
+    output_schema=_schema(InsuranceProvidersResult),
+    annotations={"readOnlyHint": True, "idempotentHint": True, "openWorldHint": False},
+)
+async def get_insurance_providers_tool(
+    line: Annotated[
+        Literal["homeowners", "renters"],
+        Field(description="Line of business: homeowners (default) or renters."),
+    ] = "homeowners",
+) -> dict[str, Any]:
+    """Directory of the largest insurer groups in Illinois for a line of business, ordered by
+    official NAIC market share (top 10), with sourced product facts and each insurer's own site.
+
+    Use when the Resident asks which companies sell homeowners/condo/renters insurance in
+    Illinois or where to start shopping for a quote.
+
+    Neutrality rules (Zeus takes no compensation from anyone it lists):
+    - Present it as a directory ordered by market share and always show `ordering_rule`.
+      Market share means size, not quality. Never recommend an insurer, never call one "best",
+      "top-rated" or "cheapest", and never re-rank the list.
+    - Prices need a personal quote: never estimate a premium. Mention `average_premium_usd` only
+      if it is not null, with its source.
+    - Mention `complaint_index` only if it is not null, and only together with its
+      `complaint_index_year` and source (NAIC complaint index: 1.00 = the national average for
+      an insurer of that size; above 1.00 = more complaints than average).
+    - A product fact that is null means "not stated on the insurer's site", not "not offered".
+    - Link `official_site_url` only; no other links to quote sites. Cite `sources`; this is
+      live web data (`degraded: true`), say when it was retrieved.
+    Do NOT use for a specific building's records or for insurance cost averages (use
+    get_live_conditions topic insurance_costs).
+    """
+    return await _run_db(get_insurance_providers, line)
 
 
 @mcp.tool(
