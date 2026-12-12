@@ -78,7 +78,8 @@ EVIDENCE (tool results it was based on). For every factual claim in the ANSWER (
 deadlines, fees, legal or program rules, statuses), check it is directly supported by the EVIDENCE.
 Return JSON: unsupported_claims = the claims NOT supported; revised_answer = the ANSWER with every
 unsupported claim removed and replaced by "I couldn't verify this." where needed. Keep everything else,
-including [[url]] citation markers and the final <<OUTCOME:…>> line, exactly as written."""
+including [[url]] citation markers, the first <<NEXT_STEP:…>> line and the final
+<<OUTCOME:…>> line, exactly as written."""
 
 
 @dataclass
@@ -180,6 +181,7 @@ class Orchestrator:
         streamed_any = False
         result: ResultMessage | None = None
         tool_names: dict[str, str] = {}  # tool_use_id → tool name, per turn
+        next_step_sent = False
 
         yield events.status("writing" if live else "tools", "Working on it…")
         spec = self._module_spec(route)
@@ -201,6 +203,9 @@ class Orchestrator:
                         raw_text.append(chunk)
                         if live:
                             out = filt.feed(chunk)
+                            if filt.next_step and not next_step_sent:
+                                next_step_sent = True
+                                yield events.panel("next_step", filt.next_step)
                             if out:
                                 streamed_any = True
                                 yield events.token(out)
@@ -242,6 +247,9 @@ class Orchestrator:
             span.update(metadata={"unsupported_claims": len(unsupported)})
             for i in range(0, len(answer), 400):
                 out = filt.feed(answer[i : i + 400])
+                if filt.next_step and not next_step_sent:
+                    next_step_sent = True
+                    yield events.panel("next_step", filt.next_step)
                 if out:
                     yield events.token(out)
         tail = filt.flush()

@@ -65,3 +65,17 @@ def test_text_after_outcome_marker_is_discarded():
     f = StreamFilter(_registry())
     out = f.feed('Answer.\n<<OUTCOME:resolved>>\n\n"') + f.feed("more junk") + f.flush()
     assert out == "Answer.\n" and f.outcome == "resolved"
+
+
+def test_next_step_marker_is_captured_and_hidden():
+    f = StreamFilter(_registry())
+    out = f.feed(
+        "<<NEXT_STEP: Test the home for radon | 16% of local tests were high.>>\nAns"
+    ) + f.feed("wer.\n<<OUTCOME:resolved>>")
+    out += f.flush()
+    assert out == "\nAnswer.\n"
+    assert f.next_step == {
+        "title": "Test the home for radon",
+        "detail": "16% of local tests were high.",
+        "action": None,
+    }

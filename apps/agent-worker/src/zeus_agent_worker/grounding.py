@@ -139,6 +139,7 @@ def _iter_results(data: object):
 
 
 _OUTCOME = re.compile(r"<<OUTCOME:(resolved|escalated)>>")
+_NEXT_STEP = re.compile(r"<<NEXT_STEP:\s*(.+?)\s*(?:\|\s*(.+?)\s*)?>>", re.S)
 
 
 class StreamFilter:
@@ -151,6 +152,7 @@ class StreamFilter:
         self._sources = sources
         self._buf = ""
         self.outcome: str | None = None
+        self.next_step: dict | None = None  # the "bolt of clarity", captured from <<NEXT_STEP:…>>
         self.visible = ""
 
     def feed(self, chunk: str) -> str:
@@ -190,6 +192,13 @@ class StreamFilter:
                     if final:
                         break
                     return "".join(out), text[i:]
+                ns = _NEXT_STEP.fullmatch(text[i : end + 2])
+                if ns and self.next_step is None:
+                    self.next_step = {
+                        "title": ns.group(1).strip()[:120],
+                        "detail": (ns.group(2) or "").strip()[:400],
+                        "action": None,
+                    }
                 m = _OUTCOME.fullmatch(text[i : end + 2])
                 if m:
                     self.outcome = m.group(1)

@@ -88,7 +88,7 @@ function ConditionCard({ c }: { c: Condition }) {
 export function LiveConditionsPanel({ data, headingLevel }: { data: LiveConditionsResult; headingLevel?: 3 | 4 }) {
   return (
     <PanelShell
-      title={`Live conditions: ${data.location.community_area_name}`}
+      title={`Live conditions: ${data.location.community_area_name ?? (data.location.zip ? `ZIP ${data.location.zip}` : "Chicago")}`}
       subtitle="From live agency and web sources, checked just now. Not a guarantee for any one home."
       citations={data.citations}
       headingLevel={headingLevel}
