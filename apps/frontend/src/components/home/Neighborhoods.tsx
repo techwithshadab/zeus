@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getInsuranceAverages } from "@/lib/api/client";
-import type { HomeMode, InsuranceAveragesResult } from "@/lib/api/types";
+import { getInsuranceAverages, getInsuranceProviders } from "@/lib/api/client";
+import { isToolError, type HomeMode, type InsuranceAveragesResult, type InsuranceProvidersResult } from "@/lib/api/types";
 import { COMMUNITY_AREAS, FEATURED_AREAS, SIDES, communityArea, type CommunityArea } from "@/lib/community-areas";
 import { money } from "@/lib/format";
 import { Drawer } from "../Drawer";
 import { NeighborhoodReport } from "./NeighborhoodReport";
+import { InsuranceProvidersPanel } from "../panels/InsuranceProvidersPanel";
 
 const PAL: [string, string][] = [
   ["#C46F4E", "#8C3F2B"],
@@ -46,12 +47,16 @@ export function Neighborhoods() {
   const [insKind, setInsKind] = useState<"home" | "rent">("home");
   const [ins, setIns] = useState<InsuranceAveragesResult | null>(null);
   const [insError, setInsError] = useState(false);
+  const [providers, setProviders] = useState<InsuranceProvidersResult | null>(null);
 
   useEffect(() => {
     const ctrl = new AbortController();
     getInsuranceAverages(ctrl.signal)
       .then(setIns)
       .catch((e: Error) => e.name !== "AbortError" && setInsError(true));
+    getInsuranceProviders("homeowners", ctrl.signal)
+      .then((r) => !isToolError(r) && r.providers.length > 0 && setProviders(r))
+      .catch(() => undefined); // optional section: hidden if unavailable
     return () => ctrl.abort();
   }, []);
 
@@ -217,6 +222,12 @@ export function Neighborhoods() {
               </div>
             );
           })()}
+          {providers && (
+            <div className="mt-6 rounded-[14px] border border-[#2A3441] p-4 text-[#E6E9EE]">
+              <h3 className="text-lg font-semibold text-white">Largest home insurers in Illinois</h3>
+              <InsuranceProvidersPanel data={providers} dark />
+            </div>
+          )}
         </div>
 
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

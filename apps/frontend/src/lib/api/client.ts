@@ -10,6 +10,7 @@ import type {
   AreaReportResult,
   HomeMode,
   InsuranceAveragesResult,
+  InsuranceProvidersResult,
   BuildingDossierResult,
   CreateConversationResponse,
   DatasetHealthResult,
@@ -71,6 +72,11 @@ export function getAreaReport(communityAreaNumber: number, mode: HomeMode, signa
 
 export function getInsuranceAverages(signal?: AbortSignal) {
   return request<InsuranceAveragesResult>(`/v1/insurance/averages`, { signal });
+}
+
+/** Insurers ordered by Illinois market share (not a recommendation). */
+export function getInsuranceProviders(line: "homeowners" | "renters" = "homeowners", signal?: AbortSignal) {
+  return request<InsuranceProvidersResult>(`/v1/insurance/providers?line=${line}`, { signal });
 }
 
 export function createConversation(journey?: Journey) {

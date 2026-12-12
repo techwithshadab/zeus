@@ -87,6 +87,31 @@ export function handleMock(req: MockRequest): Response {
     }
     case "GET /insurance/averages":
       return json(insuranceAverages());
+    case "GET /insurance/providers":
+      return json({
+        line: "homeowners",
+        ordering_rule: "By Illinois market share (sample data); not a recommendation",
+        providers: [1, 2, 3].map((n) => ({
+          rank_by_market_share: n,
+          insurer_name: ["Example Mutual", "Sample Casualty Group", "Fixture Insurance Co."][n - 1],
+          naic_group_code: null,
+          market_share_pct: [30, 15, 8][n - 1],
+          market_share_year: 2025,
+          market_share_source_url: "https://content.naic.org/",
+          writes_new_policies_il: "unknown",
+          products: { ho3: n === 1, ho6_condo: null, renters: n !== 3, sewer_backup_endorsement: n === 2 },
+          complaint_index: null,
+          complaint_index_year: null,
+          complaint_source_url: null,
+          average_premium_usd: null,
+          average_premium_source_url: null,
+          official_site_url: null,
+        })),
+        citations: [],
+        data_health: [],
+        degraded: true,
+        live: true,
+      });
     case "GET /datasets/health":
       return json(datasetHealth());
     case "POST /conversations": {

@@ -75,7 +75,7 @@ function newAssistant(id: string): AssistantTurn {
 
 function healthOf(panel: PanelEventData): DataHealthEntry[] {
   // live_conditions is always `degraded: true` by design (live sources); its own panel says so.
-  if (panel.type === "live_conditions") return [];
+  if (panel.type === "live_conditions" || panel.type === "insurance_providers") return [];
   const d = panel.data as { data_health?: DataHealthEntry[] };
   return Array.isArray(d.data_health) ? d.data_health : [];
 }

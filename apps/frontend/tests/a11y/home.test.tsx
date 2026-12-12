@@ -7,6 +7,14 @@ import { STORAGE_KEY } from "@/components/home/WalkThrough";
 import { expectNoAxeViolations, renderPage } from "./helpers";
 
 describe("Home sections", () => {
+  it("lists insurers by market share with a visible not-a-recommendation rule", async () => {
+    renderPage(<Home />);
+    const table = await screen.findByRole("table", { name: /largest homeowners insurers/i }, { timeout: 3000 });
+    expect(within(table).getAllByRole("row").length).toBeGreaterThan(1);
+    expect(screen.getByText(/by illinois market share.*not a recommendation/i)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/\bbest\b insurer|cheapest insurer/i);
+  });
+
   it("has the reference information architecture and no 'unofficial' wording", async () => {
     renderPage(<Home />);
     const nav = screen.getByRole("navigation", { name: "Main" });
@@ -20,14 +28,14 @@ describe("Home sections", () => {
     expect(screen.getByRole("button", { name: /let's chat/i })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/unofficial|independent|not affiliated|\bfree\b(?! lead)/i);
     expect(document.body.textContent).toMatch(/General information, not legal, insurance or inspection advice/);
-    await screen.findByRole("table", {}, { timeout: 3000 });
+    await screen.findByRole("table", { name: /Average (homeowners|renters) insurance/i }, { timeout: 3000 });
     await expectNoAxeViolations();
   });
 
   it("insurance table toggles Homeowners/Renters and says 'Averages, not quotes'", async () => {
     const user = userEvent.setup();
     renderPage(<Home />);
-    const table = await screen.findByRole("table", {}, { timeout: 3000 });
+    const table = await screen.findByRole("table", { name: /Average (homeowners|renters) insurance/i }, { timeout: 3000 });
     expect(within(table).getAllByRole("row")).toHaveLength(78); // header + 77 areas
     expect(screen.getByText("Averages, not quotes")).toBeTruthy();
     expect(within(table).getAllByText(/\/yr$/).length).toBe(77);

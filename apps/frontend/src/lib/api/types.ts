@@ -431,8 +431,33 @@ export type PanelEventData =
   | { type: "live_conditions"; data: OrError<LiveConditionsResult> }
   | { type: "checklist"; data: Checklist }
   | { type: "escalation"; data: HandoffPacket }
-  | { type: "next_step"; data: NextStep };
+  | { type: "next_step"; data: NextStep }
+  | { type: "insurance_providers"; data: OrError<InsuranceProvidersResult> };
 export type PanelType = PanelEventData["type"];
+
+/** GET /v1/insurance/providers: neutral directory ordered by Illinois market share (§6). */
+export interface InsuranceProvider {
+  rank_by_market_share: number;
+  insurer_name: string;
+  naic_group_code: string | null;
+  market_share_pct: number | null;
+  market_share_year: number | null;
+  market_share_source_url: string;
+  writes_new_policies_il: "yes" | "no" | "unknown";
+  products: { ho3: boolean | null; ho6_condo: boolean | null; renters: boolean | null; sewer_backup_endorsement: boolean | null };
+  complaint_index: number | null;
+  complaint_index_year: number | null;
+  complaint_source_url: string | null;
+  average_premium_usd: number | null;
+  average_premium_source_url: string | null;
+  official_site_url: string | null;
+  sources?: { title: string; url: string; trust_level: TrustLevel; field?: string | null; quote?: string | null }[];
+}
+export interface InsuranceProvidersResult extends ToolEnvelope {
+  line: "homeowners" | "renters";
+  ordering_rule: string;
+  providers: InsuranceProvider[];
+}
 
 export interface CitationEventData {
   id: string;

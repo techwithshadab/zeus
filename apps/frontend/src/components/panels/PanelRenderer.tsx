@@ -7,6 +7,7 @@ import { BoltCard } from "./BoltCard";
 import { BuildingDossierPanel } from "./BuildingDossierPanel";
 import { ChecklistPanel } from "./ChecklistPanel";
 import { EscalationPanel } from "./EscalationPanel";
+import { InsuranceProvidersPanel } from "./InsuranceProvidersPanel";
 import { LiveConditionsPanel } from "./LiveConditionsPanel";
 import { PanelShell } from "./PanelShell";
 
@@ -18,6 +19,7 @@ const PANEL_TITLES: Record<PanelEventData["type"], string> = {
   checklist: "Checklist",
   escalation: "Handoff Packet",
   next_step: "Next step",
+  insurance_providers: "Insurers in Illinois",
 };
 
 /** Any zeus-data result can be `{error}` instead; show it calmly rather than breaking the page. */
@@ -47,6 +49,8 @@ export function PanelRenderer({ panel, citationNumber }: { panel: PanelEventData
       return <EscalationPanel data={panel.data} />;
     case "next_step":
       return <BoltCard step={panel.data} />;
+    case "insurance_providers":
+      return isToolError(panel.data) ? null : <InsuranceProvidersPanel data={panel.data} />;
     default:
       return null;
   }

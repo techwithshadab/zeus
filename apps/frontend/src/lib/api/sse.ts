@@ -138,6 +138,7 @@ const PANEL_TYPES: readonly PanelType[] = [
   "checklist",
   "escalation",
   "next_step",
+  "insurance_providers",
 ];
 
 function isObj(v: unknown): v is Record<string, unknown> {

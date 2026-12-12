@@ -20,7 +20,7 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: "GET", pattern: /^v1\/locations\/resolve$/ },
   { method: "GET", pattern: /^v1\/buildings\/[\w-]+\/dossier$/ },
   { method: "GET", pattern: /^v1\/areas\/\d+\/(profile|report|live-conditions)$/ },
-  { method: "GET", pattern: /^v1\/insurance\/averages$/ },
+  { method: "GET", pattern: /^v1\/insurance\/(averages|providers)$/ },
   { method: "GET", pattern: /^v1\/datasets\/health$/ },
   { method: "POST", pattern: /^v1\/conversations$/ },
   { method: "POST", pattern: /^v1\/conversations\/[\w-]+\/messages$/ },
