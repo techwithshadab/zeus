@@ -12,6 +12,7 @@ members = [
     "zeus-agent-worker",
     "zeus-api",
     "zeus-core",
+    "zeus-data",
     "zeus-mcp-chicago-data",
     "zeus-pipelines",
 ]
@@ -3285,6 +3286,7 @@ dependencies = [
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "uvicorn", extra = ["standard"] },
     { name = "zeus-core" },
+    { name = "zeus-data" },
 ]
 
 [package.metadata]
@@ -3296,6 +3298,7 @@ requires-dist = [
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.34" },
     { name = "zeus-core", editable = "packages/zeus-core" },
+    { name = "zeus-data", editable = "packages/zeus-data" },
 ]
 
 [[package]]
@@ -3314,6 +3317,27 @@ requires-dist = [
 ]
 
 [[package]]
+name = "zeus-data"
+version = "0.1.0"
+source = { editable = "packages/zeus-data" }
+dependencies = [
+    { name = "httpx" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "pydantic" },
+    { name = "sqlalchemy" },
+    { name = "zeus-core" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.28" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
+    { name = "pydantic", specifier = ">=2.10" },
+    { name = "sqlalchemy", specifier = ">=2.0" },
+    { name = "zeus-core", editable = "packages/zeus-core" },
+]
+
+[[package]]
 name = "zeus-mcp-chicago-data"
 version = "0.1.0"
 source = { editable = "services/mcp-chicago-data" }
@@ -3323,6 +3347,7 @@ dependencies = [
     { name = "psycopg", extra = ["binary"] },
     { name = "sqlalchemy" },
     { name = "zeus-core" },
+    { name = "zeus-data" },
 ]
 
 [package.metadata]
@@ -3332,6 +3357,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "sqlalchemy", specifier = ">=2.0" },
     { name = "zeus-core", editable = "packages/zeus-core" },
+    { name = "zeus-data", editable = "packages/zeus-data" },
 ]
 
 [[package]]

@@ -119,6 +119,44 @@ and `data_health: [{dataset_key, status, last_ingested_at}]`. If any required da
 
 Errors are returned as `{error: {code, message}}`, never raised as stack traces. Timeouts come from `TOOL_TIMEOUT_SECONDS`.
 
+### 3.1 Implementation details (binding, as built in slice 2)
+
+- **Output models** live in `zeus_data.models` (`ResolveLocationResult`, `BuildingDossierResult`,
+  `AreaProfileResult`, `AreaCrimeFactsResult`, `QueryDatasetResult`, `DatasetHealthResult`,
+  `ErrorResult`). Each MCP tool's `outputSchema` is `anyOf[<Result>, ErrorResult]` (not wrapped
+  in `{result: …}`). The API publishes the same models in its OpenAPI schema.
+- **Error codes:** `invalid_input`, `not_found`, `dataset_not_allowed`, `invalid_query`,
+  `timeout`, `upstream_error`, `database_error`, `internal_error`. The API maps them to HTTP
+  400/404/400/400/504/502/503/500 and keeps the `{error:{code,message}}` body.
+- **Labelled fields in the dossier:** `taxpayer_of_record` is an object
+  `{label: "Taxpayer of record", value, explanation, source_dataset_key: "cc_parcel_addresses"}`
+  (on `building` and on `parcel`); `sr311_12m_by_type` is `{label, counts: {sr_type: n}, note}`.
+  Counts below 3 are dropped again by `zeus-data` even if the pipeline stored them.
+- **Health:** a required dataset with **no** `serving.dataset_health` row is reported as
+  `status: "degraded"` (`last_ingested_at: null`) and makes the result `degraded: true`.
+  Required datasets per function are listed in `zeus_data.registry.REQUIRED`.
+- **Citations:** `url` is the §0 record URL when exactly one record is cited, otherwise the
+  dataset page `https://{portal}/d/{dataset_id}`. `as_of` prefers the row's
+  `source_freshness[dataset_key]`, then `dataset_health.last_ingested_at`. The id field used in
+  record URLs is `id` for violations/permits/crimes and `sr_number` for 311, so the pipeline's
+  `_source_record_id` must hold those values.
+- **`query_dataset` allowlist = §0 minus `chi_crimes` and `cc_parcel_addresses`.** Live crimes
+  would expose block-level incidents and invite area comparisons (D3); live Assessor addresses
+  would allow free-text search for taxpayer names (no profiling of private individuals, §10).
+  `limit` is clamped to 1–50 (`limit` in the result is the applied value). `where`/`select`
+  are capped at 1000 characters.
+- **`resolve_location`** also accepts `"lat, lon"` (snaps to the nearest address within 60 m).
+  `outside_chicago` is returned for a non-Chicago ZIP, a non-Illinois state, a known suburb
+  name, or coordinates outside the city's bounding box. A fuzzy (pg_trgm) match auto-resolves
+  only when the house number matches and it clearly beats any other Building; otherwise
+  `ambiguous`. Candidates are de-duplicated per Building.
+- **`get_area_profile`** `citywide_context`: every `citywide_summary` metric whose name equals
+  or starts with (`<field>_`) a numeric `area_profile` field, tagged with `context_for: <field>`.
+- **`get_area_crime_facts`** rows are `{year, category, incidents, is_year_to_date}`, plus
+  fixed `caveat` text (`zeus_data.CRIME_CAVEAT`) and `cpd_data_url` (the Crimes dataset page).
+  `zeus-data` does not read `data_as_of` from `area_crime_facts` or `dataset_health`, so the
+  pipeline may include or omit it there.
+
 ## 4. API ↔ frontend
 
 Base: `API_PUBLIC_URL` (browser) / `API_INTERNAL_URL` (server-side). JSON, UTF-8.

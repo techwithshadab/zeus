@@ -8,6 +8,7 @@ dependencies = []
 [tool.uv.workspace]
 members = [
     "packages/zeus-core",
+    "packages/zeus-data",
     "apps/api",
     "apps/agent-worker",
     "services/mcp-chicago-data",
@@ -16,6 +17,7 @@ members = [
 
 [tool.uv.sources]
 zeus-core = { workspace = true }
+zeus-data = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -41,4 +43,4 @@ relative_files = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-testpaths = ["packages", "apps/api/tests", "apps/agent-worker/tests"]
+testpaths = ["packages", "apps/api/tests", "apps/agent-worker/tests", "services/mcp-chicago-data/tests"]

@@ -21,8 +21,7 @@ def warehouse_connectivity(context: AssetExecutionContext) -> MaterializeResult:
             text("select extversion from pg_extension where extname = 'vector'")
         ).scalar_one()
     context.log.info("PostGIS and pgvector available")
-    return MaterializeResult(
-        metadata={"postgis": version.split(" ")[0], "pgvector": vector}
-    )
+    return MaterializeResult(metadata={"postgis": version.split(" ")[0], "pgvector": vector})
+
 
 defs = Definitions(assets=[warehouse_connectivity])

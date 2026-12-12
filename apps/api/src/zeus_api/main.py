@@ -21,6 +21,7 @@ from zeus_core.settings import (
 )
 
 from zeus_api.routes import conversations
+from zeus_api.routes import data as data_routes
 
 
 @dataclass(frozen=True)
@@ -81,6 +82,8 @@ def create_app(config: ApiConfig | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["*"],
     )
+
+    app.include_router(data_routes.router)
 
     @app.get("/healthz", tags=["ops"])
     async def healthz() -> dict[str, str]:
