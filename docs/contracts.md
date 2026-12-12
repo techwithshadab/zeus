@@ -244,3 +244,22 @@ Used by the home page's Neighborhoods section. Same envelope rules as §3; eithe
 
 - `GET /v1/areas/{community_area_number}/report?mode=rent|buy` → `{next_step: {title, detail, action: {label, url|null}|null}, area_profile: <get_area_profile result>, live_conditions: <live_conditions panel data>}` (the Neighborhood "home report"; `next_step` is the bolt of clarity shown first).
 - `GET /v1/insurance/averages` → `{averages: [{community_area_number, community_area_name, homeowners_annual_usd, renters_monthly_usd}], note, as_of, citations, data_health, degraded}` ("Averages, not quotes"; the UI lists areas alphabetically, never ranked).
+
+## 6. Insurance providers (top 10 by Illinois market share)
+
+Neutral directory (ADR-0005: no recommendation, no affiliate links, no paid placement). It is **ordered by official Illinois homeowners market share**, and the ordering rule is always displayed.
+
+### `serving.insurance_providers` (one row per insurer group, max 10 per line of business)
+`line text check (line in ('homeowners','renters')), rank_by_market_share int, insurer_name text, naic_group_code text null,
+market_share_pct float8 null, market_share_year int null, market_share_source_url text,
+writes_new_policies_il text check (in ('yes','no','unknown')),
+products jsonb,              -- {"ho3": bool|null, "ho6_condo": bool|null, "renters": bool|null, "sewer_backup_endorsement": bool|null}
+complaint_index float8 null, complaint_index_year int null, complaint_source_url text null,  -- NAIC (1.00 = national average)
+average_premium_usd float8 null, average_premium_source_url text null,                     -- ONLY if an official source publishes it
+official_site_url text, sources jsonb, retrieved_at timestamptz, expires_at timestamptz,
+primary key (line, insurer_name)`
+
+Every value is sourced (Tavily search/extract with domain allowlists: naic.org, content.naic.org, insurance.illinois.gov, plus each insurer's own official domain for product facts). Unknown stays `null` or `unknown`; nothing is estimated.
+
+### `get_insurance_providers(line: "homeowners"|"renters" = "homeowners")` → MCP tool + `GET /v1/insurance/providers?line=`
+`{line, ordering_rule: "By Illinois market share (NAIC <year>); not a recommendation", providers: [row…], citations, data_health, degraded: true, live: true}`
