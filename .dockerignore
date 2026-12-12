@@ -17,3 +17,4 @@ themes/
 docs/
 *.md
 !README.md
+!modules/**/*.md

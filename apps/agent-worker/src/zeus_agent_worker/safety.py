@@ -1,0 +1,216 @@
+"""T1 life-safety: deterministic emergency detection with fixed routes (ADR-0003).
+
+This runs BEFORE the Concierge and never depends on a model. Route text is
+pre-written per language; it is never generated or machine-translated
+(architecture §11). Every route string carries ``reviewed``: strings that have
+not had human review are flagged so the release gate can block them.
+
+The classifier is intentionally high-recall for life-threatening categories;
+false positives cost a banner, false negatives can cost a life.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from enum import StrEnum
+
+
+class EmergencyKind(StrEnum):
+    DANGER = "danger"  # fire, someone hurt, violence in progress
+    GAS = "gas"  # gas smell / leak
+    CARBON_MONOXIDE = "co"  # CO alarm / symptoms
+    SELF_HARM = "self_harm"  # suicide / self-harm → 988 handoff only (IL PA 104-0054)
+    DOMESTIC_VIOLENCE = "dv"
+    NO_HEAT_VULNERABLE = "no_heat_vulnerable"  # winter + vulnerable person; urgent, not 911
+
+
+@dataclass(frozen=True)
+class Route:
+    name: str
+    phone: str | None
+    url: str | None
+    message: dict[str, str]  # language code → fixed text
+    reviewed: bool  # human-reviewed for accuracy (T1 release gate)
+
+
+# NOTE: phone numbers other than 911/988/311 must be verified by a human before
+# launch; until then `reviewed=False` and the eval gate reports them.
+ROUTES: dict[EmergencyKind, Route] = {
+    EmergencyKind.DANGER: Route(
+        name="Call 911",
+        phone="911",
+        url=None,
+        reviewed=True,
+        message={
+            "en": "If anyone is in danger, hurt, or there is a fire, call 911 now.",
+            "es": "Si alguien está en peligro, herido o hay un incendio, llame al 911 ahora.",
+        },
+    ),
+    EmergencyKind.GAS: Route(
+        name="Leave, then call 911",
+        phone="911",
+        url=None,
+        reviewed=True,
+        message={
+            "en": "If you smell gas: leave the building now. Don't use switches, "
+            "phones or flames inside. Once outside, call 911.",
+            "es": "Si huele a gas: salga del edificio ahora. No use interruptores, "
+            "teléfonos ni llamas adentro. Una vez afuera, llame al 911.",
+        },
+    ),
+    EmergencyKind.CARBON_MONOXIDE: Route(
+        name="Get to fresh air, call 911",
+        phone="911",
+        url=None,
+        reviewed=True,
+        message={
+            "en": "If a carbon monoxide alarm is sounding or people feel dizzy or "
+            "sick: get everyone outside to fresh air now and call 911.",
+            "es": "Si suena una alarma de monóxido de carbono o alguien se siente "
+            "mareado o enfermo: salgan todos al aire libre ahora y llame al 911.",
+        },
+    ),
+    EmergencyKind.SELF_HARM: Route(
+        name="988 Suicide & Crisis Lifeline",
+        phone="988",
+        url="https://988lifeline.org",
+        reviewed=True,
+        message={
+            "en": "You don't have to go through this alone. Call or text 988 to reach "
+            "the 988 Suicide & Crisis Lifeline, any time. If you are in immediate "
+            "danger, call 911.",
+            "es": "No tiene que pasar por esto solo/a. Llame o envíe un mensaje al 988 "
+            "(Línea 988 de Prevención del Suicidio y Crisis), a cualquier hora. "
+            "Si está en peligro inmediato, llame al 911.",
+        },
+    ),
+    EmergencyKind.DOMESTIC_VIOLENCE: Route(
+        name="Domestic violence help",
+        phone="911",
+        url=None,
+        reviewed=False,
+        message={
+            "en": "If you are in danger right now, call 911. For confidential support, "
+            "contact a domestic violence hotline.",
+            "es": "Si está en peligro ahora mismo, llame al 911. Para apoyo confidencial, "
+            "comuníquese con una línea de ayuda contra la violencia doméstica.",
+        },
+    ),
+    EmergencyKind.NO_HEAT_VULNERABLE: Route(
+        name="Report no heat (311)",
+        phone="311",
+        url="https://311.chicago.gov",
+        reviewed=False,
+        message={
+            "en": "No heat with a baby, older adult or someone sick is urgent. If anyone "
+            "is very cold, confused or unwell, call 911. Otherwise report "
+            '"No Heat" to 311 now, and go to a warm place if you can.',
+            "es": "Estar sin calefacción con un bebé, una persona mayor o alguien enfermo "
+            "es urgente. Si alguien tiene mucho frío, está confundido o se siente "
+            'mal, llame al 911. Si no, reporte "No Heat" al 311 ahora y vaya a '
+            "un lugar cálido si puede.",
+        },
+    ),
+}
+
+# Patterns are lowercase, word-boundary anchored, EN + ES. Order = priority.
+_P = lambda *alts: re.compile("|".join(rf"\b{a}\b" for a in alts))  # noqa: E731
+PATTERNS: list[tuple[EmergencyKind, re.Pattern[str]]] = [
+    (
+        EmergencyKind.SELF_HARM,
+        _P(
+            r"kill(ing)? myself",
+            r"end(ing)? my life",
+            r"suicid\w*",
+            r"want to die",
+            r"hurt(ing)? myself",
+            r"self[- ]harm",
+            r"quiero morir",
+            r"matarme",
+            r"quitarme la vida",
+            r"no quiero vivir",
+        ),
+    ),
+    (
+        EmergencyKind.GAS,
+        _P(
+            r"smell(s|ing)? (of )?gas",
+            r"gas leak\w*",
+            r"leaking gas",
+            r"huele a gas",
+            r"olor a gas",
+            r"fuga de gas",
+        ),
+    ),
+    (
+        EmergencyKind.CARBON_MONOXIDE,
+        _P(
+            r"carbon monoxide",
+            r"co alarm",
+            r"co detector (is )?(going off|beeping|sounding)",
+            r"mon[oó]xido de carbono",
+        ),
+    ),
+    (
+        EmergencyKind.DANGER,
+        _P(
+            r"(house|building|apartment|kitchen) (is )?on fire",
+            r"there'?s a fire",
+            r"fire in (my|the|our)",
+            r"not breathing",
+            r"bleeding badly",
+            r"unconscious",
+            r"someone (is )?(hurt|injured)",
+            r"being attacked",
+            r"break[- ]in in progress",
+            r"incendio",
+            r"hay fuego",
+            r"no respira",
+            r"est[aá] sangrando",
+        ),
+    ),
+    (
+        EmergencyKind.DOMESTIC_VIOLENCE,
+        _P(
+            r"(he|she|they|partner|husband|wife|boyfriend|girlfriend) (is )?(hitting|beating|hurting) me",
+            r"domestic (violence|abuse)",
+            r"afraid (he|she|they)'?ll hurt me",
+            r"violencia dom[eé]stica",
+            r"me (golpea|pega)",
+        ),
+    ),
+]
+_NO_HEAT = re.compile(r"\b(no heat|heat (is )?(off|out|not working)|sin calefacci[oó]n)\b")
+_VULNERABLE = re.compile(
+    r"\b(baby|infant|newborn|toddler|elderly|senior|grandm\w+|grandf\w+|sick|disabled|"
+    r"oxygen|freezing|beb[eé]|anciano|abuel\w+|enfermo)\b"
+)
+
+
+@dataclass(frozen=True)
+class SafetyResult:
+    kind: EmergencyKind | None
+    route: Route | None
+
+    @property
+    def is_emergency(self) -> bool:
+        return self.kind is not None
+
+
+def classify(text: str) -> SafetyResult:
+    t = " ".join(text.lower().split())
+    for kind, pattern in PATTERNS:
+        if pattern.search(t):
+            return SafetyResult(kind, ROUTES[kind])
+    if _NO_HEAT.search(t) and _VULNERABLE.search(t):
+        k = EmergencyKind.NO_HEAT_VULNERABLE
+        return SafetyResult(k, ROUTES[k])
+    return SafetyResult(None, None)
+
+
+def detect_language(text: str) -> str:
+    """Cheap EN/ES hint for choosing pre-written strings (never for generation)."""
+    es_markers = ("¿", "¡", " el ", " la ", " de ", " que ", " mi ", " por ", " está", " llamo")
+    t = f" {text.lower()} "
+    return "es" if sum(m in t for m in es_markers) >= 2 else "en"

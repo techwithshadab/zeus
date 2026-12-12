@@ -15,6 +15,7 @@ dependencies = [
 
 [project.scripts]
 zeus-api = "zeus_api.main:run"
+zeus-api-migrate = "zeus_api.migrate:main"
 
 [build-system]
 requires = ["hatchling"]

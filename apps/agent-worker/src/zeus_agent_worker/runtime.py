@@ -41,6 +41,8 @@ class AgentSpec:
     role: str  # "concierge" | "module_agent" | "subagent" | "verifier"
     system_prompt: str
     mcp: tuple[McpEndpoint, ...] = ()
+    output_schema: dict | None = None  # JSON schema → ResultMessage.structured_output
+    stream_partial: bool = False  # emit token-level StreamEvents
 
 
 class AgentRuntime(Protocol):
@@ -74,16 +76,21 @@ class ClaudeAgentSdkRuntime:
         return McpEndpoint(
             name="tavily",
             url=self._tavily.tavily_mcp_url,
-            headers={
-                "Authorization": f"Bearer {self._tavily.tavily_api_key.get_secret_value()}"
-            },
+            headers={"Authorization": f"Bearer {self._tavily.tavily_api_key.get_secret_value()}"},
             allow=("mcp__tavily__*",),
+        )
+
+    def chicago_data_endpoint(self, url: str, token: str) -> McpEndpoint:
+        return McpEndpoint(
+            name="chicago-data",
+            url=url,
+            headers={"Authorization": f"Bearer {token}"},
+            allow=("mcp__chicago-data__*",),
         )
 
     def build_options(self, spec: AgentSpec, workdir: Path) -> ClaudeAgentOptions:
         servers = {
-            ep.name: {"type": "http", "url": ep.url, "headers": dict(ep.headers)}
-            for ep in spec.mcp
+            ep.name: {"type": "http", "url": ep.url, "headers": dict(ep.headers)} for ep in spec.mcp
         }
         allowed = [pattern for ep in spec.mcp for pattern in ep.allow]
         # Per-session Claude Code state dir inside the throwaway cwd: sessions
@@ -104,6 +111,12 @@ class ClaudeAgentSdkRuntime:
             max_budget_usd=self._limits.per_turn_budget_usd,
             cwd=str(workdir),
             env=env,
+            output_format=(
+                {"type": "json_schema", "schema": spec.output_schema}
+                if spec.output_schema
+                else None
+            ),
+            include_partial_messages=spec.stream_partial,
         )
 
     async def stream(self, spec: AgentSpec, prompt: str) -> AsyncIterator[object]:

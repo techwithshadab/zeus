@@ -1,0 +1,61 @@
+import json
+
+from zeus_agent_worker.grounding import SourceRegistry, StreamFilter, trust_level_for
+
+VIOL = "https://data.cityofchicago.org/resource/22u3-xenr.json?id=1"
+TAV = "https://www.chicago.gov/city/en/depts/bldgs.html"
+
+
+def _registry() -> SourceRegistry:
+    reg = SourceRegistry()
+    mcp_blocks = [
+        {
+            "type": "text",
+            "text": json.dumps(
+                {
+                    "citations": [
+                        {"url": VIOL, "title": "Building Violations", "as_of": "2026-12-11"}
+                    ]
+                }
+            ),
+        }
+    ]
+    reg.register_tool_result("mcp__chicago-data__get_building_dossier", mcp_blocks)
+    reg.register_tool_result(
+        "mcp__tavily__tavily_search", {"results": [{"url": TAV, "title": "Dept. of Buildings"}]}
+    )
+    return reg
+
+
+def test_registered_urls_become_numbered_footnotes():
+    reg = _registry()
+    f = StreamFilter(reg)
+    text = f"Two open violations [[{VIOL}]]. DOB inspects porches [[{TAV}]].\n<<OUTCOME:resolved>>"
+    out = "".join(f.feed(text[i : i + 7]) for i in range(0, len(text), 7)) + f.flush()
+    assert out == "Two open violations [1]. DOB inspects porches [2].\n"
+    assert f.outcome == "resolved"
+    assert [c.trust_level for c in reg.cited()] == ["official", "official"]
+
+
+def test_unregistered_url_is_dropped_and_flagged():
+    reg = _registry()
+    f = StreamFilter(reg)
+    out = f.feed("Rent is capped [[https://made-up.example/rent]].") + f.flush()
+    assert "[" not in out and "made-up" not in out
+    assert reg.ungrounded == ["https://made-up.example/rent"]
+
+
+def test_marker_split_across_chunks_is_held_back():
+    reg = _registry()
+    f = StreamFilter(reg)
+    first = f.feed("Done. <<OUTCO")
+    assert "<<" not in first
+    rest = f.feed("ME:escalated>>") + f.flush()
+    assert "OUTCOME" not in first + rest and f.outcome == "escalated"
+
+
+def test_trust_levels():
+    assert trust_level_for("https://www.cookcountyassessor.com/exemptions") == "official"
+    assert trust_level_for("https://www.legalaidchicago.org/x") == "vetted"
+    assert trust_level_for("https://chicago.suntimes.com/x") == "news"
+    assert trust_level_for("https://randomblog.example/x") == "web"

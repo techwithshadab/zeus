@@ -20,6 +20,8 @@ from zeus_core.settings import (
     load,
 )
 
+from zeus_api.routes import conversations
+
 
 @dataclass(frozen=True)
 class ApiConfig:
@@ -49,8 +51,15 @@ def create_app(config: ApiConfig | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         engine: AsyncEngine = create_async_engine(cfg.db.sqlalchemy_url, pool_pre_ping=True)
-        rds = aioredis.from_url(cfg.redis.redis_url.get_secret_value())
+        rds = aioredis.from_url(
+            cfg.redis.redis_url.get_secret_value(),
+            socket_timeout=30,
+            socket_connect_timeout=5,
+            health_check_interval=30,
+        )
         state.update(engine=engine, redis=rds)
+        app.state.engine = engine
+        app.state.redis = rds
         log.info("api started env=%s", cfg.runtime.zeus_env.value)
         yield
         await rds.aclose()
@@ -63,6 +72,8 @@ def create_app(config: ApiConfig | None = None) -> FastAPI:
         docs_url=None if cfg.runtime.is_production else "/docs",
         redoc_url=None,
     )
+    app.state.config = cfg
+    app.include_router(conversations.router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[cfg.frontend_origin],

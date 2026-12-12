@@ -26,6 +26,8 @@ ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 HOME=/home/zeus PORT=8200
 WORKDIR /app
 COPY --from=build --chown=zeus:zeus /app/.venv /app/.venv
 
+COPY --chown=zeus:zeus modules /app/modules
+ENV ZEUS_MODULES_DIR=/app/modules
 USER zeus
 EXPOSE 8200
 CMD ["zeus-agent-worker"]

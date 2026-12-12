@@ -32,7 +32,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
-ignore = ["S101"]
+ignore = ["S101", "E501"]  # line length is owned by `ruff format`
 
 [tool.coverage.run]
 source = ["packages", "apps", "services", "data/pipelines/src"]

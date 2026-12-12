@@ -1,0 +1,116 @@
+"""Redis Streams job queue between the API and the agent-worker pool.
+
+* Jobs:   XADD ``zeus:turns`` (consumer group ``agent-workers``).
+* Events: XADD ``zeus:turn:{turn_id}:events`` (expires after 1h) — the API
+  tails this and relays it to the browser as SSE.
+* Guards: bounded concurrency (pool size), per-turn timeout, global daily
+  spend cap with automatic refusal (architecture §15.2).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import json
+import logging
+import socket
+from dataclasses import asdict
+from datetime import UTC, datetime
+
+import redis.asyncio as aioredis
+from zeus_core.settings import LimitsSettings
+
+from zeus_agent_worker import events
+from zeus_agent_worker.orchestrator import Orchestrator, TurnRequest
+
+log = logging.getLogger("zeus.queue")
+
+JOBS = "zeus:turns"
+GROUP = "agent-workers"
+EVENTS_TTL_S = 3600
+
+
+def events_key(turn_id: str) -> str:
+    return f"zeus:turn:{turn_id}:events"
+
+
+def spend_key(day: datetime | None = None) -> str:
+    return f"zeus:spend:{(day or datetime.now(UTC)).strftime('%Y%m%d')}"
+
+
+async def enqueue(r: aioredis.Redis, req: TurnRequest) -> None:
+    """Used by the API."""
+    await r.xadd(JOBS, {"job": json.dumps(asdict(req))}, maxlen=10_000, approximate=True)
+
+
+class Worker:
+    def __init__(self, r: aioredis.Redis, orch: Orchestrator, limits: LimitsSettings) -> None:
+        self._r = r
+        self._orch = orch
+        self._limits = limits
+        self._sem = asyncio.Semaphore(limits.agent_worker_pool_size)
+        self._consumer = f"{socket.gethostname()}"
+        self._stop = asyncio.Event()
+
+    async def _ensure_group(self) -> None:
+        with contextlib.suppress(aioredis.ResponseError):  # BUSYGROUP = already exists
+            await self._r.xgroup_create(JOBS, GROUP, id="0", mkstream=True)
+
+    async def run_forever(self) -> None:
+        await self._ensure_group()
+        tasks: set[asyncio.Task] = set()
+        while not self._stop.is_set():
+            free = self._limits.agent_worker_pool_size - (len(tasks))
+            if free <= 0:
+                await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                tasks = {t for t in tasks if not t.done()}
+                continue
+            resp = await self._r.xreadgroup(
+                GROUP, self._consumer, {JOBS: ">"}, count=free, block=5000
+            )
+            for _stream, entries in resp or []:
+                for entry_id, fields in entries:
+                    t = asyncio.create_task(self._handle(entry_id, fields))
+                    tasks.add(t)
+            tasks = {t for t in tasks if not t.done()}
+
+    def stop(self) -> None:
+        self._stop.set()
+
+    async def _emit(self, turn_id: str, ev: events.Event) -> None:
+        key = events_key(turn_id)
+        await self._r.xadd(key, {"e": ev.to_json()}, maxlen=2000, approximate=True)
+        await self._r.expire(key, EVENTS_TTL_S)
+
+    async def _handle(self, entry_id: str, fields: dict) -> None:
+        async with self._sem:
+            raw = fields.get(b"job") or fields.get("job")
+            req = TurnRequest(**json.loads(raw))
+            try:
+                spent = float(await self._r.get(spend_key()) or 0)
+                if spent >= self._limits.daily_spend_cap_usd:
+                    log.warning("daily spend cap reached (%.2f USD); refusing turn", spent)
+                    await self._emit(
+                        req.turn_id,
+                        events.error(
+                            "capacity", "Zeus is at capacity right now. Please try again later."
+                        ),
+                    )
+                    await self._emit(
+                        req.turn_id, events.done("escalated", "T3", req.message_id, None)
+                    )
+                    return
+                async with asyncio.timeout(self._limits.agent_turn_timeout_seconds):
+                    async for ev in self._orch.run(req):
+                        await self._emit(req.turn_id, ev)
+            except TimeoutError:
+                await self._emit(
+                    req.turn_id, events.error("timeout", "That took too long. Please try again.")
+                )
+                await self._emit(req.turn_id, events.done("escalated", "T3", req.message_id, None))
+            finally:
+                cost = req.usage.get("cost_usd") or 0.0
+                if cost:
+                    await self._r.incrbyfloat(spend_key(), cost)
+                    await self._r.expire(spend_key(), 3 * 86400)
+                await self._r.xack(JOBS, GROUP, entry_id)
