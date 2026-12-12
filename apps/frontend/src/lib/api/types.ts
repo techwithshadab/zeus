@@ -348,15 +348,41 @@ export interface AreaReportResult {
 export interface InsuranceAverage {
   community_area_number: number;
   community_area_name: string;
-  homeowners_annual_usd: number;
-  renters_monthly_usd: number;
+  homeowners_annual_usd: number | null;
+  renters_monthly_usd: number | null;
+  /** What the figure is, e.g. "Illinois average (NAIC, 2022 data)". */
+  basis?: string;
+}
+
+export interface InsuranceSource {
+  url: string;
+  title: string;
+  trust_level: TrustLevel;
+}
+
+export interface InsuranceEstimate {
+  line: "homeowners" | "renters" | "condo";
+  annual_usd: number;
+  monthly_usd: number;
+  source: InsuranceSource;
 }
 
 /** GET /v1/insurance/averages */
 export interface InsuranceAveragesResult extends ToolEnvelope {
   averages: InsuranceAverage[];
+  /** Official statewide figures (NAIC); no official source publishes neighborhood averages. */
+  official?: {
+    homeowners_annual_usd: number | null;
+    renters_annual_usd: number | null;
+    renters_monthly_usd: number | null;
+    condo_annual_usd: number | null;
+    data_year: number | null;
+    source: InsuranceSource | null;
+  };
+  /** Chicago-wide figures published by comparison sites: estimates, lower trust. */
+  estimates?: InsuranceEstimate[];
   note: string;
-  as_of: IsoDateTime;
+  as_of: IsoDateTime | null;
 }
 
 // ---------------------------------------------------------------------------

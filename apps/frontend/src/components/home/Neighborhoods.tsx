@@ -145,6 +145,9 @@ export function Neighborhoods() {
                     <th scope="col" className="py-2 pr-3 font-semibold">Community area</th>
                     <th scope="col" className="py-2 pr-3 text-right font-semibold">
                       {insKind === "home" ? "Homeowners, per year" : "Renters, per month"}
+                      {rows[0]?.basis && (
+                        <span className="block text-xs font-normal text-night-soft">{rows[0].basis}</span>
+                      )}
                     </th>
                     <th scope="col" className="py-2 text-right font-semibold">
                       <span className="sr-only">Report</span>
@@ -175,6 +178,45 @@ export function Neighborhoods() {
             </div>
           )}
           {ins && ins.averages.length > 0 && <p className="mt-3 text-sm text-night-soft">{ins.note}</p>}
+          {ins?.official?.source && (
+            <p className="mt-1 text-xs text-night-soft">
+              Official source:{" "}
+              <a href={ins.official.source.url} target="_blank" rel="noopener noreferrer" className="text-gold underline">
+                {ins.official.source.title}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
+          )}
+          {(() => {
+            const est = (ins?.estimates ?? []).filter((e) => e.line === (insKind === "home" ? "homeowners" : "renters"));
+            if (est.length === 0) return null;
+            return (
+              <div className="mt-4 rounded-[14px] border border-[#2A3441] p-3">
+                <p className="text-sm font-semibold text-[#E6E9EE]">
+                  Chicago estimates from comparison sites{" "}
+                  <span className="ml-1 rounded border border-night-soft px-1.5 py-0.5 text-xs font-normal text-night-soft">
+                    Web estimate · lower trust
+                  </span>
+                </p>
+                <ul className="mt-2 space-y-1 text-sm text-[#E6E9EE]">
+                  {est.map((e) => (
+                    <li key={e.source.url} className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-semibold tabular-nums text-white">
+                        {insKind === "home" ? `${money(e.annual_usd)} /yr` : `${money(e.monthly_usd)} /mo`}
+                      </span>
+                      <a href={e.source.url} target="_blank" rel="noopener noreferrer" className="text-gold underline">
+                        {new URL(e.source.url).hostname.replace(/^www\./, "")}
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs text-night-soft">
+                  Published by quote-comparison sites; methods vary. Not a recommendation, and not a quote.
+                </p>
+              </div>
+            );
+          })()}
         </div>
 
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

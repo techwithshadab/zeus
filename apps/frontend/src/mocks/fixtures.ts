@@ -386,7 +386,7 @@ export function liveConditions(ca: number, now = Date.now()): LiveConditionsResu
       headline: "What insurance usually runs here",
       summary: `Homeowners insurance averages about ${money(ins.homeowners_annual_usd)} a year and renters insurance about ${money(ins.renters_monthly_usd)} a month. Averages, not quotes.`,
       level: "unknown",
-      metric: { name: "Average homeowners premium", value: ins.homeowners_annual_usd, unit: "USD/year" },
+      metric: { name: "Average homeowners premium", value: ins.homeowners_annual_usd ?? 0, unit: "USD/year" },
       sources: [{ title: "Published insurance rate averages (sample)", url: "https://idoi.illinois.gov", trust_level: "vetted", published_at: daysAgo(200, now) }],
       retrieved_at: retrieved,
     },

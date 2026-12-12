@@ -263,3 +263,10 @@ Every value is sourced (Tavily search/extract with domain allowlists: naic.org, 
 
 ### `get_insurance_providers(line: "homeowners"|"renters" = "homeowners")` → MCP tool + `GET /v1/insurance/providers?line=`
 `{line, ordering_rule: "By Illinois market share (NAIC <year>); not a recommendation", providers: [row…], citations, data_health, degraded: true, live: true}`
+
+### 4a.1 Insurance averages: as built (product decision 2026-12-12)
+
+`GET /v1/insurance/averages` → `{averages: [{community_area_number, community_area_name, homeowners_annual_usd, renters_monthly_usd, basis}], official: {homeowners_annual_usd, renters_annual_usd, renters_monthly_usd, condo_annual_usd, data_year, source}, estimates: [{line, annual_usd, monthly_usd, source: {url, title, trust_level: "web"}}], note, as_of, citations, data_health, degraded}`.
+
+- **Official:** NAIC Homeowners Report, Illinois averages for HO-3 (homeowners), HO-4 (renters) and HO-6 (condo). A figure is published only if `premium / exposure` matches NAIC's stated average within $2, using the state's own exposure column (`data/pipelines/src/zeus_pipelines/insurance_averages.py`). Every neighborhood row shows this figure with its `basis`, because no official source publishes per-neighborhood averages.
+- **Estimates:** Chicago-wide averages from quote-comparison sites (`thezebra.com`, `insurify.com`, `insurancequotes.com`, `valuepenguin.com`, `policygenius.com`). Each figure is kept separately with its source, trust `web`, and only within a plausible range. Never blended with official figures, never ranked, never a recommendation.

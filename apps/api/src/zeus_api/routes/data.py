@@ -199,27 +199,89 @@ def area_report(
 
 @router.get("/insurance/averages")
 def insurance_averages(conn: DataConn):
-    """Neighborhood insurance averages.
+    """Insurance averages by neighborhood (product decision 2026-12-12).
 
-    No official source publishes these per Community Area, so `averages` is empty rather
-    than invented; the note carries the citywide context (cited) from live conditions.
+    Every row carries the **official NAIC Illinois average** (no official source publishes
+    neighborhood figures); Chicago-wide **marketplace estimates** are returned separately,
+    labelled as estimates with their source. Nothing is invented or blended.
     """
-    live = _as_dict(
-        get_live_conditions(
-            conn, None, None, ["insurance_costs"], timeout_seconds=tool_timeout_seconds()
-        )
+    from sqlalchemy import text
+
+    has_table = conn.execute(text("select to_regclass('serving.insurance_averages')")).scalar()
+    rows = (
+        conn.execute(text("select * from serving.insurance_averages")).mappings().all()
+        if has_table
+        else []
     )
-    cond = (live.get("conditions") or [None])[0] if "error" not in live else None
+    official = {r["line"]: r for r in rows if r["basis"] == "official"}
+    estimates = [r for r in rows if r["basis"] == "estimate"]
+    ho, rn, cd = official.get("homeowners"), official.get("renters"), official.get("condo")
+    year = (ho or rn or {}).get("data_year") if (ho or rn) else None
+
+    areas: list[dict] = []
+    if ho or rn:
+        has_areas = conn.execute(text("select to_regclass('clean.community_areas')")).scalar()
+        if has_areas:
+            for a in conn.execute(
+                text(
+                    "select community_area_number, community_area_name from clean.community_areas "
+                    "order by community_area_name"
+                )
+            ).mappings():
+                areas.append(
+                    {
+                        "community_area_number": a["community_area_number"],
+                        "community_area_name": a["community_area_name"].title(),
+                        "homeowners_annual_usd": ho["annual_usd"] if ho else None,
+                        "renters_monthly_usd": round(rn["annual_usd"] / 12, 2) if rn else None,
+                        "basis": f"Illinois average (NAIC, {year} data)",
+                    }
+                )
+
+    def _src(r):
+        return {"url": r["source_url"], "title": r["source_title"], "trust_level": r["trust_level"]}
+
+    cites = [
+        {
+            "dataset_key": f"insurance:{r['basis']}:{r['source_key']}",
+            "dataset_id": "naic" if r["basis"] == "official" else "tavily",
+            "title": r["source_title"],
+            "url": r["source_url"],
+            "record_ids": None,
+            "as_of": r["retrieved_at"].isoformat(),
+        }
+        for r in rows
+    ]
     note = (
-        "Neighborhood-level insurance averages aren't published by an official source yet, so "
-        "Zeus doesn't show per-area figures. "
-        + (f"Citywide context: {cond['summary']}" if cond else "")
-    ).strip()
+        "No official source publishes insurance averages by neighborhood, so every row shows "
+        f"the official Illinois average (NAIC, {year} data). Chicago-wide figures from "
+        "comparison sites are listed separately as estimates. Averages, not quotes: your price "
+        "depends on the home, coverage and insurer."
+        if (ho or rn)
+        else "Insurance averages are being refreshed. Please check back shortly."
+    )
     return {
-        "averages": [],
+        "averages": areas,
+        "official": {
+            "homeowners_annual_usd": ho["annual_usd"] if ho else None,
+            "renters_annual_usd": rn["annual_usd"] if rn else None,
+            "renters_monthly_usd": round(rn["annual_usd"] / 12, 2) if rn else None,
+            "condo_annual_usd": cd["annual_usd"] if cd else None,
+            "data_year": year,
+            "source": _src(ho or rn) if (ho or rn) else None,
+        },
+        "estimates": [
+            {
+                "line": r["line"],
+                "annual_usd": r["annual_usd"],
+                "monthly_usd": round(r["annual_usd"] / 12, 2),
+                "source": _src(r),
+            }
+            for r in estimates
+        ],
         "note": note,
-        "as_of": cond["retrieved_at"] if cond else None,
-        "citations": live.get("citations", []) if "error" not in live else [],
-        "data_health": live.get("data_health", []) if "error" not in live else [],
-        "degraded": True,
+        "as_of": max((r["retrieved_at"] for r in rows), default=None),
+        "citations": cites,
+        "data_health": [],
+        "degraded": any(r["basis"] == "estimate" for r in rows),
     }

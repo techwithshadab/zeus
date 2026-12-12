@@ -70,7 +70,8 @@ export const TOPIC_LABELS: Record<ConditionTopic, string> = {
   insurance_costs: "Insurance costs",
 };
 
-export function money(n: number): string {
+export function money(n: number | null | undefined): string {
+  if (n === null || n === undefined || Number.isNaN(n)) return "—";
   return "$" + Math.round(n).toLocaleString("en-US");
 }
 
