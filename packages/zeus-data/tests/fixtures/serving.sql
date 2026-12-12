@@ -173,7 +173,9 @@ insert into serving.building_dossier values
      0, 0, 0, null, '[]', 0, null, '[]', false, null, 0, false, '{}', null, '{}', now()),
     ('1626600004', '1626600004', '2200 S TESTING BLVD', array['2200 S TESTING BLVD'],
      41.85200, -87.70000, 24, 30, 'SOUTH LAWNDALE', null, null, null, 1,
-     0, 0, 0, null, '[]', 0, null, '[]', true, '2025-01-15', 1, false, '{}', null, '{}', now());
+     0, 0, 0, null, '[]', 0, null, '[]', true, '2025-01-15', 1, false, '{}',
+     -- an (invented) private individual: the name must be withheld by zeus-data
+     'JOHN Q EXAMPLE', '{}', now());
 
 insert into serving.parcel_summary values
     ('17011000010000', '1701100001', '2-11', 'WEST CHICAGO', 1908, 4200, 3125, 9, 6,

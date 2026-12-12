@@ -9,6 +9,7 @@ The API's async engine (used for conversations, etc.) is left untouched.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterator
 from functools import lru_cache
 from typing import Annotated
@@ -16,8 +17,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy import text
 from sqlalchemy.engine import Connection, Engine
-from zeus_core.settings import DatabaseSettings, DataMode, LimitsSettings, load
+from zeus_core.settings import DatabaseSettings, LimitsSettings, load
 from zeus_data import (
     AreaProfileResult,
     BuildingDossierResult,
@@ -34,7 +36,10 @@ from zeus_data import (
     list_dataset_health,
     resolve_location,
 )
+from zeus_data._common import citation
 from zeus_data.modes import current_mode
+
+log = logging.getLogger("api.data")
 
 router = APIRouter(prefix="/v1", tags=["data"])
 
@@ -64,14 +69,14 @@ def tool_timeout_seconds() -> float:
 def get_data_connection() -> Iterator[Connection | None]:
     """One read-only transaction per request (override in tests).
 
-    With DATA_MODE=live/auto an unreachable warehouse yields ``None``: the mode-dispatched
-    functions then read Socrata live (ADR-0008); DB-only routes return an error value.
+    An unreachable warehouse yields ``None``: with DATA_MODE=live/auto the mode-dispatched
+    functions then read Socrata live (ADR-0008); DB-only routes (and every route with
+    DATA_MODE=warehouse) return the contract error envelope (503 ``database_error``).
     """
     try:
         conn = _engine().connect()
-    except Exception:
-        if current_mode() is DataMode.WAREHOUSE:
-            raise
+    except Exception as exc:  # noqa: BLE001
+        log.warning("warehouse unreachable (mode=%s): %s", current_mode().value, type(exc).__name__)
         yield None
         return
     with conn:
@@ -223,6 +228,58 @@ def area_report(
     }
 
 
+def _warehouse_rows(conn: Connection | None, sql: str, probe: str) -> list | None:
+    """Rows of ``sql`` when table ``probe`` exists; ``None`` when absent or unreachable.
+
+    Runs inside a SAVEPOINT so a failure never poisons the request's transaction.
+    """
+    if conn is None:
+        return None
+    try:
+        with conn.begin_nested():
+            if not conn.execute(text("select to_regclass(:t)"), {"t": probe}).scalar():
+                return None
+            return list(conn.execute(text(sql)).mappings().all())
+    except Exception as exc:  # noqa: BLE001 — fall back, never 500
+        log.warning("warehouse read of %s failed: %s", probe, type(exc).__name__)
+        return None
+
+
+def community_area_names(
+    conn: Connection | None, timeout: float
+) -> tuple[list[tuple[int, str]], str]:
+    """Community Area ``(number, NAME)`` pairs and where they came from.
+
+    ``clean.community_areas`` when the warehouse has it; otherwise a live Socrata query of the
+    City's Community Areas boundary dataset (names only, TTL-cached). ``([], "unavailable")``
+    when neither answers.
+    """
+    rows = _warehouse_rows(
+        conn,
+        "select community_area_number, community_area_name from clean.community_areas",
+        "clean.community_areas",
+    )
+    if rows:
+        return (
+            sorted(
+                (int(r["community_area_number"]), str(r["community_area_name"]).upper())
+                for r in rows
+                if r["community_area_number"] is not None and r["community_area_name"]
+            ),
+            "warehouse",
+        )
+    from zeus_data._common import ToolError
+    from zeus_data.realtime.area import community_area_names_live
+
+    try:
+        return community_area_names_live(timeout_seconds=timeout), "live"
+    except ToolError as exc:
+        log.warning("live community area names unavailable: %s", exc.code)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("live community area names failed: %s", type(exc).__name__)
+    return [], "unavailable"
+
+
 @router.get("/insurance/averages")
 def insurance_averages(conn: DataConn):
     """Insurance averages by neighborhood (product decision 2026-12-12).
@@ -230,14 +287,15 @@ def insurance_averages(conn: DataConn):
     Every row carries the **official NAIC Illinois average** (no official source publishes
     neighborhood figures); Chicago-wide **marketplace estimates** are returned separately,
     labelled as estimates with their source. Nothing is invented or blended.
-    """
-    from sqlalchemy import text
 
-    has_table = conn.execute(text("select to_regclass('serving.insurance_averages')")).scalar()
+    Community Area names come from ``clean.community_areas``, or live from the City's
+    boundary dataset when the warehouse has no such table (DATA_MODE=live, ADR-0008).
+    """
     rows = (
-        conn.execute(text("select * from serving.insurance_averages")).mappings().all()
-        if has_table
-        else []
+        _warehouse_rows(
+            conn, "select * from serving.insurance_averages", "serving.insurance_averages"
+        )
+        or []
     )
     official = {r["line"]: r for r in rows if r["basis"] == "official"}
     estimates = [r for r in rows if r["basis"] == "estimate"]
@@ -245,24 +303,19 @@ def insurance_averages(conn: DataConn):
     year = (ho or rn or {}).get("data_year") if (ho or rn) else None
 
     areas: list[dict] = []
+    names_source = None
     if ho or rn:
-        has_areas = conn.execute(text("select to_regclass('clean.community_areas')")).scalar()
-        if has_areas:
-            for a in conn.execute(
-                text(
-                    "select community_area_number, community_area_name from clean.community_areas "
-                    "order by community_area_name"
-                )
-            ).mappings():
-                areas.append(
-                    {
-                        "community_area_number": a["community_area_number"],
-                        "community_area_name": a["community_area_name"].title(),
-                        "homeowners_annual_usd": ho["annual_usd"] if ho else None,
-                        "renters_monthly_usd": round(rn["annual_usd"] / 12, 2) if rn else None,
-                        "basis": f"Illinois average (NAIC, {year} data)",
-                    }
-                )
+        names, names_source = community_area_names(conn, tool_timeout_seconds())
+        for number, name in sorted(names, key=lambda a: a[1]):
+            areas.append(
+                {
+                    "community_area_number": number,
+                    "community_area_name": name.title(),
+                    "homeowners_annual_usd": ho["annual_usd"] if ho else None,
+                    "renters_monthly_usd": round(rn["annual_usd"] / 12, 2) if rn else None,
+                    "basis": f"Illinois average (NAIC, {year} data)",
+                }
+            )
 
     def _src(r):
         return {"url": r["source_url"], "title": r["source_title"], "trust_level": r["trust_level"]}
@@ -278,6 +331,8 @@ def insurance_averages(conn: DataConn):
         }
         for r in rows
     ]
+    if names_source == "live":
+        cites.append(citation("chi_community_areas").model_dump(mode="json"))
     note = (
         "No official source publishes insurance averages by neighborhood, so every row shows "
         f"the official Illinois average (NAIC, {year} data). Chicago-wide figures from "
@@ -309,5 +364,6 @@ def insurance_averages(conn: DataConn):
         "as_of": max((r["retrieved_at"] for r in rows), default=None),
         "citations": cites,
         "data_health": [],
-        "degraded": any(r["basis"] == "estimate" for r in rows),
+        "degraded": any(r["basis"] == "estimate" for r in rows) or names_source == "unavailable",
+        "community_area_names_source": names_source,
     }

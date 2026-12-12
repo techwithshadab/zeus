@@ -141,6 +141,13 @@ def data_mode(name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
         def wrapper(conn: Any, *args: Any, timeout_seconds: float | None = None, **kw: Any):
             mode = current_mode()
             if mode is DataMode.WAREHOUSE:
+                if conn is None:
+                    from zeus_data._common import error
+
+                    return error(
+                        "database_error",
+                        "The data warehouse is not reachable (DATA_MODE=warehouse).",
+                    )
                 return _tag(
                     warehouse_fn(conn, *args, timeout_seconds=timeout_seconds, **kw), "warehouse"
                 )

@@ -127,6 +127,20 @@ class TaxpayerOfRecord(_Model):
     )
     source_dataset_key: Literal["cc_parcel_addresses"] = "cc_parcel_addresses"
 
+    @classmethod
+    def from_assessor_name(cls, name: str | None) -> TaxpayerOfRecord:
+        """Build from the raw Assessor mailing name, withholding private individuals' names.
+
+        Always use this (never ``TaxpayerOfRecord(value=raw)``) so the privacy rule in
+        :mod:`zeus_data.privacy` applies on every path.
+        """
+        from zeus_data.privacy import INDIVIDUAL_WITHHELD_EXPLANATION, public_taxpayer_name
+
+        shown = public_taxpayer_name(name)
+        if shown is None and name is not None and str(name).strip():
+            return cls(value=None, explanation=INDIVIDUAL_WITHHELD_EXPLANATION)
+        return cls(value=shown)
+
 
 class Sr311ByType(_Model):
     label: str = "311 service requests by type, 12 months ending 30 days ago"

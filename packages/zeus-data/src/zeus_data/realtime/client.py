@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import functools
 import logging
+import re
 import threading
 import time
 from collections import OrderedDict
@@ -91,9 +92,16 @@ def now() -> datetime:
 # --------------------------------------------------------------------------- SoQL
 
 
+_CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+
+
 def lit(value: str) -> str:
-    """A SoQL string literal (single quotes doubled)."""
-    return "'" + str(value).replace("'", "''") + "'"
+    """A SoQL string literal: single quotes doubled, control characters dropped.
+
+    Every user-derived value that reaches a ``$where`` MUST go through this (or be an int /
+    float formatted by the caller); there is no other escaping layer.
+    """
+    return "'" + _CONTROL.sub("", str(value)).replace("'", "''") + "'"
 
 
 class Deadline:
@@ -149,7 +157,9 @@ def query(
                     raise ToolError("upstream_error", "Unexpected response from the portal.")
                 return [r for r in rows if isinstance(r, dict)]
             if resp.status_code == 400:
-                log.warning("socrata rejected query on %s: %s", ds.key, resp.text[:300])
+                # Never log the response body: Socrata echoes the query, which can carry the
+                # Resident's address text.
+                log.warning("socrata rejected query on %s: %s", ds.key, _error_code(resp))
                 raise ToolError("invalid_query", "The open-data portal rejected a query.")
             last_error = f"The open-data portal returned HTTP {resp.status_code}."
             if resp.status_code not in _RETRY_STATUS:
@@ -157,6 +167,15 @@ def query(
         if attempt + 1 < MAX_ATTEMPTS:
             time.sleep(min(BACKOFF_SECONDS * (2**attempt), max(0.0, deadline.remaining() - 0.1)))
     raise ToolError("upstream_error", last_error)
+
+
+def _error_code(resp: httpx.Response) -> str:
+    try:
+        body = resp.json()
+    except ValueError:
+        return "invalid-json"
+    code = (body.get("errorCode") or body.get("code")) if isinstance(body, dict) else None
+    return str(code or "unknown")[:80]
 
 
 def parallel(
@@ -196,8 +215,18 @@ def _freeze(value: Any) -> Any:
     return value
 
 
+def _scope() -> tuple[str, str, str]:
+    """Cache scope: DATA_MODE + both portal domains, so a mode switch or a portal override
+    (tests, staging mirrors) never serves results cached under another configuration."""
+    from zeus_data.modes import current_mode
+
+    s = socrata_settings()
+    return (current_mode().value, s.chicago_socrata_domain, s.cook_county_socrata_domain)
+
+
 def ttl_cached[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
-    """In-process TTL cache keyed by function + args (``timeout_seconds`` excluded).
+    """In-process TTL cache keyed by function + mode + portal domains + args
+    (``timeout_seconds`` excluded).
 
     TTL = ``DATA_LIVE_CACHE_SECONDS`` (default 600; 0 disables). Errors and partial
     (``degraded``) results are never cached.
@@ -209,7 +238,7 @@ def ttl_cached[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
         ttl = mode_settings().data_live_cache_seconds
         key_kwargs = {k: v for k, v in kwargs.items() if k != "timeout_seconds"}
-        key = (name, _freeze(list(args)), _freeze(key_kwargs))
+        key = (name, *_scope(), _freeze(list(args)), _freeze(key_kwargs))
         if ttl > 0:
             with _cache_lock:
                 hit = _cache.get(key)

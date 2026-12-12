@@ -24,6 +24,7 @@ from zeus_data.models import (
     Sr311TypeCount,
 )
 from zeus_data.realtime.client import (
+    DEFAULT_TIMEOUT_SECONDS,
     Deadline,
     cached_query,
     lit,
@@ -334,3 +335,22 @@ def get_area_crime_facts_live(
         degraded=False,
         source_mode="live",
     )
+
+
+def community_area_names_live(*, timeout_seconds: float | None = None) -> list[tuple[int, str]]:
+    """``(number, NAME)`` of every Community Area from the City boundary dataset.
+
+    Names only (no geometry is requested), behind the TTL cache (``DATA_LIVE_CACHE_SECONDS``).
+    Raises ``ToolError`` (timeout / upstream_error) when the portal cannot answer.
+    """
+    rows = cached_query(
+        "chi_community_areas",
+        (("limit", 100), ("select", "area_numbe, community")),
+        timeout_seconds=float(timeout_seconds or DEFAULT_TIMEOUT_SECONDS),
+    )
+    out: dict[int, str] = {}
+    for r in rows:
+        n, name = to_int(r.get("area_numbe")), r.get("community")
+        if n is not None and n in ALL_AREAS and name:
+            out[n] = str(name).strip().upper()
+    return sorted(out.items())

@@ -61,7 +61,13 @@ def guarded[**P, R](fn: Callable[P, R]) -> Callable[P, R | ErrorResult]:
 
 
 def apply_statement_timeout(conn: Connection, timeout_seconds: float | None) -> None:
-    """Bound every query by TOOL_TIMEOUT_SECONDS (transaction-local)."""
+    """Bound every query by TOOL_TIMEOUT_SECONDS (transaction-local).
+
+    Also the entry guard of every DB-backed function: no connection (warehouse unreachable)
+    is a clean ``database_error`` value, not an ``internal_error``.
+    """
+    if conn is None:
+        raise ToolError("database_error", "The data store is unavailable right now.")
     if timeout_seconds is None:
         return
     ms = max(1, int(timeout_seconds * 1000))

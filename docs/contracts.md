@@ -119,6 +119,8 @@ and `data_health: [{dataset_key, status, last_ingested_at}]`. If any required da
 
 Errors are returned as `{error: {code, message}}`, never raised as stack traces. Timeouts come from `TOOL_TIMEOUT_SECONDS`.
 
+**Data modes ([ADR-0008](adr/0008-live-data-mode-switch.md)).** `DATA_MODE` selects the source of the four entity tools (`resolve_location`, `get_building_dossier`, `get_area_profile`, `get_area_crime_facts`): `live` *(default)* builds the same output models from server-side Socrata queries (`zeus_data.realtime`; `conn` may be `None`); `auto` uses `serving.*` when the tables exist and their datasets are `fresh`, else live; `warehouse` reads `serving.*` only (no connection → `database_error`). Results carry `source_mode`. Live results are cached in-process for `DATA_LIVE_CACHE_SECONDS` (key = function + mode + portal domains + arguments; errors and degraded results are not cached). Live mode has no entity resolution or dbt quality gates. Privacy and fair-housing rules (311 < 3 suppression, no ranking, taxpayer names of individuals withheld) apply in every mode. `get_live_conditions`, `get_insurance_providers` and `/v1/insurance/averages` always read the tables that the scheduled Dagster assets write.
+
 ### 3.1 Implementation details (binding, as built in slice 2)
 
 - **Output models** live in `zeus_data.models` (`ResolveLocationResult`, `BuildingDossierResult`,
@@ -131,6 +133,11 @@ Errors are returned as `{error: {code, message}}`, never raised as stack traces.
 - **Labelled fields in the dossier:** `taxpayer_of_record` is an object
   `{label: "Taxpayer of record", value, explanation, source_dataset_key: "cc_parcel_addresses"}`
   (on `building` and on `parcel`); `sr311_12m_by_type` is `{label, counts: {sr_type: n}, note}`.
+  **Privacy (2026-12-12):** `value` is shown only when the name is clearly an organisation
+  (LLC, INC, CORP, TRUST/TR, BANK, CONDO/ASSN, CHURCH, CITY OF CHICAGO, … — `zeus_data.privacy`);
+  otherwise `value: null` and `explanation` says a private individual's name is withheld and points
+  to the Cook County Assessor's website. When unsure, the name is withheld. The raw name never appears
+  elsewhere in the result.
   Counts below 3 are dropped again by `zeus-data` even if the pipeline stored them.
 - **Health:** a required dataset with **no** `serving.dataset_health` row is reported as
   `status: "degraded"` (`last_ingested_at: null`) and makes the result `degraded: true`.
