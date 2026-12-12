@@ -59,3 +59,9 @@ def test_trust_levels():
     assert trust_level_for("https://www.legalaidchicago.org/x") == "vetted"
     assert trust_level_for("https://chicago.suntimes.com/x") == "news"
     assert trust_level_for("https://randomblog.example/x") == "web"
+
+
+def test_text_after_outcome_marker_is_discarded():
+    f = StreamFilter(_registry())
+    out = f.feed('Answer.\n<<OUTCOME:resolved>>\n\n"') + f.feed("more junk") + f.flush()
+    assert out == "Answer.\n" and f.outcome == "resolved"

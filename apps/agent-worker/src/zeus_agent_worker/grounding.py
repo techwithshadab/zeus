@@ -154,6 +154,8 @@ class StreamFilter:
         self.visible = ""
 
     def feed(self, chunk: str) -> str:
+        if self.outcome is not None:
+            return ""  # the outcome marker is the last line; anything after it is discarded
         self._buf += chunk
         out, rest = self._process(self._buf, final=False)
         self._buf = rest
@@ -161,6 +163,8 @@ class StreamFilter:
         return out
 
     def flush(self) -> str:
+        if self.outcome is not None and not self._buf:
+            return ""
         out, _ = self._process(self._buf, final=True)
         self._buf = ""
         self.visible += out
@@ -189,6 +193,7 @@ class StreamFilter:
                 m = _OUTCOME.fullmatch(text[i : end + 2])
                 if m:
                     self.outcome = m.group(1)
+                    return "".join(out), ""  # drop everything after the marker
                 i = end + 2
             elif not final and text[i] in "[<" and i == len(text) - 1:
                 return "".join(out), text[i:]  # might be the start of a marker

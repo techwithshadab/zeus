@@ -237,3 +237,10 @@ Returns `{location: {community_area_number, community_area_name, zip}, condition
 Lookup falls back from the most specific scope to citywide. Rows past `expires_at` are flagged `degraded`.
 
 **Rules:** live web data is always `degraded: true, live: true` and is shown with `retrieved_at` and its sources. Life-safety topics (weather alerts, extreme temperature) **link to the official alert and never replace it** (Q19). Tavily is never called from the browser, the API or the MCP server. It is called by the agent-worker (live Q&A) and by Dagster (scheduled live conditions, Web Watches, knowledge ingestion). See `docs/architecture/high-level.md` §Tavily.
+
+### 4a. Frontend-proposed read endpoints (mocked in `apps/frontend/src/mocks/`; pending backend)
+
+Used by the home page's Neighborhoods section. Same envelope rules as §3; either may return `{error: {code, message}}`.
+
+- `GET /v1/areas/{community_area_number}/report?mode=rent|buy` → `{next_step: {title, detail, action: {label, url|null}|null}, area_profile: <get_area_profile result>, live_conditions: <live_conditions panel data>}` (the Neighborhood "home report"; `next_step` is the bolt of clarity shown first).
+- `GET /v1/insurance/averages` → `{averages: [{community_area_number, community_area_name, homeowners_annual_usd, renters_monthly_usd}], note, as_of, citations, data_health, degraded}` ("Averages, not quotes"; the UI lists areas alphabetically, never ranked).

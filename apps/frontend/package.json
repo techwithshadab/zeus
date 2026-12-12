@@ -6,8 +6,10 @@
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start -p 3000",
-    "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:a11y": "vitest run --project a11y",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -17,11 +19,22 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^22",
     "@types/react": "19.3.3",
     "@types/react-dom": "^19",
+    "axe-core": "^4.14.1",
+    "jsdom": "^26.1.0",
     "tailwindcss": "4.3.5",
-    "typescript": "^5.9"
+    "typescript": "^5.9",
+    "vitest": "^3.2.7"
   },
-  "packageManager": "pnpm@10.33.0"
+  "packageManager": "pnpm@10.33.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
 }
