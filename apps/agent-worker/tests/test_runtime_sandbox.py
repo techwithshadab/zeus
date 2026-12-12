@@ -25,7 +25,9 @@ def test_options_are_sandboxed(monkeypatch, tmp_path: Path):
     assert opts.setting_sources == []
     assert opts.allowed_tools == ["mcp__chicago-data__*"]
     assert set(opts.mcp_servers) == {"chicago-data"}
-    assert opts.env == {"ANTHROPIC_API_KEY": "sk-ant-test", "CLAUDE_CODE_OAUTH_TOKEN": ""}
+    assert opts.env["ANTHROPIC_API_KEY"] == "sk-ant-test"
+    assert opts.env["CLAUDE_CODE_OAUTH_TOKEN"] == ""
+    assert opts.env["CLAUDE_CONFIG_DIR"].startswith(str(tmp_path))
     assert opts.cwd == str(tmp_path)
     assert opts.max_budget_usd is not None and opts.max_turns is not None
 

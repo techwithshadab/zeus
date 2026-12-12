@@ -86,6 +86,11 @@ class ClaudeAgentSdkRuntime:
             for ep in spec.mcp
         }
         allowed = [pattern for ep in spec.mcp for pattern in ep.allow]
+        # Per-session Claude Code state dir inside the throwaway cwd: sessions
+        # never share history/config, and nothing persists after the turn.
+        config_dir = workdir / ".claude"
+        config_dir.mkdir(mode=0o700, exist_ok=True)
+        env = {**self._claude.subprocess_env(), "CLAUDE_CONFIG_DIR": str(config_dir)}
         return ClaudeAgentOptions(
             system_prompt=spec.system_prompt,
             model=self.model_for(spec.role),
@@ -98,7 +103,7 @@ class ClaudeAgentSdkRuntime:
             max_turns=self._limits.agent_max_turns,
             max_budget_usd=self._limits.per_turn_budget_usd,
             cwd=str(workdir),
-            env=self._claude.subprocess_env(),
+            env=env,
         )
 
     async def stream(self, spec: AgentSpec, prompt: str) -> AsyncIterator[object]:
