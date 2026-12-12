@@ -44,6 +44,14 @@ jobs:
       - uses: actions/checkout@v4
       - run: ./scripts/init-env.sh
       - run: docker compose --profile app --profile data build
+      # Each image must import its entry module with ONLY its own declared dependencies
+      # (the shared uv workspace venv can hide a missing dependency locally).
+      - name: Import smoke test per image
+        run: |
+          docker run --rm --entrypoint python zeus/api:local -c "import zeus_api.main"
+          docker run --rm --entrypoint python zeus/agent-worker:local -c "import zeus_agent_worker.main"
+          docker run --rm --entrypoint python zeus/mcp-chicago-data:local -c "import zeus_mcp_chicago.server"
+          docker run --rm --entrypoint python zeus/pipelines:local -c "import zeus_pipelines.definitions"
 
   sonarqube:
     if: ${{ vars.SONARQUBE_ENABLED == 'true' }}
