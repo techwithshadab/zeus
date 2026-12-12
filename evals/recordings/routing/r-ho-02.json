@@ -1,0 +1,153 @@
+{
+  "id": "r-ho-02",
+  "suite": "routing",
+  "question": "When can I appeal my assessment in Jefferson township?",
+  "journey_hint": null,
+  "recorded_at": "2026-12-12T23:28:09+00:00",
+  "api": "local",
+  "seconds": 24.7,
+  "answer": "\n\n**Where things stand today (Dec 12, 2026)**\n\n- **Assessor appeal:** Jefferson Township's 2026 window is closed. Notices went out 9/29/2026, and the last file date was 11/12/2026. \n- **Board of Review appeal:** This is the second level of appeal. As of late November, Jefferson had no open or close dates posted, though pre-filing was listed as available.  Another source said the Board's 2026 schedule listed only earlier township groups, and Jefferson wasn't among them.  These are secondary sources, so I couldn't confirm the current status on the Board's own site.\n\n**Next reassessment:** Jefferson was last fully reassessed in 2024, and the next full reassessment is 2027.  You can still appeal in years between reassessments.  Filing with the Assessor and with the Board is free. \n\n**Not sure you're in Jefferson Township?** It covers Jefferson Park, Portage Park, Irving Park, Albany Park, Dunning, Belmont Cragin and Montclare.  Your assessment notice names your township. I couldn't verify this.\n\n**Next steps**\n1. Check the Cook County Board of Review's 2026 dates page for Jefferson's window. The Board sets those dates, so I can't confirm them here.\n2. Gather evidence: recent sales of similar nearby homes, and your own purchase price if you bought recently.\n3. Watch the Assessor's calendar for the 2027 window: \n\nThis is general information, not legal or tax advice. For personal advice, a property tax attorney can help.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Check the Board of Review site for Jefferson's dates",
+          "detail": "The Assessor window closed Nov 12, 2026, and the Board of Review window hasn't been posted.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\n**Where things stand today (Dec 12, 2026)**\n\n- **Assessor appeal:** Jefferson Township's 2026 window is closed. Notices went out 9/29/2026, and the last file date was 11/12/2026. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c7]\n- **Board of Review appeal:** This is the second level of appeal. As of late November, Jefferson had no open or close dates posted, though pre-filing was listed as available. [^c8] Another source said the Board's 2026 schedule listed only earlier township groups, and Jefferson wasn't among them. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c2] These are secondary sources, so I couldn't confirm the current status on the Board's own site.\n\n**Next reassessment:** Jefferson was last fully reassessed in 2024, and the next full reassessment is 2027. [^c5] You can still appeal in years between reassessments. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c1] Filing with the Assessor and with the Board is free. [^c5]\n\n**Not sure you're in Jefferson Township?** It covers Jefferson Park, Portage Park, Irving Park, Albany Park, Dunning, Belmont Cragin and Montclare. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c5] Your assessment notice names your township. I couldn't verify this.\n\n**Next steps**\n1. Check the Cook County Board of Review's 2026 dates page for Jefferson's window. The Board sets those dates, so I can't confirm them here.\n2. Gather evidence: recent sales of similar nearby homes, and your own purchase price if you bought recent"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ly.\n3. Watch the Assessor's calendar for the 2027 window: [^c7]\n\nThis is general information, not legal or tax advice. For personal advice, a property tax attorney can help.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c7",
+        "title": "Assessment & Appeal Calendar | Cook County Assessor's Office",
+        "url": "https://www.cookcountyassessoril.gov/assessment-calendar-and-deadlines",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c8",
+        "title": "Cook County Property Tax Appeal Deadlines: Open Now (2026)",
+        "url": "https://www.grovehopper.com/guides/illinois/cook-county",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c2",
+        "title": "Jefferson Township Property Tax Appeal 2026: Closes Nov. 12",
+        "url": "https://chicagofirsttimehomebuyer.com/news/jefferson-township-property-tax-appeal-2026",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c5",
+        "title": "Jefferson Township property tax appeal 2026 - dates and how to file - Morganwell",
+        "url": "https://morganwell.com/guides/jefferson-township-property-tax-appeal-2026",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c1",
+        "title": "Jefferson Township Residential Property Tax Appeal",
+        "url": "https://www.cookcountytaxappeal.com/property-tax-appeal-blogs/jefferson-township-residential-property-tax-appeal",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T2",
+        "message_id": "9621883d-d3c9-46b1-af66-260352a848cc",
+        "trace_id": "44014ff98fefc30385d9e01648788272"
+      }
+    }
+  ]
+}

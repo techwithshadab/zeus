@@ -1,9 +1,15 @@
-"""Conversation endpoints (docs/contracts.md §4): create, send (SSE), feedback, report."""
+"""Conversation endpoints (docs/contracts.md §4, §7): create, send (SSE), feedback, report,
+and "Delete my data" (``DELETE /v1/me``)."""
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
+import hashlib
+import hmac
 import json
 import logging
+import os
 import uuid
 from collections.abc import AsyncIterator
 from typing import Literal
@@ -12,6 +18,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import text
+from zeus_core.settings import Environment
 
 from zeus_api import identity
 
@@ -21,7 +28,12 @@ log = logging.getLogger("zeus.api.conversations")
 JOBS = "zeus:turns"
 TURNS_PER_MINUTE_PER_RESIDENT = 10
 TURNS_PER_MINUTE_PER_IP = 30
-SSE_IDLE_TIMEOUT_S = 120
+WRITES_PER_MINUTE_PER_IP = 60  # conversation creation, feedback, reports, deletes
+# Must exceed AGENT_TURN_TIMEOUT_SECONDS (default 120) so a slow T2 turn is not cut off
+# by the relay before the worker's own timeout event arrives.
+SSE_IDLE_TIMEOUT_S = 180
+SSE_POLL_BLOCK_MS = 10_000
+DRAIN_AFTER_DISCONNECT_S = 300  # keep persisting a turn after the browser goes away
 
 
 class NewConversation(BaseModel):
@@ -30,7 +42,7 @@ class NewConversation(BaseModel):
 
 class NewMessage(BaseModel):
     text: str = Field(min_length=1, max_length=4000)
-    address_id: str | None = Field(default=None, max_length=64)
+    address_id: str | None = Field(default=None, max_length=64, pattern=r"^[\w.:-]+$")
 
 
 class Feedback(BaseModel):
@@ -46,11 +58,40 @@ def _cfg(request: Request):
     return request.app.state.config
 
 
+def _secret(request: Request) -> str:
+    return _cfg(request).security.app_secret_key.get_secret_value()
+
+
+def _secure_cookies(request: Request) -> bool:
+    # Secure everywhere except local http development (staging is served over https too).
+    return _cfg(request).runtime.zeus_env is not Environment.LOCAL
+
+
+def client_ip(request: Request) -> str:
+    """Caller IP for rate limiting.
+
+    Behind the frontend proxy every request comes from the proxy's address, so when the request
+    carries a valid proxy token we use the *last* X-Forwarded-For hop (the one the proxy's own
+    upstream appended; earlier hops are client-controlled).
+    """
+    token = os.environ.get("ZEUS_PROXY_TOKEN", "")
+    fwd = request.headers.get("x-forwarded-for", "")
+    if token and fwd:
+        got = request.headers.get("x-zeus-proxy-token", "")
+        if hmac.compare_digest(got.encode(), token.encode()):
+            hop = fwd.split(",")[-1].strip()
+            if hop:
+                return hop[:64]
+    return request.client.host if request.client else "unknown"
+
+
+def resident_hash(secret: str, rid: str) -> str:
+    """Keyed, one-way pseudonym of a Resident id for content-free audit entries."""
+    return hmac.new(secret.encode(), f"audit:{rid}".encode(), hashlib.sha256).hexdigest()
+
+
 async def _resident(request: Request, response: Response) -> str:
-    cfg = _cfg(request)
-    rid = identity.resident_id(
-        request, response, cfg.security.app_secret_key.get_secret_value(), cfg.runtime.is_production
-    )
+    rid = identity.resident_id(request, response, _secret(request), _secure_cookies(request))
     async with request.app.state.engine.begin() as conn:
         await conn.execute(
             text(
@@ -62,22 +103,27 @@ async def _resident(request: Request, response: Response) -> str:
     return rid
 
 
-async def _rate_limit(request: Request, rid: str) -> None:
+async def _hit(request: Request, key: str, limit: int) -> None:
     r = request.app.state.redis
-    ip = request.client.host if request.client else "unknown"
-    for key, limit in (
-        (f"zeus:rl:rid:{rid}", TURNS_PER_MINUTE_PER_RESIDENT),
-        (f"zeus:rl:ip:{ip}", TURNS_PER_MINUTE_PER_IP),
-    ):
-        n = await r.incr(key)
-        if n == 1:
-            await r.expire(key, 60)
-        if n > limit:
-            raise HTTPException(429, "Too many requests. Please wait a minute and try again.")
+    n = await r.incr(key)
+    if n == 1:
+        await r.expire(key, 60)
+    if n > limit:
+        raise HTTPException(429, "Too many requests. Please wait a minute and try again.")
+
+
+async def _rate_limit(request: Request, rid: str) -> None:
+    await _hit(request, f"zeus:rl:rid:{rid}", TURNS_PER_MINUTE_PER_RESIDENT)
+    await _hit(request, f"zeus:rl:ip:{client_ip(request)}", TURNS_PER_MINUTE_PER_IP)
+
+
+async def _write_limit(request: Request) -> None:
+    await _hit(request, f"zeus:rl:w:{client_ip(request)}", WRITES_PER_MINUTE_PER_IP)
 
 
 @router.post("/conversations")
 async def create_conversation(body: NewConversation, request: Request, response: Response):
+    await _write_limit(request)
     rid = await _resident(request, response)
     async with request.app.state.engine.begin() as conn:
         cid = (
@@ -146,7 +192,7 @@ async def send_message(
     )
 
     stream = _relay(request, turn_id, message_id, str(conversation_id), conv.journey)
-    headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+    headers = {"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"}
     resp = StreamingResponse(stream, media_type="text/event-stream", headers=headers)
     for k, v in response.headers.items():
         if k.lower() == "set-cookie":
@@ -154,63 +200,141 @@ async def send_message(
     return resp
 
 
+def _sse(name: str, data: dict) -> bytes:
+    return f"event: {name}\ndata: {json.dumps(data)}\n\n".encode()
+
+
+class _Turn:
+    """Accumulates one turn's answer and citations from the worker's event stream."""
+
+    def __init__(self) -> None:
+        self.last_id: bytes | str = "0"
+        self.answer: list[str] = []
+        self.citations: list[dict] = []
+        self.done: dict | None = None
+
+    def take(self, fields: dict) -> tuple[str, dict] | None:
+        raw = fields.get(b"e") or fields.get("e")
+        try:
+            ev = json.loads(raw)
+            name, data = str(ev["event"]), ev["data"]
+        except (TypeError, ValueError, KeyError):
+            log.warning("dropping malformed turn event")
+            return None
+        if not isinstance(data, dict):
+            return None
+        if name == "token":
+            self.answer.append(str(data.get("text", "")))
+        elif name == "citation":
+            self.citations.append(data)
+        elif name == "emergency":
+            self.answer.append(str(data.get("message", "")))
+        elif name == "done":
+            self.done = data
+        return name, data
+
+
 async def _relay(
     request: Request, turn_id: str, message_id: str, conversation_id: str, journey: str | None
 ) -> AsyncIterator[bytes]:
-    """Tail the worker's event stream and re-emit it as SSE; persist the answer on `done`."""
+    """Tail the worker's event stream and re-emit it as SSE; persist the answer on `done`.
+
+    If the browser disconnects mid-turn, a background task keeps tailing so the answer is still
+    saved to the conversation. Every stream ends with a `done` event, even on errors.
+    """
     r = request.app.state.redis
     key = f"zeus:turn:{turn_id}:events"
-    last_id = "0"
-    answer: list[str] = []
-    citations: list[dict] = []
+    turn = _Turn()
+    finished = False
     idle = 0.0
-    while idle < SSE_IDLE_TIMEOUT_S:
-        resp = await r.xread({key: last_id}, block=10_000, count=100)
-        if not resp:
-            idle += 10
-            yield b": keep-alive\n\n"
-            continue
-        idle = 0.0
-        for _key, entries in resp:
-            for entry_id, fields in entries:
-                last_id = entry_id
-                ev = json.loads(fields.get(b"e") or fields.get("e"))
-                name, data = ev["event"], ev["data"]
-                if name == "token":
-                    answer.append(data["text"])
-                elif name == "citation":
-                    citations.append(data)
-                elif name == "emergency":
-                    answer.append(data.get("message", ""))
-                yield f"event: {name}\ndata: {json.dumps(data)}\n\n".encode()
-                if name == "done":
-                    await _persist(
-                        request, message_id, conversation_id, journey, answer, citations, data
-                    )
-                    return
-    yield b'event: error\ndata: {"code":"timeout","message":"No response. Please try again."}\n\n'
+    try:
+        while idle < SSE_IDLE_TIMEOUT_S:
+            try:
+                resp = await r.xread({key: turn.last_id}, block=SSE_POLL_BLOCK_MS, count=100)
+            except Exception:  # noqa: BLE001 — Redis hiccup: end the stream cleanly
+                log.exception("relay read failed turn_id=%s", turn_id)
+                break
+            if not resp:
+                idle += SSE_POLL_BLOCK_MS / 1000
+                yield b": keep-alive\n\n"
+                continue
+            idle = 0.0
+            for _key, entries in resp:
+                for entry_id, fields in entries:
+                    turn.last_id = entry_id
+                    got = turn.take(fields)
+                    if got is None:
+                        continue
+                    yield _sse(*got)
+                    if turn.done is not None:
+                        finished = True
+                        await _persist(request, message_id, conversation_id, journey, turn)
+                        return
+        finished = True
+        yield _sse("error", {"code": "timeout", "message": "No response. Please try again."})
+        yield _sse(
+            "done",
+            {"outcome": "escalated", "risk_tier": "T3", "message_id": message_id, "trace_id": None},
+        )
+    finally:
+        if not finished:
+            # Client went away: finish reading and persisting in the background.
+            task = asyncio.create_task(
+                _drain(request, key, message_id, conversation_id, journey, turn)
+            )
+            _BACKGROUND.add(task)
+            task.add_done_callback(_BACKGROUND.discard)
 
 
-async def _persist(request, message_id, conversation_id, journey, answer, citations, done):
+_BACKGROUND: set[asyncio.Task] = set()
+
+
+async def _drain(request, key, message_id, conversation_id, journey, turn: _Turn) -> None:
+    r = request.app.state.redis
+    with contextlib.suppress(Exception):
+        async with asyncio.timeout(DRAIN_AFTER_DISCONNECT_S):
+            while turn.done is None:
+                resp = await r.xread({key: turn.last_id}, block=SSE_POLL_BLOCK_MS, count=100)
+                for _key, entries in resp or []:
+                    for entry_id, fields in entries:
+                        turn.last_id = entry_id
+                        turn.take(fields)
+            await _persist(request, message_id, conversation_id, journey, turn)
+
+
+async def _persist(request, message_id, conversation_id, journey, turn: _Turn) -> None:
+    done = turn.done or {}
     try:
         async with request.app.state.engine.begin() as conn:
+            # The conversation may have been deleted ("Delete my data") while the turn ran.
+            exists = (
+                await conn.execute(
+                    text("SELECT 1 FROM app.conversations WHERE id = :id"), {"id": conversation_id}
+                )
+            ).first()
+            if not exists:
+                return
             await conn.execute(
                 text(
                     "INSERT INTO app.messages (id, conversation_id, role, text, journey, outcome, "
                     "risk_tier, trace_id) VALUES (:id, :cid, 'assistant', :text, :journey, "
-                    ":outcome, :tier, :trace)"
+                    ":outcome, :tier, :trace) ON CONFLICT (id) DO NOTHING"
                 ),
                 {
                     "id": message_id,
                     "cid": conversation_id,
-                    "text": "".join(answer),
+                    "text": "".join(turn.answer),
                     "journey": journey,
-                    "outcome": done.get("outcome"),
-                    "tier": done.get("risk_tier"),
+                    "outcome": done.get("outcome")
+                    if done.get("outcome") in ("resolved", "escalated", "emergency")
+                    else None,
+                    "tier": done.get("risk_tier")
+                    if done.get("risk_tier") in ("T1", "T2", "T3")
+                    else None,
                     "trace": done.get("trace_id"),
                 },
             )
-            for c in citations:
+            for c in turn.citations:
                 await conn.execute(
                     text(
                         "INSERT INTO app.message_citations (message_id, citation_id, title, url, "
@@ -248,6 +372,7 @@ async def _owned_message(request: Request, message_id: uuid.UUID, rid: str) -> N
 
 @router.post("/messages/{message_id}/feedback")
 async def feedback(message_id: uuid.UUID, body: Feedback, request: Request, response: Response):
+    await _write_limit(request)
     rid = await _resident(request, response)
     await _owned_message(request, message_id, rid)
     async with request.app.state.engine.begin() as conn:
@@ -264,6 +389,7 @@ async def feedback(message_id: uuid.UUID, body: Feedback, request: Request, resp
 
 @router.post("/messages/{message_id}/report")
 async def report(message_id: uuid.UUID, body: Report, request: Request, response: Response):
+    await _write_limit(request)
     rid = await _resident(request, response)
     await _owned_message(request, message_id, rid)
     async with request.app.state.engine.begin() as conn:
@@ -277,3 +403,41 @@ async def report(message_id: uuid.UUID, body: Report, request: Request, response
             )
         ).scalar_one()
     return {"report_id": str(rep), "status": "open"}
+
+
+@router.delete("/me", status_code=204)
+async def delete_me(request: Request) -> Response:
+    """ "Delete my data" (contracts §7): cascade-delete this Resident, clear the cookie.
+
+    Idempotent: a missing, invalid or unknown cookie also gets 204. Never creates a Resident.
+    The audit entry is content-free: a keyed hash of the Resident id and a timestamp.
+    """
+    await _write_limit(request)
+    secret = _secret(request)
+    rid = identity.decode(secret, request.cookies.get(identity.COOKIE))
+    if rid is not None:
+        async with request.app.state.engine.begin() as conn:
+            deleted = (
+                await conn.execute(
+                    text("DELETE FROM app.residents WHERE id = :id RETURNING id"), {"id": rid}
+                )
+            ).first()
+            if deleted:
+                await conn.execute(
+                    text(
+                        "INSERT INTO app.audit_log (event, resident_hash) "
+                        "VALUES ('resident_deleted', :h)"
+                    ),
+                    {"h": resident_hash(secret, rid)},
+                )
+        with contextlib.suppress(Exception):  # best effort: the key expires within a minute
+            await request.app.state.redis.delete(f"zeus:rl:rid:{rid}")
+    resp = Response(status_code=204)
+    resp.delete_cookie(
+        identity.COOKIE,
+        path="/",
+        secure=_secure_cookies(request),
+        httponly=True,
+        samesite="lax",
+    )
+    return resp

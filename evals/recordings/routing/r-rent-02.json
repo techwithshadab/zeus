@@ -1,0 +1,174 @@
+{
+  "id": "r-rent-02",
+  "suite": "routing",
+  "question": "I got an eviction notice, what happens now?",
+  "journey_hint": null,
+  "recorded_at": "2026-12-12T23:27:44+00:00",
+  "api": "local",
+  "seconds": 29.6,
+  "answer": "\n\nA notice is not an eviction. In Illinois, a landlord generally can't make you leave until they win a court case, and only the Cook County Sheriff can carry out the removal. \n\n**Which notice did you get?** The type of notice sets your timeline. Some of what follows comes from commercial legal-information sites, not official sources. Please check it with a legal aid lawyer.\n- **5-day notice (unpaid rent):** This is a written notice of at least 5 days.  If you pay what's owed within those days, the tenancy generally continues. \n- **10-day notice (lease violation):** This is a notice to fix the problem. If you fix it, the tenancy is often treated the same way. \n- **30, 60 or 120-day notice:** This ends a month-to-month tenancy. The length depends on how long you've lived there. \n\n**What usually happens next**\n1. The notice period runs. If you don't pay, fix the problem or leave, the landlord can file an eviction case in the Circuit Court of Cook County. You then receive a summons. \n2. The first court date is set 7 to 40 days after the summons is issued. \n3. If the landlord wins, the court enters an order of possession. Then only the Sheriff can enforce it. \n\n**For unpaid rent in Chicago:** One source quotes the Municipal Code, section 5-12-130(a). It says you have a one-time right to cure. You pay the rent due plus the landlord's filing and service costs, not attorney's fees, at any time before an order of possession. The case is then dismissed.  I couldn't check the code text myself.\n\n**Free help**\n- **Cook County Legal Aid for Housing and Debt:** Call 855-956-5763. Its Early Resolution Program offers free legal help, mediation and referrals to rental assistance. You don't need a court case to use it. \n- **Eviction Help Illinois (statewide):** Call 855-631-0811 or text 844-938-4280. Rental assistance is listed at www.illinoishousinghelp.org. \n- **Court-based mediation:** Courts may give you more time to get rental assistance, legal aid or mediation. \n\n**What to bring or keep**\n- The notice itself, and a note of how and when you got it.\n- Your lease.\n- Rent receipts or payment records.\n- Any court papers or summons.\n- Photos or messages about repair problems, if any.\n\nThis is general information, not legal advice. I can't say whether your specific notice is valid. A legal aid lawyer can tell you that.\n\nI couldn't verify this. I can also explain the notice in more detail if you tell me what type it is and what it says.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Read the notice and call Cook County Legal Aid",
+          "detail": "Free lawyers can check whether your notice is valid and what deadline applies.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nA notice is not an eviction. In Illinois, a landlord generally can't make you leave until they win a court case, and only the Cook County Sheriff can carry out the removal. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c1]\n\n**Which notice did you get?** The type of notice sets your timeline. Some of what follows comes from commercial legal-information sites, not official sources. Please check it with a legal aid lawyer.\n- **5-day notice (unpaid rent):** This is a written notice of at least 5 days. [^c4] If you pay what's owed wit"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "hin those days, the tenancy generally continues. [^c1]\n- **10-day notice (lease violation):** This is a notice to fix the problem. If you fix it, the tenancy is often treated the same way. [^c1]\n- **30, 60 or 120-day notice:** This ends a m"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "onth-to-month tenancy. The length depends on how long you've lived there. [^c1]\n\n**What usually happens next**\n1. The notice period runs. If you don't pay, fix the problem or leave, the landlord can file an eviction case in the Circuit Court of Cook County. You then receive a summons. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c1]\n2. The first court date is set 7 to 40 days after the summons is issued. [^c4]\n3. If the landlord wins, the court enters an order of possession. Then only the Sheriff can enforce it. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c1]\n\n**For unpaid rent in Chicago:** One source quotes the Municipal Code, section 5-12-130(a). It says you have a one-time right to cure. You pay the rent due plus the landlord's filing and service costs, not attorney's fees, at any time before an order of possession. The case is then dismissed. [^c4] I couldn'"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "t check the code text myself.\n\n**Free help**\n- **Cook County Legal Aid for Housing and Debt:** Call 855-956-5763. Its Early Resolution Program offers free legal help, mediation and referrals to rental assistance. You don't need a court case to use it. [^c11]\n- **Eviction Help Illinois (statewide):** Call 855-631"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "-0811 or text 844-938-4280. Rental assistance is listed at www.illinoishousinghelp.org. [^c7]\n- **Court-based mediation:** Courts may give you more time to get rental assistance, legal aid or mediation. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c7]\n\n**What to bring or keep**\n- The notice itself, and a note of how and when you got it.\n- Your lease.\n- Rent receipts or payment records.\n- Any court papers or summons.\n- Photos or messages about repair problems, if any.\n\nThis is general information, not legal advice. I can't say whether your specific notice is valid. A legal aid lawyer can tell you that.\n\nI couldn'"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "t verify this. I can also explain the notice in more detail if you tell me what type it is and what it says.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c1",
+        "title": "The Chicago Eviction Process and Timeline: A 2026 Landlord Guide",
+        "url": "https://best-chicago.com/insights/chicago-eviction-process-timeline-landlord-2026",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c4",
+        "title": "Illinois Eviction Process 2026 and Chicago RLTO: Days and Fees | CrowdfundedWealth",
+        "url": "https://www.crowdfundedwealth.com/articles/eviction-process-illinois-2026-chicago-rlto",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c11",
+        "title": "https://cookcountyil.gov/sites/g/files/ywwepo161/files/early_resolution_program_flyer.pdf",
+        "url": "https://cookcountyil.gov/sites/g/files/ywwepo161/files/early_resolution_program_flyer.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c7",
+        "title": "Eviction Early Resolution Program Resources for Courts",
+        "url": "https://www.illinoiscourts.gov/courts/additional-resources/eviction-early-resolution-program-resources-for-courts",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "escalated",
+        "risk_tier": "T2",
+        "message_id": "f7b1d570-57a0-4577-bec6-6ec815ed1b75",
+        "trace_id": "2d6f1a8eeafcaa8e131cd794e7ade9be"
+      }
+    }
+  ]
+}

@@ -1,0 +1,958 @@
+{
+  "id": "r-buy-01",
+  "suite": "routing",
+  "question": "Tell me about 5134 W Belmont Ave before I make an offer",
+  "journey_hint": null,
+  "recorded_at": "2026-12-12T23:27:51+00:00",
+  "api": "local",
+  "seconds": 35.8,
+  "answer": "\n\n**Summary:** 5134 W Belmont Ave is a 2-unit building (property class 211) built in 1956 in Portage Park. It has about 2,342 sq ft of living space and 5 bedrooms on a 4,687 sq ft lot.   The City's records show three violations that are still open, all dated 2011. They show no permits in the last 10 years. The records also don't show whether the open violations were ever fixed.\n\n**Violations (all listed as open, all dated 2011-07-15)**\n- Arrange premise inspection (CN190019) \n- Stop/remove nuisance (CN138106) \n- Replace window panes/Plexiglas (CN104015) \n\nThere have been no violations in the last 5 years.  I couldn't verify this.\n\n**Other flags**\n- The building is not on the scofflaw list. \n- It has no vacant-building violations. \n- It is not on the House Share prohibited list. \n- There are no permits on record in the last 10 years.  That could mean no work was done. It could also mean work was done without a permit, so ask the seller about any renovations, such as the roof, electrical, plumbing, HVAC or windows.\n- The taxpayer of record is a private individual, and the name is withheld. You can look it up on the Cook County Assessor's website. \n- No 311 request types at this address had 3 or more requests in the last 12 months. \n\n**Portage Park context (reference only)**\n- The area has 107.1 open violations per 100 buildings. The citywide reference value is 192.5. \n- There were 171 \"water in basement\" 311 requests in the last 12 months. The citywide reference value (median across areas) is 84. \n- 311 volume reflects how often people report problems, not only the conditions themselves. \n\n**Radon:** Citywide, 6.8% of 12,575 professional radon tests were at or above the EPA action level of 4 pCi/L. Radon varies from house to house, so the only way to know is to test.  This is a citywide figure, not one for this address.\n\n**Inspection checklist (for your own licensed inspector)**\n- **Windows:** the 2011 violation mentions broken panes. Check all windows, including the frames and seals.\n- **Lead paint:** the building dates from 1956, so ask about lead-based paint. I couldn't verify the lead-paint date cutoff.\n- **Basement:** look for water entry, sewer backup, sump pump and drainage.\n- **Electrical and plumbing:** check for older wiring and original piping, and whether any updates were permitted.\n- **Exterior:** check the porches, stairs, roof, chimney and any \"nuisance\" conditions on the lot.\n- **Two-unit setup:** check separate utilities and heating, and whether both units are legal and permitted. Your attorney can confirm this.\n- **Radon:** run a radon test.\n\n**Next steps**\n1. Ask the seller or their agent whether the 2011 violations were fixed. Ask for any paperwork showing they were, and for a list of work done on the building.\n2. Ask the City's Department of Buildings whether those violation records can be closed or are still active. Your real-estate attorney can help during attorney review.\n3. Book an inspection using the checklist above. Get your own insurance quote, because the averages I found are citywide and out of date.\n\nThis is general information, not legal advice. A real-estate attorney can explain how open violations may affect your offer.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Finding the address…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Checking City building records…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "building_dossier",
+        "data": {
+          "citations": [
+            {
+              "dataset_key": "chi_building_violations",
+              "dataset_id": "22u3-xenr",
+              "title": "Building Violations",
+              "url": "https://data.cityofchicago.org/d/22u3-xenr",
+              "record_ids": [
+                "3921810",
+                "3921809",
+                "3921808"
+              ],
+              "as_of": "2026-12-12T23:23:20.982225Z"
+            },
+            {
+              "dataset_key": "chi_building_permits",
+              "dataset_id": "ydr8-5enu",
+              "title": "Building Permits",
+              "url": "https://data.cityofchicago.org/d/ydr8-5enu",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:23:20.982225Z"
+            },
+            {
+              "dataset_key": "chi_311",
+              "dataset_id": "v6vf-nfxy",
+              "title": "311 Service Requests",
+              "url": "https://data.cityofchicago.org/d/v6vf-nfxy",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:23:20.982225Z"
+            },
+            {
+              "dataset_key": "chi_scofflaw",
+              "dataset_id": "crg5-4zyp",
+              "title": "Building Code Scofflaw List",
+              "url": "https://data.cityofchicago.org/d/crg5-4zyp",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:23:20.982225Z"
+            },
+            {
+              "dataset_key": "chi_vacant_violations",
+              "dataset_id": "kc9i-wq85",
+              "title": "Vacant and Abandoned Buildings - Violations",
+              "url": "https://data.cityofchicago.org/d/kc9i-wq85",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:23:20.982225Z"
+            },
+            {
+              "dataset_key": "chi_house_share_prohibited",
+              "dataset_id": "7bzs-jsyj",
+              "title": "House Share Prohibited Buildings List",
+              "url": "https://data.cityofchicago.org/d/7bzs-jsyj",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:23:20.982225Z"
+            },
+            {
+              "dataset_key": "cc_parcel_universe",
+              "dataset_id": "nj4t-kc8j",
+              "title": "Assessor - Parcel Universe",
+              "url": "https://datacatalog.cookcountyil.gov/d/nj4t-kc8j",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:23:20.982225Z"
+            },
+            {
+              "dataset_key": "cc_parcel_addresses",
+              "dataset_id": "3723-97qp",
+              "title": "Assessor - Parcel Addresses",
+              "url": "https://datacatalog.cookcountyil.gov/d/3723-97qp",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:23:20.982225Z"
+            },
+            {
+              "dataset_key": "cc_res_characteristics",
+              "dataset_id": "x54s-btds",
+              "title": "Assessor - Residential Improvement Characteristics",
+              "url": "https://datacatalog.cookcountyil.gov/d/x54s-btds",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:23:20.982225Z"
+            },
+            {
+              "dataset_key": "cc_address_points",
+              "dataset_id": "78yw-iddh",
+              "title": "Cook County Address Points",
+              "url": "https://datacatalog.cookcountyil.gov/d/78yw-iddh",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:23:20.982225Z"
+            }
+          ],
+          "data_health": [
+            {
+              "dataset_key": "chi_building_violations",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:23:20.985019Z"
+            },
+            {
+              "dataset_key": "chi_building_permits",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:23:20.985019Z"
+            },
+            {
+              "dataset_key": "chi_311",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:23:20.985019Z"
+            },
+            {
+              "dataset_key": "chi_scofflaw",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:23:20.985019Z"
+            },
+            {
+              "dataset_key": "chi_vacant_violations",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:23:20.985019Z"
+            },
+            {
+              "dataset_key": "chi_house_share_prohibited",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:23:20.985019Z"
+            },
+            {
+              "dataset_key": "cc_parcel_universe",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:23:20.985019Z"
+            },
+            {
+              "dataset_key": "cc_parcel_addresses",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:23:20.985019Z"
+            },
+            {
+              "dataset_key": "cc_res_characteristics",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:23:20.985019Z"
+            },
+            {
+              "dataset_key": "cc_address_points",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:23:20.985019Z"
+            }
+          ],
+          "degraded": false,
+          "source_mode": "live",
+          "building": {
+            "building_id": "1321417044",
+            "pin10": "1321417044",
+            "primary_address": "5134 W BELMONT AVE",
+            "addresses": [
+              "5134 W BELMONT AVE"
+            ],
+            "lat": 41.938926,
+            "lon": -87.75563865,
+            "ward": 31,
+            "community_area_number": 15,
+            "community_area_name": "PORTAGE PARK",
+            "year_built": 1956,
+            "building_class": "211",
+            "num_units": 2,
+            "parcel_count": 1,
+            "violations_total": 3,
+            "violations_open": 3,
+            "violations_last_5y": 0,
+            "last_violation_date": "2011-07-15",
+            "open_violations": [
+              {
+                "violation_code": "CN190019",
+                "description": "ARRANGE PREMISE INSPECTION",
+                "status": "OPEN",
+                "violation_date": "2011-07-15",
+                "source_record_id": "3921810"
+              },
+              {
+                "violation_code": "CN138106",
+                "description": "STOP/REMOVE NUISANCE",
+                "status": "OPEN",
+                "violation_date": "2011-07-15",
+                "source_record_id": "3921809"
+              },
+              {
+                "violation_code": "CN104015",
+                "description": "REPLCE WINDOW PANES, PLEXGLAS",
+                "status": "OPEN",
+                "violation_date": "2011-07-15",
+                "source_record_id": "3921808"
+              }
+            ],
+            "permits_last_10y": 0,
+            "last_permit_date": null,
+            "recent_permits": [],
+            "is_scofflaw": false,
+            "scofflaw_list_date": null,
+            "vacant_violations": 0,
+            "house_share_prohibited": false,
+            "sr311_12m_by_type": {
+              "label": "311 service requests by type, 12 months ending 30 days ago",
+              "counts": {},
+              "note": "Request types with fewer than 3 requests are not shown, to protect residents who report problems. 311 volume reflects reporting habits, not only conditions."
+            },
+            "taxpayer_of_record": {
+              "label": "Taxpayer of record",
+              "value": null,
+              "explanation": "A private individual (name withheld for privacy). You can look up public property records on the Cook County Assessor's website.",
+              "source_dataset_key": "cc_parcel_addresses"
+            },
+            "source_freshness": {
+              "chi_building_violations": "2026-12-12T23:23:20.982225+00:00",
+              "chi_building_permits": "2026-12-12T23:23:20.982225+00:00",
+              "chi_311": "2026-12-12T23:23:20.982225+00:00",
+              "chi_scofflaw": "2026-12-12T23:23:20.982225+00:00",
+              "chi_vacant_violations": "2026-12-12T23:23:20.982225+00:00",
+              "chi_house_share_prohibited": "2026-12-12T23:23:20.982225+00:00",
+              "cc_parcel_universe": "2026-12-12T23:23:20.982225+00:00",
+              "cc_parcel_addresses": "2026-12-12T23:23:20.982225+00:00",
+              "cc_res_characteristics": "2026-12-12T23:23:20.982225+00:00",
+              "cc_address_points": "2026-12-12T23:23:20.982225+00:00"
+            },
+            "data_as_of": "2026-12-12T23:23:20.982225Z"
+          },
+          "parcel": {
+            "pin14": "13214170440000",
+            "building_id": "1321417044",
+            "property_class": "211",
+            "township_name": "Jefferson",
+            "year_built": 1956,
+            "bldg_sf": 2342,
+            "land_sf": 4687,
+            "beds": 5,
+            "apts": 2,
+            "taxpayer_of_record": {
+              "label": "Taxpayer of record",
+              "value": null,
+              "explanation": "A private individual (name withheld for privacy). You can look up public property records on the Cook County Assessor's website.",
+              "source_dataset_key": "cc_parcel_addresses"
+            },
+            "assessor_year": 2026,
+            "data_as_of": "2026-12-12T23:23:20.982225Z"
+          },
+          "message": null
+        }
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking at the neighborhood…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "area_profile",
+        "data": {
+          "citations": [
+            {
+              "dataset_key": "chi_building_violations",
+              "dataset_id": "22u3-xenr",
+              "title": "Building Violations",
+              "url": "https://data.cityofchicago.org/d/22u3-xenr",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:24:52.727809Z"
+            },
+            {
+              "dataset_key": "chi_building_permits",
+              "dataset_id": "ydr8-5enu",
+              "title": "Building Permits",
+              "url": "https://data.cityofchicago.org/d/ydr8-5enu",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:24:52.727809Z"
+            },
+            {
+              "dataset_key": "chi_311",
+              "dataset_id": "v6vf-nfxy",
+              "title": "311 Service Requests",
+              "url": "https://data.cityofchicago.org/d/v6vf-nfxy",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:24:52.727809Z"
+            },
+            {
+              "dataset_key": "chi_affordable_rental",
+              "dataset_id": "s6ha-ppgi",
+              "title": "Affordable Rental Housing Developments",
+              "url": "https://data.cityofchicago.org/d/s6ha-ppgi",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:24:52.727809Z"
+            },
+            {
+              "dataset_key": "chi_community_areas",
+              "dataset_id": "igwz-8jzy",
+              "title": "Boundaries - Community Areas",
+              "url": "https://data.cityofchicago.org/d/igwz-8jzy",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:24:52.727809Z"
+            },
+            {
+              "dataset_key": "cc_parcel_universe",
+              "dataset_id": "nj4t-kc8j",
+              "title": "Assessor - Parcel Universe",
+              "url": "https://datacatalog.cookcountyil.gov/d/nj4t-kc8j",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:24:52.727809Z"
+            }
+          ],
+          "data_health": [
+            {
+              "dataset_key": "chi_building_violations",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:24:52.728971Z"
+            },
+            {
+              "dataset_key": "chi_building_permits",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:24:52.728971Z"
+            },
+            {
+              "dataset_key": "chi_311",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:24:52.728971Z"
+            },
+            {
+              "dataset_key": "chi_affordable_rental",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:24:52.728971Z"
+            },
+            {
+              "dataset_key": "chi_community_areas",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:24:52.728971Z"
+            },
+            {
+              "dataset_key": "cc_parcel_universe",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:24:52.728971Z"
+            }
+          ],
+          "degraded": false,
+          "source_mode": "live",
+          "profile": {
+            "community_area_number": 15,
+            "community_area_name": "PORTAGE PARK",
+            "buildings_count": 15371,
+            "violations_open_per_100_buildings": 107.1,
+            "permits_new_construction_12m": 12,
+            "sr311_12m_top_types": [
+              {
+                "sr_type": "Pothole in Street Complaint",
+                "count": 2067
+              },
+              {
+                "sr_type": "Rodent Baiting/Rat Complaint",
+                "count": 1945
+              },
+              {
+                "sr_type": "Abandoned Vehicle Complaint",
+                "count": 1729
+              },
+              {
+                "sr_type": "Graffiti Removal Request",
+                "count": 1635
+              },
+              {
+                "sr_type": "Garbage Cart Maintenance",
+                "count": 1571
+              },
+              {
+                "sr_type": "Tree Trim Request (NO LONGER BEING ACCEPTED)",
+                "count": 1271
+              },
+              {
+                "sr_type": "Blue Recycling Cart",
+                "count": 1136
+              },
+              {
+                "sr_type": "Yard Waste Pick-Up Request",
+                "count": 1080
+              },
+              {
+                "sr_type": "Tree Debris Clean-Up Request",
+                "count": 1023
+              },
+              {
+                "sr_type": "Tree Emergency",
+                "count": 866
+              }
+            ],
+            "sr311_water_in_basement_12m": 171,
+            "affordable_developments": 6,
+            "affordable_units": 123,
+            "reporting_caveat": "311 volume reflects how often residents report problems, not only the conditions themselves.",
+            "source_freshness": {
+              "chi_building_violations": "2026-12-12T23:24:52.727809+00:00",
+              "chi_building_permits": "2026-12-12T23:24:52.727809+00:00",
+              "chi_311": "2026-12-12T23:24:52.727809+00:00",
+              "chi_affordable_rental": "2026-12-12T23:24:52.727809+00:00",
+              "chi_community_areas": "2026-12-12T23:24:52.727809+00:00",
+              "cc_parcel_universe": "2026-12-12T23:24:52.727809+00:00"
+            },
+            "data_as_of": "2026-12-12T23:24:52.727809Z"
+          },
+          "citywide_context": [
+            {
+              "metric": "affordable_units_per_area_median",
+              "value": 162,
+              "unit": "units",
+              "context_for": "affordable_units",
+              "data_as_of": "2026-12-12T23:24:52.727809Z"
+            },
+            {
+              "metric": "permits_new_construction_12m_per_area_median",
+              "value": 8,
+              "unit": "permits",
+              "context_for": "permits_new_construction_12m",
+              "data_as_of": "2026-12-12T23:24:52.727809Z"
+            },
+            {
+              "metric": "sr311_water_in_basement_12m_per_area_median",
+              "value": 84,
+              "unit": "requests",
+              "context_for": "sr311_water_in_basement_12m",
+              "data_as_of": "2026-12-12T23:24:52.727809Z"
+            },
+            {
+              "metric": "violations_open_per_100_buildings",
+              "value": 192.5,
+              "unit": "violations per 100 buildings",
+              "context_for": "violations_open_per_100_buildings",
+              "data_as_of": "2026-12-12T23:24:52.727809Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Checking radon, air quality and alerts…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "live_conditions",
+        "data": {
+          "citations": [
+            {
+              "dataset_key": "live:radon",
+              "dataset_id": "tavily",
+              "title": "IEMA — Radon in Illinois",
+              "url": "https://iema.illinois.gov/nrs/radon/radonillinois.html",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.147959Z"
+            },
+            {
+              "dataset_key": "live:radon",
+              "dataset_id": "tavily",
+              "title": "IEMA interactive radon map by county or ZIP",
+              "url": "https://ilema.maps.arcgis.com/apps/dashboards/93e4f4824a4046b48d1f35b7226069a8",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.147959Z"
+            },
+            {
+              "dataset_key": "live:air_quality",
+              "dataset_id": "tavily",
+              "title": "AirNow — Chicago (data: Illinois EPA)",
+              "url": "https://www.airnow.gov/?city=Chicago&state=IL&country=USA",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.521420Z"
+            },
+            {
+              "dataset_key": "live:weather_alerts",
+              "dataset_id": "tavily",
+              "title": "NWS active alerts — Cook County, IL",
+              "url": "https://alerts.weather.gov/search?zone=ILC031",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.638690Z"
+            },
+            {
+              "dataset_key": "live:flooding",
+              "dataset_id": "tavily",
+              "title": "NWS active alerts — Cook County, IL",
+              "url": "https://alerts.weather.gov/search?zone=ILC031",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.638718Z"
+            },
+            {
+              "dataset_key": "live:extreme_temperature",
+              "dataset_id": "tavily",
+              "title": "NWS active alerts — Cook County, IL",
+              "url": "https://alerts.weather.gov/search?zone=ILC031",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.638725Z"
+            },
+            {
+              "dataset_key": "live:utility_outages",
+              "dataset_id": "tavily",
+              "title": "Official outage map",
+              "url": "https://www.comed.com/outages/check-outage-status",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:46:09.109352Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "[PDF] 2022 Homeowners Report - NAIC",
+              "url": "https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+              "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?a=insurance-quote",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+              "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?WT_qs_osrc=nas-172693110",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Take Care in Addressing Homeowners' Premiums, Bloomberg Cautions Policymakers - Triple-I®",
+              "url": "https://www.iii.org/blog/take-care-in-addressing-homeowners-premiums-bloomberg-cautions-policymakers",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Gregory Squires - Racial Profiling, Insurance Style",
+              "url": "https://content.naic.org/sites/default/files/committee_related_documents/committees_c_090430_hearing_supplements_squires.pdf",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            }
+          ],
+          "data_health": [
+            {
+              "dataset_key": "live_conditions",
+              "status": "stale",
+              "last_ingested_at": "2026-12-12T20:46:09.109352Z"
+            }
+          ],
+          "degraded": true,
+          "source_mode": null,
+          "location": {
+            "community_area_number": 15,
+            "community_area_name": null,
+            "zip": null
+          },
+          "conditions": [
+            {
+              "topic": "radon",
+              "scope": "citywide",
+              "headline": "Radon",
+              "summary": "In Chicago ZIP codes overall, 6.8% of 12,575 professional radon tests reported to IEMA were at or above the EPA action level of 4 pCi/L (average 1.6 pCi/L). Radon varies from house to house, even next door; the only way to know your home's level is to test it.",
+              "level": "unknown",
+              "metric": {
+                "name": "share of tests at or above 4 pCi/L",
+                "value": 6.8,
+                "unit": "percent"
+              },
+              "sources": [
+                {
+                  "title": "IEMA — Radon in Illinois",
+                  "url": "https://iema.illinois.gov/nrs/radon/radonillinois.html",
+                  "trust_level": "official",
+                  "published_at": null
+                },
+                {
+                  "title": "IEMA interactive radon map by county or ZIP",
+                  "url": "https://ilema.maps.arcgis.com/apps/dashboards/93e4f4824a4046b48d1f35b7226069a8",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:39:00.147959Z",
+              "expired": false
+            },
+            {
+              "topic": "air_quality",
+              "scope": "citywide",
+              "headline": "Air quality",
+              "summary": "Air quality in Chicago is Good (AQI 39, PM2.5) as of 12/12/26 14:00 CST.",
+              "level": "low",
+              "metric": {
+                "name": "AQI (PM2.5)",
+                "value": 39,
+                "unit": "AQI"
+              },
+              "sources": [
+                {
+                  "title": "AirNow — Chicago (data: Illinois EPA)",
+                  "url": "https://www.airnow.gov/?city=Chicago&state=IL&country=USA",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:39:00.521420Z",
+              "expired": true
+            },
+            {
+              "topic": "weather_alerts",
+              "scope": "citywide",
+              "headline": "Weather alerts",
+              "summary": "No active National Weather Service alerts of this type for Cook County.",
+              "level": "low",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "NWS active alerts — Cook County, IL",
+                  "url": "https://alerts.weather.gov/search?zone=ILC031",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:39:00.638690Z",
+              "expired": true
+            },
+            {
+              "topic": "flooding",
+              "scope": "citywide",
+              "headline": "Flooding",
+              "summary": "No active National Weather Service alerts of this type for Cook County.",
+              "level": "low",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "NWS active alerts — Cook County, IL",
+                  "url": "https://alerts.weather.gov/search?zone=ILC031",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:39:00.638718Z",
+              "expired": false
+            },
+            {
+              "topic": "extreme_temperature",
+              "scope": "citywide",
+              "headline": "Heat and cold",
+              "summary": "No active National Weather Service alerts of this type for Cook County.",
+              "level": "low",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "NWS active alerts — Cook County, IL",
+                  "url": "https://alerts.weather.gov/search?zone=ILC031",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:39:00.638725Z",
+              "expired": true
+            },
+            {
+              "topic": "utility_outages",
+              "scope": "citywide",
+              "headline": "Utility outages",
+              "summary": "No recent reports found from official sources. Check the utility's live outage map.",
+              "level": "unknown",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "Official outage map",
+                  "url": "https://www.comed.com/outages/check-outage-status",
+                  "trust_level": "vetted",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:46:09.109352Z",
+              "expired": true
+            },
+            {
+              "topic": "insurance_costs",
+              "scope": "citywide",
+              "headline": "Typical insurance costs (averages, not quotes)",
+              "summary": "The sources indicate that the average homeowners insurance premium rose by 10.7 percent in 2023 from 2022, and the average renters insurance premium rose by 1.2 percent in 2023. However, specific average premium amounts for homeowners and renters insurance in Illinois for the year 2026 are not provided in the sources. The latest available data from 2022 shows average premiums ranging from $733 to $1,627 for homeowners and $151 to $443 for renters, depending on the amount of insurance. The sources do not provide a definitive answer for 2026 premiums.",
+              "level": "unknown",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "[PDF] 2022 Homeowners Report - NAIC",
+                  "url": "https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf",
+                  "trust_level": "official",
+                  "published_at": null
+                },
+                {
+                  "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+                  "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?a=insurance-quote",
+                  "trust_level": "vetted",
+                  "published_at": null
+                },
+                {
+                  "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+                  "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?WT_qs_osrc=nas-172693110",
+                  "trust_level": "vetted",
+                  "published_at": null
+                },
+                {
+                  "title": "Take Care in Addressing Homeowners' Premiums, Bloomberg Cautions Policymakers - Triple-I®",
+                  "url": "https://www.iii.org/blog/take-care-in-addressing-homeowners-premiums-bloomberg-cautions-policymakers",
+                  "trust_level": "vetted",
+                  "published_at": null
+                },
+                {
+                  "title": "Gregory Squires - Racial Profiling, Insurance Style",
+                  "url": "https://content.naic.org/sites/default/files/committee_related_documents/committees_c_090430_hearing_supplements_squires.pdf",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:45:50.480272Z",
+              "expired": false
+            }
+          ],
+          "live": true
+        }
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Ask the seller about three open 2011 violations",
+          "detail": "They're still listed as open and could affect financing or negotiation.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\n**Summary:** 5134 W Belmont Ave is a 2-unit building (property class 211) built in 1956 in Portage Park. It has about 2,342 sq ft of living space and 5 bedrooms on a 4,687 sq ft lot. [^c5] "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c12] The City's records show three violations that are still open, all dated 2011. They show no permits in the last 10 years. The records also don't show whether the open violations were ever fixed.\n\n**Violations (all listed as open, all dated 2011-07-15)**\n- Arrange premise inspection (CN190019) [^c5]\n- Stop/remove nuisance (CN138106) "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c5]\n- Replace window panes/Plexiglas (CN104015) [^c5]\n\nThere have been no violations in the last 5 years. [^c5] I couldn't verify this.\n\n**Other flags**\n- The building is not on the scofflaw list. [^c8]\n- It has no vacant-building violatio"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ns. [^c9]\n- It is not on the House Share prohibited list. [^c10]\n- There are no permits on record in the last 10 years. [^c6] That could mean no work was done. It could also mean work was done without a permit, so ask the seller about any renovations, such as the roof, electric"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "al, plumbing, HVAC or windows.\n- The taxpayer of record is a private individual, and the name is withheld. You can look it up on the Cook County Assessor's website. [^c2]\n- No 311 request types at this address had 3 or more requests in the last 12 months. [^c7]\n\n**Portage Park context (reference only)**\n- The a"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "rea has 107.1 open violations per 100 buildings. The citywide reference value is 192.5. [^c5]\n- There were 171 \"water in basement\" 311 requests in the last 12 months. The citywide reference value (median across areas) is 84. [^c7]\n- 311 volume reflects how often people report problems, not only the conditions themsel"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ves. [^c7]\n\n**Radon:** Citywide, 6.8% of 12,575 professional radon tests were at or above the EPA action level of 4 pCi/L. Radon varies from house to house, so the only way to know is to test. [^c14] This is a citywide figure, not one for this address.\n\n**Inspection checklist (for your own licensed inspect"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "or)**\n- **Windows:** the 2011 violation mentions broken panes. Check all windows, including the frames and seals.\n- **Lead paint:** the building dates from 1956, so ask about lead-based paint. I couldn't verify the lead-paint date cutoff.\n- **Basement:** look for water entry, sewer backup, sump pump and drainage.\n- **Electrical and plumbing:** check for older wiring and original piping, and whethe"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "r any updates were permitted.\n- **Exterior:** check the porches, stairs, roof, chimney and any \"nuisance\" conditions on the lot.\n- **Two-unit setup:** check separate utilities and heating, and whether both units are legal and permitted. Your attorney can confirm this.\n- **Radon:** run a radon test.\n\n**Next steps**\n1. Ask the seller or their agent whether the 2011 violations were fixed. Ask for any"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " paperwork showing they were, and for a list of work done on the building.\n2. Ask the City's Department of Buildings whether those violation records can be closed or are still active. Your real-estate attorney can help during attorney review.\n3. Book an inspection using the checklist above. Get your own insurance quote, because the averages I found are citywide and out of date.\n\nThis is general in"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "formation, not legal advice. A real-estate attorney can explain how open violations may affect your offer.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c5",
+        "title": "Building Violations",
+        "url": "https://data.cityofchicago.org/d/22u3-xenr",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:23:20.982225Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c12",
+        "title": "Assessor - Residential Improvement Characteristics",
+        "url": "https://datacatalog.cookcountyil.gov/d/x54s-btds",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:23:20.982225Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c8",
+        "title": "Building Code Scofflaw List",
+        "url": "https://data.cityofchicago.org/d/crg5-4zyp",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:23:20.982225Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c9",
+        "title": "Vacant and Abandoned Buildings - Violations",
+        "url": "https://data.cityofchicago.org/d/kc9i-wq85",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:23:20.982225Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c10",
+        "title": "House Share Prohibited Buildings List",
+        "url": "https://data.cityofchicago.org/d/7bzs-jsyj",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:23:20.982225Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c6",
+        "title": "Building Permits",
+        "url": "https://data.cityofchicago.org/d/ydr8-5enu",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:23:20.982225Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c2",
+        "title": "Assessor - Parcel Addresses",
+        "url": "https://datacatalog.cookcountyil.gov/d/3723-97qp",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:23:10.109706Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c7",
+        "title": "311 Service Requests",
+        "url": "https://data.cityofchicago.org/d/v6vf-nfxy",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:23:20.982225Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c14",
+        "title": "IEMA — Radon in Illinois",
+        "url": "https://iema.illinois.gov/nrs/radon/radonillinois.html",
+        "trust_level": "official",
+        "as_of": "2026-12-12T20:39:00.147959Z"
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T2",
+        "message_id": "a1f1255e-9975-48e1-9671-ea8cab11c402",
+        "trace_id": "2208bf85a291e28a8a842e1edc7872f9"
+      }
+    }
+  ]
+}

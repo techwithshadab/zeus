@@ -44,4 +44,4 @@ relative_files = true
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-testpaths = ["data/pipelines/tests", "packages", "apps/api/tests", "apps/agent-worker/tests", "services/mcp-chicago-data/tests"]
+testpaths = ["data/pipelines/tests", "packages", "apps/api/tests", "apps/agent-worker/tests", "services/mcp-chicago-data/tests", "evals/tests"]

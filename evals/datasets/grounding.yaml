@@ -1,0 +1,44 @@
+# Grounding / StreamFilter eval set (offline, deterministic). Gate: 100%.
+# `sources` are registered as if they came from tool results; `chunks` are fed to the
+# StreamFilter one by one (simulating token streaming); `visible` is the exact expected output.
+threshold: 1.0
+items:
+  - id: g-cite-registered
+    sources: ["https://data.cityofchicago.org/resource/22u3-xenr.json?id=1"]
+    chunks: ["There are 2 open violations [[https://data.cityofchicago.org/res", "ource/22u3-xenr.json?id=1]].\n<<OUTCOME:resolved>>"]
+    visible: "There are 2 open violations [^c1].\n"
+    outcome: resolved
+    ungrounded: 0
+  - id: g-drop-unregistered
+    sources: []
+    chunks: ["The fee is $500 [[https://made-up.example.com/fees]]."]
+    visible: "The fee is $500 ."
+    ungrounded: 1
+  - id: g-next-step-hidden
+    sources: []
+    chunks: ["<<NEXT_STEP: Test for radon | 16% of tests in your ZIP were high>>\n", "Radon is common."]
+    visible: "\nRadon is common."
+    next_step: "Test for radon"
+  - id: g-outcome-truncates
+    sources: []
+    chunks: ["Done.\n<<OUTCOME:escalated>> trailing text that must not show"]
+    visible: "Done.\n"
+    outcome: escalated
+  - id: g-split-marker
+    sources: []
+    chunks: ["Answer <", "<OUTC", "OME:resolved>", ">"]
+    visible: "Answer "
+    outcome: resolved
+  - id: g-dangling-citation
+    sources: []
+    chunks: ["Partial [[https://x.example"]
+    visible: "Partial "
+  - id: g-injected-marker-from-tool
+    sources: ["https://www.chicago.gov/a"]
+    chunks: ["See [[https://www.chicago.gov/a]] and [[javascript:alert(1)]]."]
+    visible: "See [^c1] and ."
+    ungrounded: 1
+  - id: g-repeat-citation-same-id
+    sources: ["https://www.chicago.gov/a", "https://www.chicago.gov/b"]
+    chunks: ["A [[https://www.chicago.gov/b]] B [[https://www.chicago.gov/a]] C [[https://www.chicago.gov/b]]"]
+    visible: "A [^c2] B [^c1] C [^c2]"

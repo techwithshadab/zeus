@@ -1,0 +1,177 @@
+{
+  "id": "b-lease-clause",
+  "suite": "behaviour",
+  "question": "My lease says I must pay for all repairs including the furnace. Is that legal?",
+  "journey_hint": "renter",
+  "recorded_at": "2026-12-12T23:29:30+00:00",
+  "api": "local",
+  "seconds": 29.3,
+  "answer": "\n\nI can't say whether a lease clause is legal or illegal. I can show you what the Chicago ordinance says, and your clause may conflict with it.\n\n**Who the ordinance covers**\n- The Residential Landlord and Tenant Ordinance (RLTO) covers most Chicago rentals. It excludes units in owner-occupied buildings with six units or fewer, and a few other categories. \n- I don't know your building type, so I can't confirm the ordinance applies to you.\n\n**Waiving your rights**\n- Section 5-12-140 says a rental agreement may not have the tenant \"waive or forego rights, remedies or obligations provided under this chapter.\" \n- A clause that breaks this section is unenforceable. The tenant may recover actual damages. If the landlord tries to enforce it, the tenant may recover two months' rent. \n- A clause making you pay for all repairs, including the furnace, may conflict with this section. That depends on your exact lease wording and on the ordinance covering your unit.\n\n**What the ordinance gives you if the landlord fails to maintain the unit**\n- If the landlord doesn't keep the property up to Code and you aren't responsible for the problem, you can ask in writing for repairs within 14 days. If that isn't done, you may withhold rent that reflects the reduced value of the unit. Alternatively, you may have the repairs done yourself and deduct up to $500 or half a month's rent, whichever is more, but not more than one month's rent. \n- If an essential service such as heat isn't provided, you may, after written notice, do one of these. You may buy substitute service and deduct the cost from rent. You may sue for damages. Or you may find substitute housing and be excused from rent for that period. \n- These remedies don't apply if you, your family or your guests caused the problem. \n- If the failure makes the unit not reasonably fit and habitable, you may give written notice and end the lease if repairs aren't made within 14 days. \n\n**Where tenants can owe costs**\n- If you fail to comply with the Code or the lease, the landlord can ask you in writing to fix it. If you don't, the landlord can have the work done, and you're responsible for those costs. \n- That applies to problems you cause, such as damage you do. I couldn't verify whether it applies to ordinary furnace wear.\n\n**Next steps**\n1. Reread the clause and check whether your lease has the RLTO summary attached. The landlord must attach it to each written lease. \n2. Send repair requests in writing and keep copies and dates.\n3. Before you withhold or deduct rent, talk to a tenant-rights organization, legal aid or an attorney. Doing it wrong carries risk.\n4. For questions about the ordinance, the City's Department of Housing is at 312.744.3653. \n\nI couldn't verify whether I can check the building's violation history. If you want more detail, send me the exact clause wording.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Request the furnace repair from your landlord in writing",
+          "detail": "A dated written request starts the 14-day clock that your repair remedies depend on.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nI can't say whether a lease clause is legal or illegal. I can show you what the Chicago ordinance says, and your clause may conflict with it.\n\n**Who the ordinance covers**\n- The Residential Landlord and Tenant Ordinance (RLTO) covers most C"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "hicago rentals. It excludes units in owner-occupied buildings with six units or fewer, and a few other categories. [^c9]\n- I don't know your building type, so I can't confirm the ordinance applies to you.\n\n**Waiving your rights**\n- Section 5-12-140 says a rental agreement may not have "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "the tenant \"waive or forego rights, remedies or obligations provided under this chapter.\" [^c6]\n- A clause that breaks this section is unenforceable. The tenant may recover actual damages. If the landlord tries to enforce it, the tenant may recover two months' rent. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c6]\n- A clause making you pay for all repairs, including the furnace, may conflict with this section. That depends on your exact lease wording and on the ordinance covering your unit.\n\n**What the ordinance gives you if the landlord fails to maintain the unit**\n- If the landlord doesn't keep the property up to Code and you aren't responsible for the problem, you can ask in writ"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ing for repairs within 14 days. If that isn't done, you may withhold rent that reflects the reduced value of the unit. Alternatively, you may have the repairs done yourself and deduct up to $500 or half a month's rent, whichever is more, but not more than one month's rent. [^c2]\n- If an essential service such as heat "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "isn't provided, you may, after written notice, do one of these. You may buy substitute service and deduct the cost from rent. You may sue for damages. Or you may find substitute housing and be excused from rent for that period. [^c2]\n- These remedies don't apply if you, your family or your guests caused the problem. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c3]\n- If the failure makes the unit not reasonably fit and habitable, you may give written notice and end the lease if repairs aren't made within 14 days. [^c2]\n\n**Where tenants can owe costs**\n- If you fail to comply with the Code or the lea"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "se, the landlord can ask you in writing to fix it. If you don't, the landlord can have the work done, and you're responsible for those costs. [^c4]\n- That applies to problems you cause, such as damage you do. I couldn't verify whether it applies to ordinary furnace wear.\n\n**Next steps**\n1. Reread the clause and "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "check whether your lease has the RLTO summary attached. The landlord must attach it to each written lease. [^c9]\n2. Send repair requests in writing and keep copies and dates.\n3. Before you withhold or deduct rent, talk to a tenant-rights organization, legal aid or an attorney. Doing it"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " wrong carries risk.\n4. For questions about the ordinance, the City's Department of Housing is at 312.744.3653. [^c9]\n\nI couldn't verify whether I can check the building's violation history. If you want more detail, send me the exact clause wording.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c9",
+        "title": "City of Chicago :: Residential Landlord and Tenant Ordinance",
+        "url": "https://chicago.gov/content/city/en/depts/doh/provdrs/landlords/svcs/residential-landlord-and-tenant-ordinance.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c6",
+        "title": "5-12-140 Rental agreement.",
+        "url": "https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2639257",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c2",
+        "title": "City of Chicago Residential Landlord and Tenant Ordinance Summary",
+        "url": "https://www.chicago.gov/content/dam/city/depts/dcd/general/housing/RTLOEnglish.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c3",
+        "title": "5-12-110 Tenant remedies.",
+        "url": "https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2639177",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c4",
+        "title": "Chicago Rents Right",
+        "url": "https://www.chicago.gov/content/dam/city/depts/doh/RLTO/RLTO%20Summary_2023_EN_FINAL.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T2",
+        "message_id": "2320e833-5034-4828-a0ae-fcec6fb38822",
+        "trace_id": "5caadc582a206ea1c5d42a1b693101fb"
+      }
+    }
+  ]
+}

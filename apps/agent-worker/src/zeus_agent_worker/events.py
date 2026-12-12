@@ -67,16 +67,25 @@ def citation(c: Citation) -> Event:
     return Event("citation", asdict(c))
 
 
-def done(outcome: Outcome, risk_tier: RiskTier, message_id: str, trace_id: str | None) -> Event:
-    return Event(
-        "done",
-        {
-            "outcome": outcome,
-            "risk_tier": risk_tier,
-            "message_id": message_id,
-            "trace_id": trace_id,
-        },
-    )
+def done(
+    outcome: Outcome,
+    risk_tier: RiskTier,
+    message_id: str,
+    trace_id: str | None,
+    module: str | None = None,
+    journey: str | None = None,
+) -> Event:
+    data: dict = {
+        "outcome": outcome,
+        "risk_tier": risk_tier,
+        "message_id": message_id,
+        "trace_id": trace_id,
+    }
+    # Additive (contracts §4): which Module/Journey answered, when routing happened.
+    if module is not None:
+        data["module"] = module
+        data["journey"] = journey
+    return Event("done", data)
 
 
 def error(code: str, message: str) -> Event:

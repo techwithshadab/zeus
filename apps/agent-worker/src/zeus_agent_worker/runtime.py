@@ -38,7 +38,7 @@ class McpEndpoint:
 class AgentSpec:
     """What a Module/Journey asks the runtime to run."""
 
-    role: str  # "concierge" | "module_agent" | "subagent" | "verifier"
+    role: str  # "concierge" | "module_agent" | "subagent" | "verifier" | "judge"
     system_prompt: str
     mcp: tuple[McpEndpoint, ...] = ()
     output_schema: dict | None = None  # JSON schema → ResultMessage.structured_output
@@ -67,6 +67,7 @@ class ClaudeAgentSdkRuntime:
             "module_agent": self._claude.claude_model_module_agent,
             "subagent": self._claude.claude_model_subagent,
             "verifier": self._claude.claude_model_verifier,
+            "judge": self._claude.claude_model_judge,  # evals only (evals/run.py --judge)
         }.get(role, self._claude.claude_model_module_agent)
 
     # -- MCP wiring ----------------------------------------------------------
@@ -122,7 +123,8 @@ class ClaudeAgentSdkRuntime:
     async def stream(self, spec: AgentSpec, prompt: str) -> AsyncIterator[object]:
         from claude_agent_sdk import query
 
-        with tempfile.TemporaryDirectory(prefix="zeus-session-") as tmp:
+        # ignore_cleanup_errors: the CLI may still be flushing state files when we exit.
+        with tempfile.TemporaryDirectory(prefix="zeus-session-", ignore_cleanup_errors=True) as tmp:
             options = self.build_options(spec, Path(tmp))
             async for message in query(prompt=prompt, options=options):
                 yield message
