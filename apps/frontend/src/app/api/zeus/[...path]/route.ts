@@ -76,6 +76,9 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
   if (rid) headers.set("Cookie", `zeus_rid=${rid.value}`);
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) headers.set("X-Forwarded-For", fwd);
+  // Shared secret proving the request came through this proxy (server-side only; never sent to the browser).
+  const proxyToken = process.env.ZEUS_PROXY_TOKEN;
+  if (proxyToken) headers.set("X-Zeus-Proxy-Token", proxyToken);
 
   let upstream: Response;
   try {

@@ -78,6 +78,7 @@ services:
       APP_SECRET_KEY: ${APP_SECRET_KEY:?run make env}
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?run make env}
       FRONTEND_PUBLIC_URL: ${FRONTEND_PUBLIC_URL:-http://localhost:3000}
+      ZEUS_PROXY_TOKEN: ${ZEUS_PROXY_TOKEN:-}
       DAILY_SPEND_CAP_USD: ${DAILY_SPEND_CAP_USD:-25}
       SMTP_HOST: ${SMTP_HOST:-mailpit}
       SMTP_PORT: ${SMTP_PORT:-1025}
@@ -187,6 +188,7 @@ services:
     environment:
       ZEUS_ENV: ${ZEUS_ENV:-local}
       API_INTERNAL_URL: http://api:8000
+      ZEUS_PROXY_TOKEN: ${ZEUS_PROXY_TOKEN:-}
       API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:8000}
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
     ports: ["${FRONTEND_PORT:-3000}:3000"]

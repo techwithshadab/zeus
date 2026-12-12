@@ -75,6 +75,28 @@ def create_app(config: ApiConfig | None = None) -> FastAPI:
     )
     app.state.config = cfg
     app.include_router(conversations.router)
+
+    # Optional shared secret with the frontend proxy (e.g. when the API is exposed through a
+    # tunnel): if ZEUS_PROXY_TOKEN is set, /v1/* requires it. Health checks stay open.
+    proxy_token = os.environ.get("ZEUS_PROXY_TOKEN", "")
+    if proxy_token:
+        import hmac as _hmac
+
+        from starlette.middleware.base import BaseHTTPMiddleware
+        from starlette.responses import JSONResponse
+
+        class _ProxyTokenMiddleware(BaseHTTPMiddleware):
+            async def dispatch(self, request, call_next):  # noqa: ANN001
+                if request.url.path.startswith("/v1/"):
+                    got = request.headers.get("x-zeus-proxy-token", "").encode()
+                    if not _hmac.compare_digest(got, proxy_token.encode()):
+                        return JSONResponse(
+                            {"error": {"code": "forbidden", "message": "Not allowed."}},
+                            status_code=403,
+                        )
+                return await call_next(request)
+
+        app.add_middleware(_ProxyTokenMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[cfg.frontend_origin],
