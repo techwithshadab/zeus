@@ -280,3 +280,8 @@ Every value is sourced (Tavily search/extract with domain allowlists: naic.org, 
 - **`official_site_url`:** the group's homepage from a curated registry keyed by NAIC group code (`null` if a group is not in the registry). No affiliate, quote-funnel or tracking links.
 - DDL as created by the pipeline adds `not null` on `line`, `rank_by_market_share`, `insurer_name`, `market_share_source_url`, `writes_new_policies_il` (default `'unknown'`), `products`/`sources` (defaults `{}`/`[]`) and `retrieved_at`. TTL 35 days (monthly refresh).
 - Panel: the agent emits `panel {type: "insurance_providers", data: <InsuranceProvidersResult>}`.
+
+## 7. Resident data controls (architecture §15.7)
+
+- `DELETE /v1/me` (cookie `zeus_rid`) → `204`. Permanently deletes this Resident's row and, by cascade, their conversations, messages, citations, feedback and wrong-answer reports, then clears the cookie. It is idempotent: an unknown Resident also gets `204`. An `audit_log`-style entry records `{resident_hash, deleted_at}` with no content.
+- The frontend proxy allowlists `DELETE v1/me`. The UI offers "Delete my data" on the "How Zeus works" (/about) page, behind a confirmation step.
