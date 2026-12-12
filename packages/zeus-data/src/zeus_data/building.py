@@ -124,7 +124,7 @@ def get_building_dossier(
         vacant_violations=row["vacant_violations"],
         house_share_prohibited=row["house_share_prohibited"],
         sr311_12m_by_type=_sr311(row["sr311_12m_by_type"]),
-        taxpayer_of_record=TaxpayerOfRecord(value=row["taxpayer_of_record"]),
+        taxpayer_of_record=TaxpayerOfRecord.from_assessor_name(row["taxpayer_of_record"]),
         source_freshness=freshness,
         data_as_of=row["data_as_of"],
     )
@@ -140,7 +140,9 @@ def get_building_dossier(
             land_sf=parcel_row["land_sf"],
             beds=parcel_row["beds"],
             apts=parcel_row["apts"],
-            taxpayer_of_record=TaxpayerOfRecord(value=parcel_row["taxpayer_of_record"]),
+            taxpayer_of_record=TaxpayerOfRecord.from_assessor_name(
+                parcel_row["taxpayer_of_record"]
+            ),
             assessor_year=parcel_row["assessor_year"],
             data_as_of=parcel_row["data_as_of"],
         )

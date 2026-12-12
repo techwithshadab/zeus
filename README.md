@@ -75,7 +75,7 @@ flowchart LR
 - **High-level design:** [`docs/architecture/high-level.md`](docs/architecture/high-level.md). System context, containers and connections, the Tavily usage map, flows, data architecture, deployment and cross-cutting concerns.
 - **Low-level design:** [`docs/architecture/low-level.md`](docs/architecture/low-level.md). Classes and files, the sandbox, turn state machine, Redis protocol, routes, data tools, pipeline, DB roles, configuration matrix, limits and tests.
 - **Interface contracts:** [`docs/contracts.md`](docs/contracts.md).
-- **Decisions:** [`docs/adr/`](docs/adr) (7 ADRs) and the decision summary in [`docs/architecture.md`](docs/architecture.md).
+- **Decisions:** [`docs/adr/`](docs/adr) (8 ADRs) and the decision summary in [`docs/architecture.md`](docs/architecture.md).
 
 ## 4. Subsystems, agents and data tools
 
@@ -133,7 +133,7 @@ Tavily is never called from the browser, the API or the MCP server. Results only
 6. **Verify.** T3 answers stream live. T2 answers are held while the Claim Verifier checks every claim against the evidence; unsupported claims are removed, or Zeus says it couldn't verify.
 7. **Cite and close.** Footnotes are attached, with source, trust level and as-of date. The Outcome (Resolved / Escalated / Emergency) and a Langfuse `trace_id` are sent.
 8. **Persist and learn.** The API saves the answer and citations. Thumbs up/down and "Report a wrong answer" are linked to the trace for evals and corrections.
-9. **In the background,** Dagster keeps City and County data current (incremental loads, then dbt tests, then serving tables) and refreshes live conditions through Tavily.
+9. **In the background,** Dagster refreshes live conditions (every 30 minutes or daily, depending on the topic) and insurance figures (monthly) on schedules that start automatically. City and County records are read live from the open-data portals ([ADR-0008](docs/adr/0008-live-data-mode-switch.md)).
 
 ## 7. Data sources
 
@@ -141,7 +141,10 @@ Tavily is never called from the browser, the API or the MCP server. Results only
 |---|---|
 | **Chicago Data Portal** | Building Violations, Building Permits, 311 Service Requests, Crimes (area-level, on request), Wards (2023–), Community Areas, Building Code Scofflaw List, Vacant & Abandoned Buildings, House Share Prohibited Buildings, Affordable Rental Housing |
 | **Cook County Open Data** | Assessor Parcel Universe, Parcel Addresses (taxpayer of record), Address Points, Residential Characteristics |
-| **Live web via Tavily** | IEMA / EPA (radon), AirNow (air quality), NWS (alerts, temperature), utilities (outages), Illinois DOI and others (insurance averages), official City and County pages |
+| **Official APIs (scheduled)** | NWS alerts API (weather alerts, extreme temperature, flooding), AirNow (air quality), IEMA radon feature service (per-ZIP aggregates) |
+| **Live web via Tavily (scheduled)** | Utilities (outages), NAIC and Illinois DOI (insurance averages and market share), official City and County pages |
+
+**How the portal data is read:** by default (`DATA_MODE=live`), the data tools query the Socrata portals in real time with server-side SoQL aggregates, behind a 10-minute cache. No data load is needed. `DATA_MODE=auto` prefers warehouse tables when they exist and are fresh, and `warehouse` uses them only. The warehouse pipeline (dlt + dbt) is paused on branch `wip/warehouse-pipeline`. See [ADR-0008](docs/adr/0008-live-data-mode-switch.md).
 
 Dataset IDs and fields were verified against the Socrata API (see [`docs/contracts.md` §0](docs/contracts.md)).
 
@@ -211,7 +214,7 @@ make up-all       # starts everything; or: make up-app / up-data / up-obs
 | Mailpit | http://localhost:8025 |
 | SonarQube (optional) | http://localhost:9000 |
 
-**Load data:** open Dagster → *Assets* → materialize all, or run the CLI commands in [`data/pipelines`](data/pipelines). The first load covers 311 for 13 months, crimes for 5 years, and full history for everything else.
+**Data:** nothing to load. With the default `DATA_MODE=live`, addresses, buildings and neighborhoods are read live from the Chicago and Cook County portals. Setting `SOCRATA_APP_TOKEN` avoids anonymous rate limits. With `make up-data`, the Dagster daemon runs the refreshers on their own schedules: live conditions every 30 minutes (fast topics) or daily (radon, flooding, insurance costs), and insurance averages and providers monthly. To fill them right away, open Dagster → *Assets* → materialize `live_conditions_fast`, `live_conditions_slow`, `insurance_averages` and `insurance_providers`.
 
 **Frontend without the backend:** `cd apps/frontend && pnpm install && pnpm dev`. With no `API_INTERNAL_URL` set, it runs on realistic mock data.
 
@@ -223,7 +226,7 @@ All configuration comes from environment variables, documented in [`.env.example
 |---|---|
 | Runtime | `ZEUS_ENV` (local / staging / production), `LOG_LEVEL` |
 | Claude | `CLAUDE_AUTH_MODE`, `CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_*` (per agent role) |
-| External data | `TAVILY_API_KEY`, `TAVILY_MCP_URL`, `SOCRATA_APP_TOKEN` |
+| External data | `TAVILY_API_KEY`, `TAVILY_MCP_URL`, `SOCRATA_APP_TOKEN`, `DATA_MODE` (live / auto / warehouse), `DATA_LIVE_CACHE_SECONDS` |
 | Limits | `DAILY_SPEND_CAP_USD`, `PER_TURN_BUDGET_USD`, `AGENT_MAX_TURNS`, `AGENT_WORKER_POOL_SIZE`, `AGENT_TURN_TIMEOUT_SECONDS`, `TOOL_TIMEOUT_SECONDS` |
 | Observability | `LANGFUSE_ENABLED`, `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` |
 | Scanning (optional) | `SONARQUBE_ENABLED`, `SONAR_*`, `SNYK_ENABLED`, `SNYK_*` |
@@ -278,7 +281,8 @@ Production requires `ZEUS_ENV=production` and `CLAUDE_AUTH_MODE=api_key`. See [A
 ## 14. Roadmap / future work
 
 **Near term** (in progress, or next in the build order):
-- Live conditions: register the refresh as Dagster assets and schedules; per-ZIP air quality, once monitor coverage allows.
+- Live conditions: per-ZIP air quality, once monitor coverage allows (the refreshers already run as scheduled Dagster assets).
+- Warehouse pipeline (dlt + dbt, branch `wip/warehouse-pipeline`): finish entity resolution and quality gates, then move `DATA_MODE` from `live` to `auto` to `warehouse` ([ADR-0008](docs/adr/0008-live-data-mode-switch.md)).
 - Renter, Landlord and Homeowner Journey Skills with their eval suites; an eval gate in CI and Langfuse datasets.
 - The redesigned web experience: neighborhood home reports, walk-through checklist, Chicago rules, voice chat.
 - The proactive engine (Signals → Playbooks → Advisories), starting with the **Cold Snap** Playbook: heat-ordinance rights, frozen pipes, utility shutoff protection, warming centers.
@@ -290,7 +294,6 @@ Production requires `ZEUS_ENV=production` and `CLAUDE_AUTH_MODE=api_key`. See [A
 - **Main Street**: business launch (State + City steps), market snapshot, funding finder.
 
 **Platform:**
-- Switch weather and air quality from Tavily to the official NWS and AirNow APIs for exact levels.
 - SMS channel (Twilio) and **Navigator mode** for libraries and community organisations.
 - Accounts, saved Properties, encrypted Document intake (leases, insurance quotes).
 - **Civic Pulse**: an aggregated, suppressed insight dashboard and open dataset for City departments and alderpersons.

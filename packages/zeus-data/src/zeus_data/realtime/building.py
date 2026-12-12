@@ -8,7 +8,7 @@ Ward / Community Area spatial lookups.
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 
 from zeus_data import registry
@@ -40,6 +40,14 @@ from zeus_data.realtime.common import (
 KEYS = registry.REQUIRED["get_building_dossier"]
 MAX_ADDRESSES = 12
 _APTS = {"NONE": 0, "ONE": 1, "TWO": 2, "THREE": 3, "FOUR": 4, "FIVE": 5, "SIX": 6}
+
+
+def years_before(day: date, years: int) -> date:
+    """Same calendar day ``years`` earlier; 29 Feb maps to 28 Feb (``date.replace`` raises)."""
+    try:
+        return day.replace(year=day.year - years)
+    except ValueError:
+        return day.replace(year=day.year - years, day=28)
 
 
 def _latest(rows: list[dict[str, Any]], field: str = "year") -> list[dict[str, Any]]:
@@ -190,8 +198,8 @@ def get_building_dossier_live(
     today = now().date()
     sr_end = today - timedelta(days=30)
     sr_start = sr_end - timedelta(days=365)
-    five_y = today.replace(year=today.year - 5)
-    ten_y = today.replace(year=today.year - 10)
+    five_y = years_before(today, 5)
+    ten_y = years_before(today, 10)
     tasks: dict[str, Any] = {}
     if keys:
         v_where = soql_match_components(keys)
@@ -385,7 +393,7 @@ def get_building_dossier_live(
             None if isinstance(house_share, BaseException) else _count(house_share) > 0
         ),
         sr311_12m_by_type=_sr311(sr_counts),
-        taxpayer_of_record=TaxpayerOfRecord(value=taxpayer),
+        taxpayer_of_record=TaxpayerOfRecord.from_assessor_name(taxpayer),
         source_freshness=freshness,
         data_as_of=stamp,
     )
@@ -409,12 +417,8 @@ def get_building_dossier_live(
                 land_sf=to_int((c or {}).get("char_land_sf")),
                 beds=to_int((c or {}).get("char_beds")),
                 apts=_apts((c or {}).get("char_apts")),
-                taxpayer_of_record=TaxpayerOfRecord(
-                    value=(
-                        str(a["mail_address_name"]).strip()
-                        if a and a.get("mail_address_name")
-                        else None
-                    )
+                taxpayer_of_record=TaxpayerOfRecord.from_assessor_name(
+                    (a or {}).get("mail_address_name")
                 ),
                 assessor_year=to_int((u or c or a or {}).get("year")),
                 data_as_of=stamp,

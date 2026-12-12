@@ -151,9 +151,11 @@ Job payload = `TurnRequest` (`turn_id, conversation_id, message_id, text, journe
 | `get_building_dossier(building_id, pin14?)` | `building_dossier`, `parcel_summary` | `taxpayer_of_record` labelled; 311 counts < 3 dropped again |
 | `get_area_profile(n)` | `area_profile`, `citywide_summary` | Citywide values are context, never a ranking |
 | `get_area_crime_facts(n)` | `area_crime_facts` | **Only when explicitly asked**; caveat + CPD link always included |
-| `get_live_conditions(n?, zip?, topics?)` *(⏳)* | `live_conditions` | Falls back to citywide; always `live` + `degraded` |
+| `get_live_conditions(n?, zip?, topics?)` | `live_conditions` | Falls back to citywide; always `live` + `degraded` |
 | `query_dataset(key, where, select, limit≤50)` | Socrata (live) | Allowlist (no crimes, no parcel addresses); always `degraded` |
 | `list_dataset_health()` | `dataset_health` | Freshness status per dataset |
+
+**Data modes ([ADR-0008](../adr/0008-live-data-mode-switch.md)).** The four entity tools are wrapped by `@data_mode(name)` (`zeus_data.modes`). With `DATA_MODE=live` (default) they call their Socrata twins in `zeus_data.realtime` (pooled httpx client, retries on 429/5xx, overall deadline = `TOOL_TIMEOUT_SECONDS`, independent queries in a thread pool, TTL cache `DATA_LIVE_CACHE_SECONDS`). `auto` probes `to_regclass` + `serving.dataset_health` inside a SAVEPOINT and uses the warehouse only when it is present and fresh. `warehouse` never goes live. The "Reads" column above is the warehouse path.
 
 All functions return `Result | ErrorResult` and never raise. Every result carries `citations[]`, `data_health[]` and `degraded`. A dataset with no health row is treated as degraded. MCP auth: `Authorization: Bearer $INTERNAL_SERVICE_TOKEN` (constant-time compare); `/healthz` is open.
 
@@ -165,10 +167,13 @@ All functions return `Result | ErrorResult` and never raise. Every result carrie
 | Clean | **dbt** models + macros (address normalisation, PostGIS spatial joins to Wards 2023 / Community Areas, building linkage `match_method`/`match_confidence`) | `clean.*`, with `_source_dataset`, `_source_record_id`, `_ingested_at` |
 | Serve | **dbt** models with `contract: {enforced: true}`, column docs, tests | `serving.*` (contracts §2) |
 | Health | dbt / Python asset | `serving.dataset_health` |
-| Live conditions *(⏳)* | Dagster asset → Tavily Search/Extract (`include_domains` per topic) | `serving.live_conditions` (contracts §5) |
+| Live conditions | Dagster assets `live_conditions_fast` (every 30 min: NWS alerts/temperature, AirNow AQI, outages via Tavily) and `live_conditions_slow` (daily: IEMA radon, NWS flooding, insurance costs via Tavily) | `serving.live_conditions` (contracts §5) |
+| Insurance | Dagster assets `insurance_averages`, `insurance_providers` (monthly; NAIC via Tavily) | `serving.insurance_averages`, `serving.insurance_providers` (contracts §4a.1, §6) |
 | Orchestrate | **Dagster** (`dagster-dlt`, `dagster-dbt`), monthly partitions for 311 and crimes, daily schedule | Lineage, backfills, sensors (Watches/Signals later) |
 
-Initial windows: 311 = 13 months, crimes = 5 years, everything else = full history; Cook County = latest assessment year, Chicago only.
+All refresher schedules have `default_status=RUNNING` (they start with the daemon) and assets carry a `RetryPolicy` (3 retries, exponential from 60 s) plus run metadata (per-item statuses, rows in table). A run fails, so it is retried, only when every item failed. A missing `TAVILY_API_KEY` skips Tavily topics and fails the insurance assets without retrying. **The ingest, clean and serve rows above (dlt + dbt) are paused on branch `wip/warehouse-pipeline`; the entity tools read Socrata live meanwhile (ADR-0008).**
+
+Initial windows (warehouse pipeline): 311 = 13 months, crimes = 5 years, everything else = full history; Cook County = latest assessment year, Chicago only.
 
 ## 6. Database
 

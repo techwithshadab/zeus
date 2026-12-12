@@ -45,7 +45,7 @@ def _route(request: httpx.Request) -> httpx.Response:  # noqa: C901, PLR0911
                     "pin": PIN,
                     "year": "2026",
                     "prop_address_full": "5142 W BELMONT AVE",
-                    "mail_address_name": "TAXPAYER",
+                    "mail_address_name": "JANE Q DOEWRIGHT",
                 }
             ]
     elif "p293-wvbd" in path:
@@ -143,7 +143,11 @@ def test_building_dossier_live(live):
     assert b.primary_address == "5142 W BELMONT AVE"
     assert b.violations_open == 2 and b.open_violations[0].source_record_id == "77"
     assert b.sr311_12m_by_type.counts == {"No Heat": 5}  # < 3 omitted (anti-retaliation)
-    assert b.taxpayer_of_record.value == "TAXPAYER"
+    # a private individual's name is withheld everywhere in the result
+    assert b.taxpayer_of_record.value is None
+    assert "name withheld for privacy" in b.taxpayer_of_record.explanation
+    assert r.parcel.taxpayer_of_record.value is None
+    assert "DOEWRIGHT" not in r.model_dump_json().upper()
     assert r.parcel is not None and r.parcel.property_class == "597"
     assert r.source_mode == "live" and r.degraded is False
     viol = next(c for c in r.citations if c.dataset_key == "chi_building_violations")
