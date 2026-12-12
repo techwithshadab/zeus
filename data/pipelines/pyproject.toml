@@ -1,0 +1,22 @@
+[project]
+name = "stoop-pipelines"
+version = "0.1.0"
+description = "Stoop data platform: Dagster orchestration of dlt ingestion and dbt transforms"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "stoop-core",
+    "dagster>=1.10",
+    "dagster-webserver>=1.10",
+    "dagster-postgres>=0.26",
+    "dagster-dbt>=0.26",
+    "dagster-dlt>=0.26",
+    "dlt[postgres]>=1.8",
+    "dbt-postgres>=1.9",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stoop_pipelines"]

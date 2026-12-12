@@ -1,0 +1,23 @@
+[project]
+name = "stoop-agent-worker"
+version = "0.1.0"
+description = "Stoop agent runtime pool (Claude Agent SDK), sandboxed, MCP-only tools"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "stoop-core",
+    "claude-agent-sdk>=0.2",
+    "langfuse>=3.0",
+    "redis>=5.2",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+]
+
+[project.scripts]
+stoop-agent-worker = "stoop_agent_worker.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stoop_agent_worker"]

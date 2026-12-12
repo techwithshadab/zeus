@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brick: #9c3d2a;
+  --color-brick-dark: #7a2e1f;
+  --color-lake: #1f4e79;
+  --color-limestone: #f5f1ea;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html { background: var(--color-limestone); color: #1c1917; }
+:focus-visible { outline: 3px solid var(--color-lake); outline-offset: 2px; }

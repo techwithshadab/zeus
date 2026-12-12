@@ -1,0 +1,119 @@
+"""Stoop API — slice 0: configuration, health and readiness."""
+
+from __future__ import annotations
+
+import os
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+
+import redis.asyncio as aioredis
+from fastapi import FastAPI, Response
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from stoop_core import logging as stoop_logging
+from stoop_core.settings import (
+    DatabaseSettings,
+    RedisSettings,
+    RuntimeSettings,
+    SecuritySettings,
+    load,
+)
+
+
+@dataclass(frozen=True)
+class ApiConfig:
+    runtime: RuntimeSettings
+    db: DatabaseSettings
+    redis: RedisSettings
+    security: SecuritySettings
+    frontend_origin: str
+
+    @classmethod
+    def from_env(cls) -> ApiConfig:
+        return cls(
+            runtime=load(RuntimeSettings),
+            db=load(DatabaseSettings),
+            redis=load(RedisSettings),
+            security=load(SecuritySettings),
+            frontend_origin=os.environ.get("FRONTEND_PUBLIC_URL", "http://localhost:3000"),
+        )
+
+
+def create_app(config: ApiConfig | None = None) -> FastAPI:
+    cfg = config or ApiConfig.from_env()
+    log = stoop_logging.configure("api", cfg.runtime.log_level)
+
+    state: dict[str, object] = {}
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        engine: AsyncEngine = create_async_engine(cfg.db.sqlalchemy_url, pool_pre_ping=True)
+        rds = aioredis.from_url(cfg.redis.redis_url.get_secret_value())
+        state.update(engine=engine, redis=rds)
+        log.info("api started env=%s", cfg.runtime.stoop_env.value)
+        yield
+        await rds.aclose()
+        await engine.dispose()
+
+    app = FastAPI(
+        title="Stoop API",
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url=None if cfg.runtime.is_production else "/docs",
+        redoc_url=None,
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[cfg.frontend_origin],
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["*"],
+    )
+
+    @app.get("/healthz", tags=["ops"])
+    async def healthz() -> dict[str, str]:
+        """Liveness: the process is up."""
+        return {"status": "ok"}
+
+    @app.get("/readyz", tags=["ops"])
+    async def readyz(response: Response) -> dict[str, object]:
+        """Readiness: dependencies reachable."""
+        checks: dict[str, str] = {}
+        try:
+            async with state["engine"].connect() as conn:  # type: ignore[union-attr]
+                await conn.execute(text("select 1"))
+            checks["database"] = "ok"
+        except Exception as exc:  # noqa: BLE001
+            checks["database"] = f"error: {type(exc).__name__}"
+        try:
+            await state["redis"].ping()  # type: ignore[union-attr]
+            checks["redis"] = "ok"
+        except Exception as exc:  # noqa: BLE001
+            checks["redis"] = f"error: {type(exc).__name__}"
+        ready = all(v == "ok" for v in checks.values())
+        response.status_code = 200 if ready else 503
+        return {"status": "ready" if ready else "degraded", "checks": checks}
+
+    @app.get("/v1/meta", tags=["meta"])
+    async def meta() -> dict[str, object]:
+        return {
+            "product": "Stoop",
+            "official": False,
+            "disclaimer": "Unofficial. Not affiliated with the City of Chicago.",
+            "environment": cfg.runtime.stoop_env.value,
+        }
+
+    return app
+
+
+def run() -> None:
+    import uvicorn
+
+    uvicorn.run(
+        "stoop_api.main:create_app",
+        factory=True,
+        host="0.0.0.0",  # noqa: S104 — inside container
+        port=int(os.environ.get("PORT", "8000")),
+        proxy_headers=True,
+    )

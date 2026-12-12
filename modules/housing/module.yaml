@@ -1,0 +1,29 @@
+# Module manifest (architecture §2). The platform discovers Modules from these files.
+id: housing
+name: Housing
+version: 0.1.0
+status: in_development          # enabled only after its eval gate passes (platform.module_releases)
+journeys:
+  - id: buyer
+    name: First-Time Home Buyer
+    skill: skills/buyer.md
+  - id: renter
+    name: Renter
+    skill: skills/renter.md
+  - id: landlord
+    name: Landlord
+    skill: skills/landlord.md
+  - id: homeowner
+    name: Homeowner
+    skill: skills/homeowner.md
+tools:
+  mcp:
+    - server: chicago-data
+      allow: ["mcp__chicago-data__*"]
+    - server: tavily
+      allow: ["mcp__tavily__*"]
+required_datasets:            # must be AI-Ready (not Degraded) to answer
+  - serving.building_dossier
+  - serving.area_profile_by_community_area
+evals: ../../evals/housing
+risk_tiers: [T1, T2, T3]

@@ -1,0 +1,376 @@
+# Stoop — local / single-host deployment.
+#
+# Profiles:  (db + redis always start)
+#   app            frontend, api, agent-worker, mcp-chicago-data
+#   data           dagster webserver + daemon (dlt + dbt pipelines)
+#   observability  self-hosted Langfuse v3 (web, worker, clickhouse, minio, postgres, redis)
+#   dev            mailpit (catches all outgoing email)
+#
+# All configuration comes from .env (see .env.example). Each service receives
+# ONLY the variables it needs — least privilege (architecture §15.1).
+
+name: stoop
+
+x-python-service: &python-service
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  networks: [backend]
+
+x-runtime-env: &runtime-env
+  STOOP_ENV: ${STOOP_ENV:-local}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  # ---------------------------------------------------------------- core data
+  db:
+    build: ./infra/db
+    image: stoop/db:local
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-stoop}
+      POSTGRES_USER: ${POSTGRES_USER:-stoop_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make env}
+      STOOP_APP_DB_PASSWORD: ${STOOP_APP_DB_PASSWORD:?run make env}
+      STOOP_MCP_DB_PASSWORD: ${STOOP_MCP_DB_PASSWORD:?run make env}
+      STOOP_PIPELINES_DB_PASSWORD: ${STOOP_PIPELINES_DB_PASSWORD:?run make env}
+    volumes: [db-data:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [backend]
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?run make env}", "--appendonly", "yes"]
+    volumes: [redis-data:/data]
+    ports: ["127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" --no-auth-warning ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    networks: [backend]
+
+  # ---------------------------------------------------------------- app profile
+  api:
+    <<: *python-service
+    profiles: [app]
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    image: stoop/api:local
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      <<: *runtime-env
+      DATABASE_URL: postgresql://stoop_app:${STOOP_APP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-stoop}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?run make env}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?run make env}
+      FRONTEND_PUBLIC_URL: ${FRONTEND_PUBLIC_URL:-http://localhost:3000}
+      DAILY_SPEND_CAP_USD: ${DAILY_SPEND_CAP_USD:-25}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:-Stoop <no-reply@stoop.local>}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    ports: ["${API_PORT:-8000}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [backend, frontend]
+
+  agent-worker:
+    <<: *python-service
+    profiles: [app]
+    build: { context: ., dockerfile: apps/agent-worker/Dockerfile }
+    image: stoop/agent-worker:local
+    # Claude Code writes session state under $HOME; keep it ephemeral.
+    tmpfs: [/tmp, /home/stoop]
+    depends_on:
+      redis: { condition: service_healthy }
+      mcp-chicago-data: { condition: service_healthy }
+    # NOTE: no DATABASE_URL here, by design (architecture §15.1).
+    environment:
+      <<: *runtime-env
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/1
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?run make env}
+      MCP_CHICAGO_DATA_URL: http://mcp-chicago-data:8100/mcp
+      CLAUDE_AUTH_MODE: ${CLAUDE_AUTH_MODE:-api_key}
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL_CONCIERGE: ${CLAUDE_MODEL_CONCIERGE:-claude-haiku-5-5}
+      CLAUDE_MODEL_MODULE_AGENT: ${CLAUDE_MODEL_MODULE_AGENT:-claude-sonnet-5-5}
+      CLAUDE_MODEL_SUBAGENT: ${CLAUDE_MODEL_SUBAGENT:-claude-sonnet-5-5}
+      CLAUDE_MODEL_VERIFIER: ${CLAUDE_MODEL_VERIFIER:-claude-haiku-5-5}
+      CLAUDE_MODEL_JUDGE: ${CLAUDE_MODEL_JUDGE:-claude-opus-5-5}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+      TAVILY_MCP_URL: ${TAVILY_MCP_URL:-https://mcp.tavily.com/mcp/}
+      LANGFUSE_ENABLED: ${LANGFUSE_ENABLED:-true}
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-http://langfuse-web:3000}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      PER_TURN_BUDGET_USD: ${PER_TURN_BUDGET_USD:-0.50}
+      AGENT_MAX_TURNS: ${AGENT_MAX_TURNS:-12}
+      AGENT_WORKER_POOL_SIZE: ${AGENT_WORKER_POOL_SIZE:-4}
+      AGENT_TURN_TIMEOUT_SECONDS: ${AGENT_TURN_TIMEOUT_SECONDS:-60}
+      TOOL_TIMEOUT_SECONDS: ${TOOL_TIMEOUT_SECONDS:-15}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8200/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [backend, egress]
+
+  mcp-chicago-data:
+    <<: *python-service
+    profiles: [app]
+    build: { context: ., dockerfile: services/mcp-chicago-data/Dockerfile }
+    image: stoop/mcp-chicago-data:local
+    depends_on:
+      db: { condition: service_healthy }
+    # Read-only DB role; no Claude / Tavily keys.
+    environment:
+      <<: *runtime-env
+      DATABASE_URL: postgresql://stoop_mcp:${STOOP_MCP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-stoop}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?run make env}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?run make env}
+      SOCRATA_APP_TOKEN: ${SOCRATA_APP_TOKEN:-}
+      CHICAGO_SOCRATA_DOMAIN: ${CHICAGO_SOCRATA_DOMAIN:-data.cityofchicago.org}
+      COOK_COUNTY_SOCRATA_DOMAIN: ${COOK_COUNTY_SOCRATA_DOMAIN:-datacatalog.cookcountyil.gov}
+      TOOL_TIMEOUT_SECONDS: ${TOOL_TIMEOUT_SECONDS:-15}
+    ports: ["127.0.0.1:${MCP_PORT:-8100}:8100"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8100/healthz')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [backend, egress]
+
+  frontend:
+    profiles: [app]
+    build: ./apps/frontend
+    image: stoop/frontend:local
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      STOOP_ENV: ${STOOP_ENV:-local}
+      API_INTERNAL_URL: http://api:8000
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:8000}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+    ports: ["${FRONTEND_PORT:-3000}:3000"]
+    networks: [frontend]
+
+  # ---------------------------------------------------------------- data profile
+  dagster-webserver:
+    <<: *python-service
+    profiles: [data]
+    build: { context: ., dockerfile: data/pipelines/Dockerfile }
+    image: stoop/pipelines:local
+    read_only: false  # dagster writes compute logs under DAGSTER_HOME
+    depends_on:
+      db: { condition: service_healthy }
+    environment: &dagster-env
+      <<: *runtime-env
+      DATABASE_URL: postgresql://stoop_pipelines:${STOOP_PIPELINES_DB_PASSWORD}@db:5432/${POSTGRES_DB:-stoop}
+      DAGSTER_PG_HOST: db
+      DAGSTER_PG_USER: stoop_pipelines
+      DAGSTER_PG_PASSWORD: ${STOOP_PIPELINES_DB_PASSWORD:?run make env}
+      DAGSTER_PG_DB: dagster
+      SOCRATA_APP_TOKEN: ${SOCRATA_APP_TOKEN:-}
+      CHICAGO_SOCRATA_DOMAIN: ${CHICAGO_SOCRATA_DOMAIN:-data.cityofchicago.org}
+      COOK_COUNTY_SOCRATA_DOMAIN: ${COOK_COUNTY_SOCRATA_DOMAIN:-datacatalog.cookcountyil.gov}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+    ports: ["127.0.0.1:${DAGSTER_PORT:-3001}:3000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:3000/server_info')"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+    networks: [backend, egress]
+
+  dagster-daemon:
+    <<: *python-service
+    profiles: [data]
+    image: stoop/pipelines:local
+    pull_policy: never  # built by dagster-webserver
+    read_only: false
+    depends_on:
+      dagster-webserver: { condition: service_healthy }
+    command: ["dagster-daemon", "run", "-w", "/app/data/pipelines/workspace.yaml"]
+    environment: *dagster-env
+    networks: [backend, egress]
+
+  # ---------------------------------------------------------------- dev profile
+  mailpit:
+    profiles: [dev, app]
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports: ["127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"]
+    networks: [backend]
+
+  # ---------------------------------------------------------------- observability profile
+  langfuse-db:
+    profiles: [observability]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: langfuse
+      POSTGRES_PASSWORD: ${LANGFUSE_DB_PASSWORD:?run make env}
+      POSTGRES_DB: langfuse
+    volumes: [langfuse-db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U langfuse"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [observability]
+
+  langfuse-clickhouse:
+    profiles: [observability]
+    image: clickhouse/clickhouse-server:25.3
+    restart: unless-stopped
+    user: "101:101"
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD:?run make env}
+    volumes:
+      - langfuse-clickhouse-data:/var/lib/clickhouse
+      - langfuse-clickhouse-logs:/var/log/clickhouse-server
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8123/ping || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [observability]
+
+  langfuse-minio:
+    profiles: [observability]
+    image: cgr.dev/chainguard/minio:latest
+    restart: unless-stopped
+    entrypoint: sh
+    command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: ${LANGFUSE_MINIO_PASSWORD:?run make env}
+    volumes: [langfuse-minio-data:/data]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [observability]
+
+  langfuse-redis:
+    profiles: [observability]
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${LANGFUSE_REDIS_PASSWORD:?run make env}", "--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${LANGFUSE_REDIS_PASSWORD}\" --no-auth-warning ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    environment:
+      LANGFUSE_REDIS_PASSWORD: ${LANGFUSE_REDIS_PASSWORD}
+    networks: [observability]
+
+  langfuse-worker:
+    profiles: [observability]
+    image: langfuse/langfuse-worker:3
+    restart: unless-stopped
+    depends_on: &langfuse-deps
+      langfuse-db: { condition: service_healthy }
+      langfuse-clickhouse: { condition: service_healthy }
+      langfuse-minio: { condition: service_healthy }
+      langfuse-redis: { condition: service_healthy }
+    environment: &langfuse-env
+      DATABASE_URL: postgresql://langfuse:${LANGFUSE_DB_PASSWORD}@langfuse-db:5432/langfuse
+      SALT: ${LANGFUSE_SALT:?run make env}
+      ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY:?run make env}
+      TELEMETRY_ENABLED: "false"
+      CLICKHOUSE_MIGRATION_URL: clickhouse://langfuse-clickhouse:9000
+      CLICKHOUSE_URL: http://langfuse-clickhouse:8123
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_PASSWORD}
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://langfuse-minio:9000
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+      LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
+      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: minio
+      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_PASSWORD}
+      LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://langfuse-minio:9000
+      LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
+      REDIS_HOST: langfuse-redis
+      REDIS_PORT: "6379"
+      REDIS_AUTH: ${LANGFUSE_REDIS_PASSWORD}
+    networks: [observability]
+
+  langfuse-web:
+    profiles: [observability]
+    image: langfuse/langfuse:3
+    restart: unless-stopped
+    depends_on: *langfuse-deps
+    environment:
+      <<: *langfuse-env
+      NEXTAUTH_URL: http://localhost:${LANGFUSE_PORT:-3030}
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:?run make env}
+      AUTH_DISABLE_SIGNUP: "true"
+      # Headless bootstrap: org, project and the API keys our services use.
+      LANGFUSE_INIT_ORG_ID: stoop
+      LANGFUSE_INIT_ORG_NAME: Stoop
+      LANGFUSE_INIT_PROJECT_ID: stoop
+      LANGFUSE_INIT_PROJECT_NAME: Stoop
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:?run make env}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY:?run make env}
+      LANGFUSE_INIT_USER_EMAIL: ${LANGFUSE_INIT_USER_EMAIL:-admin@stoop.local}
+      LANGFUSE_INIT_USER_NAME: Stoop Admin
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_INIT_USER_PASSWORD:?run make env}
+    ports: ["127.0.0.1:${LANGFUSE_PORT:-3030}:3000"]
+    networks: [observability, backend]
+
+# Network segmentation documents intent: only services on `egress` are meant to
+# reach the internet (Anthropic, Tavily, Socrata). Locally the networks are not
+# marked `internal` so published ports work; in staging/production enforce the
+# egress allowlist with network policy / firewall rules (architecture §15.1).
+networks:
+  frontend: {}
+  backend: {}
+  egress: {}
+  observability: {}
+
+volumes:
+  db-data: {}
+  redis-data: {}
+  langfuse-db-data: {}
+  langfuse-clickhouse-data: {}
+  langfuse-clickhouse-logs: {}
+  langfuse-minio-data: {}

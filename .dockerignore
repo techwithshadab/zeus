@@ -1,0 +1,19 @@
+# Never send secrets or local artefacts to the Docker build context
+.env
+.env.*
+!.env.example
+secrets/
+.git/
+**/.venv/
+**/node_modules/
+**/.next/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/target/
+**/logs/
+.dagster_home/
+themes/
+docs/
+*.md
+!README.md

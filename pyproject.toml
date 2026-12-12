@@ -1,0 +1,38 @@
+[project]
+name = "stoop"
+version = "0.1.0"
+description = "Stoop — unofficial AI assistant for Chicago residents (workspace root)"
+requires-python = ">=3.12,<3.14"
+dependencies = []
+
+[tool.uv.workspace]
+members = [
+    "packages/stoop-core",
+    "apps/api",
+    "apps/agent-worker",
+    "services/mcp-chicago-data",
+    "data/pipelines",
+]
+
+[tool.uv.sources]
+stoop-core = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.9",
+    "httpx>=0.28",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
+ignore = ["S101"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["packages", "apps/api/tests", "apps/agent-worker/tests"]
