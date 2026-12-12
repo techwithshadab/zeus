@@ -8,15 +8,25 @@
 import type {
   AreaCrimeFactsResult,
   AreaProfileResult,
+  AreaReportResult,
   BuildingDossierResult,
   Checklist,
+  Condition,
   DataCitation,
   DataHealthEntry,
-  DatasetHealthRow,
+  DatasetHealthResult,
   HandoffPacket,
+  HomeMode,
+  InsuranceAverage,
+  InsuranceAveragesResult,
   Journey,
+  LiveConditionsResult,
   LocationCandidate,
+  NextStep,
+  TaxpayerOfRecord,
 } from "@/lib/api/types";
+import { COMMUNITY_AREAS, communityArea } from "@/lib/community-areas";
+import { money } from "@/lib/format";
 
 const DAY = 86_400_000;
 export const daysAgo = (n: number, now = Date.now()) => new Date(now - n * DAY).toISOString();
@@ -29,7 +39,7 @@ const COOK = "datacatalog.cookcountyil.gov";
 export const DEGRADED_DATASET = "chi_building_violations";
 export const DEGRADED_DAYS = 9;
 
-export function datasetHealth(now = Date.now()): DatasetHealthRow[] {
+export function datasetHealth(now = Date.now()): DatasetHealthResult {
   const rows: [string, string, string, number, number][] = [
     // key, id, portal, hours since ingest, SLA hours
     ["chi_building_violations", "22u3-xenr", CHI, 12, 48],
@@ -44,7 +54,7 @@ export function datasetHealth(now = Date.now()): DatasetHealthRow[] {
     ["cc_parcel_addresses", "3723-97qp", COOK, 120, 24 * 30],
     ["cc_address_points", "78yw-iddh", COOK, 200, 24 * 30],
   ];
-  return rows.map(([key, id, portal, hours, sla]) => ({
+  const datasets = rows.map(([key, id, portal, hours, sla]) => ({
     dataset_key: key,
     dataset_id: id,
     portal,
@@ -53,8 +63,9 @@ export function datasetHealth(now = Date.now()): DatasetHealthRow[] {
     row_count: 100_000 + id.charCodeAt(0) * 997,
     freshness_sla_hours: sla,
     // The global feed is healthy; the degraded case is scoped to the 2210 S Fixture Blvd lookups.
-    status: "fresh",
+    status: "fresh" as const,
   }));
+  return { datasets, citations: [], data_health: [], degraded: false };
 }
 
 function cite(key: string, id: string, title: string, idField: string, recordIds: string[] | null, now: number): DataCitation {
@@ -131,12 +142,21 @@ const DEGRADED_CA = 59;
 // Building dossiers
 // ---------------------------------------------------------------------------
 
+const TAXPAYER_EXPLANATION =
+  "The person or company that receives the property tax bill, from the Cook County Assessor. It is not necessarily the owner; land trusts and LLCs can hide the owner.";
+
 export function buildingDossier(buildingId: string, pin14: string | null, now = Date.now()): BuildingDossierResult | null {
   const cand = CANDIDATES.find((c) => c.building_id === buildingId);
   if (!cand) return null;
   const degraded = cand.address_id === DEGRADED_ADDRESS_ID;
   const street = cand.normalized_address.split(",")[0];
   const variant = Number(buildingId.slice(-2)) % 3;
+  const taxpayer: TaxpayerOfRecord = {
+    label: "Taxpayer of record",
+    value: "EXAMPLE HOLDINGS LLC",
+    explanation: TAXPAYER_EXPLANATION,
+    source_dataset_key: "cc_parcel_addresses",
+  };
 
   const open_violations = [
     { violation_code: "CN190019", description: "Arrange for inspection of smoke detectors", status: "OPEN", violation_date: dateDaysAgo(41, now), source_record_id: `${buildingId}-v1` },
@@ -145,49 +165,49 @@ export function buildingDossier(buildingId: string, pin14: string | null, now = 
   ].slice(0, variant + 1);
 
   const result: BuildingDossierResult = {
-    building_id: buildingId,
-    pin10: buildingId,
-    primary_address: street,
-    addresses: [street, street.replace(/^(\d+)/, (n) => String(Number(n) + 2))],
-    lat: cand.lat,
-    lon: cand.lon,
-    ward: cand.ward,
-    community_area_number: cand.community_area.number,
-    community_area_name: cand.community_area.name,
-    year_built: 1924 + variant * 17,
-    building_class: variant === 2 ? "3-18 (Mixed use, 6 units or fewer)" : "2-11 (Apartment, 2–6 units)",
-    num_units: 3 + variant,
-    parcel_count: 1,
-    violations_total: 14 + variant * 5,
-    violations_open: open_violations.length,
-    violations_last_5y: 6 + variant,
-    last_violation_date: open_violations[0].violation_date,
-    open_violations,
-    permits_last_10y: 4,
-    last_permit_date: dateDaysAgo(220, now),
-    recent_permits: [
-      { permit_number: `100${buildingId.slice(-6)}`, permit_type: "PERMIT - RENOVATION/ALTERATION", work_description: "Interior remodel of rear unit kitchen and bath; no structural work.", issue_date: dateDaysAgo(220, now), source_record_id: `${buildingId}-p1` },
-      { permit_number: `099${buildingId.slice(-6)}`, permit_type: "PERMIT - EASY PERMIT PROCESS", work_description: "Replace roof covering, same material.", issue_date: dateDaysAgo(1300, now), source_record_id: `${buildingId}-p2` },
-    ],
-    is_scofflaw: false,
-    scofflaw_list_date: null,
-    vacant_violations: 0,
-    house_share_prohibited: false,
-    sr311_12m_by_type: {
-      label: "311 requests at this address, 12 months ending 30 days ago (types with fewer than 3 requests are hidden)",
-      value: { "No Heat Complaint": 4, "Rodent Baiting/Rat Complaint": 3, "Building Violation": 5 },
+    building: {
+      building_id: buildingId,
+      pin10: buildingId,
+      primary_address: street,
+      addresses: [street, street.replace(/^(\d+)/, (n) => String(Number(n) + 2))],
+      lat: cand.lat,
+      lon: cand.lon,
+      ward: cand.ward,
+      community_area_number: cand.community_area.number,
+      community_area_name: cand.community_area.name,
+      year_built: 1924 + variant * 17,
+      building_class: variant === 2 ? "3-18 (Mixed use, 6 units or fewer)" : "2-11 (Apartment, 2–6 units)",
+      num_units: 3 + variant,
+      parcel_count: 1,
+      violations_total: 14 + variant * 5,
+      violations_open: open_violations.length,
+      violations_last_5y: 6 + variant,
+      last_violation_date: open_violations[0].violation_date,
+      open_violations,
+      permits_last_10y: 4,
+      last_permit_date: dateDaysAgo(220, now),
+      recent_permits: [
+        { permit_number: `100${buildingId.slice(-6)}`, permit_type: "PERMIT - RENOVATION/ALTERATION", work_description: "Interior remodel of rear unit kitchen and bath; no structural work.", issue_date: dateDaysAgo(220, now), source_record_id: `${buildingId}-p1` },
+        { permit_number: `099${buildingId.slice(-6)}`, permit_type: "PERMIT - EASY PERMIT PROCESS", work_description: "Replace roof covering, same material.", issue_date: dateDaysAgo(1300, now), source_record_id: `${buildingId}-p2` },
+      ],
+      is_scofflaw: false,
+      scofflaw_list_date: null,
+      vacant_violations: 0,
+      house_share_prohibited: false,
+      sr311_12m_by_type: {
+        label: "311 requests at this address, 12 months ending 30 days ago",
+        counts: { "No Heat Complaint": 4, "Rodent Baiting/Rat Complaint": 3, "Building Violation": 5 },
+        note: "Request types with fewer than 3 requests are hidden to protect the people who report.",
+      },
+      taxpayer_of_record: taxpayer,
+      source_freshness: {
+        chi_building_violations: degraded ? daysAgo(DEGRADED_DAYS, now) : daysAgo(1, now),
+        chi_building_permits: daysAgo(1, now),
+        chi_311: daysAgo(1, now),
+        cc_parcel_universe: daysAgo(5, now),
+      },
+      data_as_of: daysAgo(1, now),
     },
-    taxpayer_of_record: {
-      label: "Taxpayer of record (who receives the tax bill — not necessarily the owner)",
-      value: "EXAMPLE HOLDINGS LLC",
-    },
-    source_freshness: {
-      chi_building_violations: degraded ? daysAgo(DEGRADED_DAYS, now) : daysAgo(1, now),
-      chi_building_permits: daysAgo(1, now),
-      chi_311: daysAgo(1, now),
-      cc_parcel_universe: daysAgo(5, now),
-    },
-    data_as_of: daysAgo(1, now),
     parcel: pin14
       ? {
           pin14,
@@ -199,11 +219,12 @@ export function buildingDossier(buildingId: string, pin14: string | null, now = 
           land_sf: 3125,
           beds: 6 + variant,
           apts: 3 + variant,
-          taxpayer_of_record: { label: "Taxpayer of record (not necessarily the owner)", value: "EXAMPLE HOLDINGS LLC" },
+          taxpayer_of_record: taxpayer,
           assessor_year: new Date(now).getFullYear() - 1,
           data_as_of: daysAgo(5, now),
         }
       : null,
+    message: degraded ? `Building violation data is ${DEGRADED_DAYS} days old; recent violations may be missing.` : null,
     citations: [
       cite("chi_building_violations", "22u3-xenr", "Building Violations", "id", open_violations.map((v) => v.source_record_id), now),
       cite("chi_building_permits", "ydr8-5enu", "Building Permits", "id", [`${buildingId}-p1`], now),
@@ -211,51 +232,64 @@ export function buildingDossier(buildingId: string, pin14: string | null, now = 
       cite("cc_parcel_addresses", "3723-97qp", "Assessor – Parcel Addresses", "pin", pin14 ? [pin14] : null, now),
     ],
     data_health: health(["chi_building_violations", "chi_building_permits", "chi_311", "cc_parcel_addresses"], now, degraded),
+    degraded,
   };
-  if (degraded) result.degraded = true;
   return result;
 }
 
 // ---------------------------------------------------------------------------
-// Area profiles and crime facts
+// Areas: every one of the 77 Community Areas gets deterministic FAKE numbers.
 // ---------------------------------------------------------------------------
+
+/** Small deterministic pseudo-random helper so each area's fake numbers are stable. */
+function seeded(ca: number, salt: number, min: number, max: number): number {
+  const x = Math.sin(ca * 12.9898 + salt * 78.233) * 43758.5453;
+  return min + Math.floor((x - Math.floor(x)) * (max - min + 1));
+}
 
 const REPORTING_CAVEAT =
   "311 volume reflects how often people report problems, not only how many problems there are. Some areas report more than others.";
 
 export function areaProfile(ca: number, now = Date.now()): AreaProfileResult | null {
-  const cand = CANDIDATES.find((c) => c.community_area.number === ca);
-  if (!cand) return null;
-  const k = (ca % 7) + 1;
+  const area = communityArea(ca);
+  if (!area) return null;
+  const degraded = ca === DEGRADED_CA;
   return {
-    community_area_number: ca,
-    community_area_name: cand.community_area.name,
-    buildings_count: 8_000 + k * 1_150,
-    violations_open_per_100_buildings: 3.1 + k * 0.6,
-    permits_new_construction_12m: 12 + k * 9,
-    sr311_12m_top_types: [
-      { sr_type: "Street Light Out", count: 410 + k * 40 },
-      { sr_type: "Pothole in Street", count: 380 + k * 22 },
-      { sr_type: "Rodent Baiting/Rat Complaint", count: 300 + k * 31 },
-      { sr_type: "Graffiti Removal", count: 210 + k * 12 },
-      { sr_type: "Tree Trim", count: 160 + k * 9 },
-    ],
-    sr311_water_in_basement_12m: 20 + k * 6,
-    affordable_developments: 3 + k,
-    affordable_units: 120 + k * 45,
-    reporting_caveat: REPORTING_CAVEAT,
-    source_freshness: { chi_311: daysAgo(1, now), chi_building_violations: daysAgo(ca === DEGRADED_CA ? DEGRADED_DAYS : 1, now), chi_affordable_rental: daysAgo(4, now) },
-    data_as_of: daysAgo(1, now),
-    citywide_summary: [
-      { metric: "violations_open_per_100_buildings", value: 4.2, unit: "per 100 buildings", data_as_of: daysAgo(1, now) },
-      { metric: "sr311_water_in_basement_12m_per_area_median", value: 38, unit: "requests", data_as_of: daysAgo(1, now) },
+    profile: {
+      community_area_number: ca,
+      community_area_name: area.name,
+      buildings_count: seeded(ca, 1, 3_000, 16_000),
+      violations_open_per_100_buildings: seeded(ca, 2, 20, 90) / 10,
+      permits_new_construction_12m: seeded(ca, 3, 4, 120),
+      sr311_12m_top_types: [
+        { sr_type: "Street Light Out", count: seeded(ca, 4, 200, 700) },
+        { sr_type: "Pothole in Street", count: seeded(ca, 5, 150, 600) },
+        { sr_type: "Rodent Baiting/Rat Complaint", count: seeded(ca, 6, 100, 500) },
+        { sr_type: "Graffiti Removal", count: seeded(ca, 7, 50, 400) },
+        { sr_type: "Tree Trim", count: seeded(ca, 8, 50, 300) },
+      ],
+      sr311_water_in_basement_12m: seeded(ca, 9, 8, 90),
+      affordable_developments: seeded(ca, 10, 0, 14),
+      affordable_units: seeded(ca, 11, 0, 900),
+      reporting_caveat: REPORTING_CAVEAT,
+      source_freshness: {
+        chi_311: daysAgo(1, now),
+        chi_building_violations: daysAgo(degraded ? DEGRADED_DAYS : 1, now),
+        chi_affordable_rental: daysAgo(4, now),
+      },
+      data_as_of: daysAgo(1, now),
+    },
+    citywide_context: [
+      { metric: "violations_open_per_100_buildings", value: 4.2, unit: "per 100 buildings", context_for: "violations_open_per_100_buildings", data_as_of: daysAgo(1, now) },
+      { metric: "sr311_water_in_basement_12m_per_area_median", value: 38, unit: "requests", context_for: "sr311_water_in_basement_12m", data_as_of: daysAgo(1, now) },
     ],
     citations: [
       cite("chi_311", "v6vf-nfxy", "311 Service Requests", "community_area", null, now),
       cite("chi_building_violations", "22u3-xenr", "Building Violations", "id", null, now),
       cite("chi_affordable_rental", "s6ha-ppgi", "Affordable Rental Housing Developments", "community_area", null, now),
     ],
-    data_health: health(["chi_311", "chi_building_violations", "chi_affordable_rental"], now, ca === DEGRADED_CA),
+    data_health: health(["chi_311", "chi_building_violations", "chi_affordable_rental"], now, degraded),
+    degraded,
   };
 }
 
@@ -263,27 +297,163 @@ export const CRIME_CAVEAT =
   "These are incidents reported to the Chicago Police Department, grouped into broad categories. Reported crime is not the same as risk to you, many incidents go unreported, and counts change as cases are reclassified. We don't rank or compare areas.";
 
 export function areaCrimeFacts(ca: number, now = Date.now()): AreaCrimeFactsResult | null {
-  const cand = CANDIDATES.find((c) => c.community_area.number === ca);
-  if (!cand) return null;
+  if (!communityArea(ca)) return null;
   const thisYear = new Date(now).getFullYear();
-  const rows = [];
+  const rows: AreaCrimeFactsResult["rows"] = [];
   for (let y = thisYear - 5; y <= thisYear; y++) {
-    const base = 300 + (ca % 5) * 40 + (y % 3) * 15;
+    const base = seeded(ca, y, 200, 700);
+    const ytd = y === thisYear;
     rows.push(
-      { community_area_number: ca, year: y, category: "violent" as const, incidents: Math.round(base * 0.25) },
-      { community_area_number: ca, year: y, category: "property" as const, incidents: base },
-      { community_area_number: ca, year: y, category: "other" as const, incidents: Math.round(base * 0.6) },
+      { year: y, category: "violent", incidents: Math.round(base * 0.25), is_year_to_date: ytd },
+      { year: y, category: "property", incidents: base, is_year_to_date: ytd },
+      { year: y, category: "other", incidents: Math.round(base * 0.6), is_year_to_date: ytd },
     );
   }
   return {
     community_area_number: ca,
-    community_area_name: cand.community_area.name,
     rows,
     caveat: CRIME_CAVEAT,
-    source_url: "https://data.cityofchicago.org/d/ijzp-q8t2",
+    cpd_data_url: "https://data.cityofchicago.org/d/ijzp-q8t2",
     citations: [cite("chi_crimes", "ijzp-q8t2", "Crimes – 2001 to Present", "community_area", null, now)],
     data_health: health(["chi_crimes"], now),
+    degraded: false,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Live conditions (FAKE values; real ones come from live agency/web sources)
+// ---------------------------------------------------------------------------
+
+const RADON_ZONE_HIGH = 35;
+
+/** A few fixed values so the featured areas show a mix of levels (e.g. Lincoln Square = moderate). */
+const RADON_OVERRIDES: Record<number, number> = { 4: 29, 15: 31, 21: 34, 22: 31, 41: 22, 59: 38 };
+
+export function radonPct(ca: number): number {
+  return RADON_OVERRIDES[ca] ?? seeded(ca, 20, 18, 42);
+}
+
+export function liveConditions(ca: number, now = Date.now()): LiveConditionsResult | null {
+  const area = communityArea(ca);
+  if (!area) return null;
+  const retrieved = new Date(now - 40 * 60_000).toISOString();
+  const pct = radonPct(ca);
+  const basement = seeded(ca, 9, 8, 90);
+  const aqi = seeded(ca, 21, 28, 88);
+  const ins = insuranceFor(ca);
+  const conditions: Condition[] = [
+    {
+      topic: "radon",
+      headline: pct >= RADON_ZONE_HIGH ? "Radon tests often come back high here" : "Radon is common across Illinois, including here",
+      summary: `${pct}% of home radon tests in this area were at or above the EPA action level of 4 pCi/L. A high area doesn't mean your home is high; a test kit costs about $15–$30.`,
+      level: pct >= RADON_ZONE_HIGH ? "high" : pct >= 25 ? "moderate" : "low",
+      metric: { name: "Home tests at or above 4 pCi/L", value: pct, unit: "%" },
+      sources: [
+        { title: "Illinois Emergency Management Agency – radon test results", url: "https://iemaohs.illinois.gov/nrs/radon.html", trust_level: "official", published_at: daysAgo(120, now) },
+        { title: "EPA – A Citizen's Guide to Radon", url: "https://www.epa.gov/radon", trust_level: "official", published_at: null },
+      ],
+      retrieved_at: retrieved,
+    },
+    {
+      topic: "air_quality",
+      headline: aqi > 75 ? "Air quality is moderate today" : "Air quality is good today",
+      summary: `Today's Air Quality Index near ${area.name} is about ${aqi}. People who are sensitive to air pollution may want to limit long outdoor activity when it is above 100.`,
+      level: aqi > 100 ? "high" : aqi > 50 ? "moderate" : "low",
+      metric: { name: "Air Quality Index", value: aqi, unit: "AQI" },
+      sources: [{ title: "AirNow – Chicago area forecast", url: "https://www.airnow.gov", trust_level: "official", published_at: daysAgo(0.1, now) }],
+      retrieved_at: retrieved,
+    },
+    {
+      topic: "flooding",
+      headline: "Basement flooding is reported here after heavy rain",
+      summary: `${basement} water-in-basement 311 requests in the past year. Ask about sewer backup history, and add sewer backup coverage to your insurance.`,
+      level: basement > 50 ? "high" : basement > 25 ? "moderate" : "low",
+      metric: { name: "Water-in-basement 311 requests, 12 months", value: basement, unit: "requests" },
+      sources: [{ title: "311 Service Requests (Chicago Data Portal)", url: "https://data.cityofchicago.org/d/v6vf-nfxy", trust_level: "official", published_at: daysAgo(1, now) }],
+      retrieved_at: retrieved,
+    },
+    {
+      topic: "weather_alerts",
+      headline: "No active weather alerts",
+      summary: "The National Weather Service has no watches or warnings for Cook County right now.",
+      level: "low",
+      metric: null,
+      sources: [{ title: "National Weather Service – Chicago", url: "https://www.weather.gov/lot/", trust_level: "official", published_at: daysAgo(0.05, now) }],
+      retrieved_at: retrieved,
+    },
+    {
+      topic: "insurance_costs",
+      headline: "What insurance usually runs here",
+      summary: `Homeowners insurance averages about ${money(ins.homeowners_annual_usd)} a year and renters insurance about ${money(ins.renters_monthly_usd)} a month. Averages, not quotes.`,
+      level: "unknown",
+      metric: { name: "Average homeowners premium", value: ins.homeowners_annual_usd, unit: "USD/year" },
+      sources: [{ title: "Published insurance rate averages (sample)", url: "https://idoi.illinois.gov", trust_level: "vetted", published_at: daysAgo(200, now) }],
+      retrieved_at: retrieved,
+    },
+  ];
+  return {
+    location: { community_area_number: ca, community_area_name: area.name, zip: null },
+    conditions,
+    citations: [cite("chi_311", "v6vf-nfxy", "311 Service Requests", "community_area", null, now)],
+    data_health: health(["chi_311"], now),
+    degraded: true,
+    live: true,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Insurance averages and the Neighborhood home report
+// ---------------------------------------------------------------------------
+
+export function insuranceFor(ca: number): InsuranceAverage {
+  const area = communityArea(ca)!;
+  return {
+    community_area_number: ca,
+    community_area_name: area.name,
+    homeowners_annual_usd: seeded(ca, 30, 1_350, 2_150),
+    renters_monthly_usd: seeded(ca, 31, 14, 26),
+  };
+}
+
+export function insuranceAverages(now = Date.now()): InsuranceAveragesResult {
+  return {
+    averages: COMMUNITY_AREAS.map((a) => insuranceFor(a.number)),
+    note: "Averages, not quotes. Your price depends on the home, coverage and deductible.",
+    as_of: daysAgo(200, now),
+    citations: [],
+    data_health: [],
+    degraded: false,
+  };
+}
+
+export function nextStepFor(ca: number, mode: HomeMode): NextStep {
+  const area = communityArea(ca)!;
+  const pct = radonPct(ca);
+  if (mode === "buy") {
+    return pct >= RADON_ZONE_HIGH
+      ? {
+          title: "Add a radon test and a sewer scope to your inspection",
+          detail: `In ${area.name}, ${pct}% of home radon tests were high. Both tests are cheap compared with fixing a surprise after closing.`,
+          action: { label: "See the buying walk-through", url: "/#checklist" },
+        }
+      : {
+          title: "Add a sewer scope to your inspection",
+          detail: `The line from the house to the street is the owner's to fix, and basement water is reported in ${area.name} after heavy rain.`,
+          action: { label: "See the buying walk-through", url: "/#checklist" },
+        };
+  }
+  return {
+    title: "Before you sign, ask the landlord in writing about open building violations",
+    detail: "Get a written receipt for any deposit and take dated photos of every room on move-in day.",
+    action: { label: "See the renting walk-through", url: "/#checklist" },
+  };
+}
+
+export function areaReport(ca: number, mode: HomeMode, now = Date.now()): AreaReportResult | null {
+  const profile = areaProfile(ca, now);
+  const live = liveConditions(ca, now);
+  if (!profile || !live) return null;
+  return { next_step: nextStepFor(ca, mode), area_profile: profile, live_conditions: live };
 }
 
 // ---------------------------------------------------------------------------

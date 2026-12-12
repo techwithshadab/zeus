@@ -25,14 +25,14 @@ export function ChecklistPanel({ data, citationNumber }: { data: Checklist; cita
                 type="checkbox"
                 checked={done[item.id] ?? false}
                 onChange={(e) => setDone((d) => ({ ...d, [item.id]: e.target.checked }))}
-                className="mt-1 h-4 w-4 shrink-0 accent-brick"
+                className="mt-1 h-4 w-4 shrink-0 accent-accent"
               />
               <label htmlFor={id} className="min-w-0">
-                <span className={done[item.id] ? "text-muted line-through" : ""}>{item.text}</span>
+                <span className={done[item.id] ? "text-soft line-through" : ""}>{item.text}</span>
                 {nums.length > 0 && (
-                  <span className="text-xs text-muted"> (source {nums.map((n) => `[${n}]`).join(" ")})</span>
+                  <span className="text-xs text-soft"> (source {nums.map((n) => `[${n}]`).join(" ")})</span>
                 )}
-                {item.detail && <span className="block text-xs text-muted">{item.detail}</span>}
+                {item.detail && <span className="block text-xs text-soft">{item.detail}</span>}
               </label>
             </li>
           );

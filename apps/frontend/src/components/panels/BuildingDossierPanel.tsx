@@ -1,24 +1,26 @@
 import type { BuildingDossierResult } from "@/lib/api/types";
-import { formatDate, formatNumber, unlabel } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
 import { Facts, PanelShell } from "./PanelShell";
 
 const yesNo = (b: boolean) => (b ? "Yes" : "No");
 
-export function BuildingDossierPanel({ data }: { data: BuildingDossierResult }) {
-  const sr311 = unlabel(data.sr311_12m_by_type, "311 requests at this address, 12 months ending 30 days ago");
-  const sr311Entries = Object.entries(sr311.value ?? {}).sort((a, b) => b[1] - a[1]);
-  const taxpayer = unlabel(data.taxpayer_of_record, "Taxpayer of record (not necessarily the owner)");
-  const parcel = data.parcel ?? null;
+export function BuildingDossierPanel({ data: result }: { data: BuildingDossierResult }) {
+  const data = result.building;
+  const sr311 = data.sr311_12m_by_type;
+  const sr311Entries = Object.entries(sr311.counts ?? {}).sort((a, b) => b[1] - a[1]);
+  const taxpayer = data.taxpayer_of_record;
+  const parcel = result.parcel ?? null;
 
   return (
     <PanelShell
       title="Property Dossier"
       subtitle={`${data.primary_address} · ${data.community_area_name} · Ward ${data.ward}`}
       dataAsOf={data.data_as_of}
-      citations={data.citations}
-      dataHealth={data.data_health}
-      degraded={data.degraded}
+      citations={result.citations}
+      dataHealth={result.data_health}
+      degraded={result.degraded}
     >
+      {result.message && <p className="mb-3 text-sm text-ink">{result.message}</p>}
       <Facts
         items={[
           ["Year built", data.year_built ?? "Not recorded"],
@@ -39,14 +41,14 @@ export function BuildingDossierPanel({ data }: { data: BuildingDossierResult }) 
       />
       {data.open_violations.length > 0 && (
         <details className="mt-2">
-          <summary className="cursor-pointer text-lake underline">
+          <summary className="cursor-pointer text-accent underline">
             Show {data.open_violations.length} open violation{data.open_violations.length === 1 ? "" : "s"}
           </summary>
           <ul className="mt-2 space-y-2">
             {data.open_violations.map((v) => (
               <li key={v.source_record_id} className="rounded border border-line p-2">
                 <p className="font-medium">{v.description}</p>
-                <p className="text-xs text-muted">
+                <p className="text-xs text-soft">
                   {v.violation_code} · {v.status} · issued {formatDate(v.violation_date)}
                 </p>
               </li>
@@ -64,12 +66,12 @@ export function BuildingDossierPanel({ data }: { data: BuildingDossierResult }) 
       />
       {data.recent_permits.length > 0 && (
         <details className="mt-2">
-          <summary className="cursor-pointer text-lake underline">Show recent permits</summary>
+          <summary className="cursor-pointer text-accent underline">Show recent permits</summary>
           <ul className="mt-2 space-y-2">
             {data.recent_permits.map((p) => (
               <li key={p.source_record_id} className="rounded border border-line p-2">
                 <p className="font-medium">{p.work_description}</p>
-                <p className="text-xs text-muted">
+                <p className="text-xs text-soft">
                   {p.permit_type} · #{p.permit_number} · issued {formatDate(p.issue_date)}
                 </p>
               </li>
@@ -88,8 +90,8 @@ export function BuildingDossierPanel({ data }: { data: BuildingDossierResult }) 
       />
 
       <h4 className="mt-5 font-semibold">311 requests</h4>
-      <p className="text-xs text-muted">{sr311.label}</p>
-      {sr311.note && <p className="text-xs text-muted">{sr311.note}</p>}
+      <p className="text-xs text-soft">{sr311.label}</p>
+      {sr311.note && <p className="text-xs text-soft">{sr311.note}</p>}
       {sr311Entries.length ? (
         <ul className="mt-1 divide-y divide-line">
           {sr311Entries.map(([type, count]) => (
@@ -105,6 +107,7 @@ export function BuildingDossierPanel({ data }: { data: BuildingDossierResult }) 
 
       <h4 className="mt-5 font-semibold">Tax bill</h4>
       <Facts items={[[taxpayer.label, taxpayer.value ?? "Not recorded"]]} />
+      <p className="mt-1 text-xs text-soft">{taxpayer.explanation}</p>
       {parcel && (
         <div className="mt-3">
           <Facts

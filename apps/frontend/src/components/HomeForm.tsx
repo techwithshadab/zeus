@@ -64,7 +64,7 @@ export function HomeForm() {
 
       <fieldset className="mt-8" aria-describedby={error ? "journey-error" : undefined}>
         <legend className="text-xl font-semibold">What brings you here?</legend>
-        <p className="mt-1 text-sm text-muted">Pick a Journey. You can switch later.</p>
+        <p className="mt-1 text-sm text-soft">Pick a Journey. You can switch later.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {JOURNEYS.map((id) => {
             const j = JOURNEY_META[id];
@@ -73,8 +73,8 @@ export function HomeForm() {
               <label
                 key={id}
                 htmlFor={`journey-${id}`}
-                className={`flex cursor-pointer gap-3 rounded-lg border bg-white p-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-lake ${
-                  checked ? "border-brick ring-2 ring-brick" : "border-line hover:border-muted"
+                className={`flex cursor-pointer gap-3 rounded-lg border bg-paper p-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-accent ${
+                  checked ? "border-ink ring-2 ring-ink" : "border-line hover:border-soft"
                 }`}
               >
                 <input
@@ -87,24 +87,24 @@ export function HomeForm() {
                     setJourney(id);
                     setError("");
                   }}
-                  className="mt-1 h-4 w-4 accent-brick"
+                  className="mt-1 h-4 w-4 accent-accent"
                 />
                 <span>
                   <span className="block font-medium text-ink">{j.title}</span>
-                  <span className="mt-1 block text-sm text-muted">{j.blurb}</span>
+                  <span className="mt-1 block text-sm text-soft">{j.blurb}</span>
                 </span>
               </label>
             );
           })}
         </div>
         {error && (
-          <p id="journey-error" role="alert" className="mt-2 text-sm font-medium text-alert">
+          <p id="journey-error" role="alert" className="mt-2 text-sm font-medium text-high">
             {error}
           </p>
         )}
       </fieldset>
 
-      <button type="submit" className="mt-6 w-full rounded-md bg-brick px-6 py-3 font-medium text-white hover:bg-brick-dark sm:w-auto">
+      <button type="submit" className="mt-6 w-full rounded-md bg-ink px-6 py-3 font-medium text-white hover:bg-night2 sm:w-auto">
         Start
       </button>
     </form>

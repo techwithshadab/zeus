@@ -1,30 +1,78 @@
 @import "tailwindcss";
 
 /*
- * Palette. Text/background pairs are checked for WCAG AA contrast in
- * tests/unit/contrast.test.ts — update both together.
+ * Design tokens from themes/Zeus html. Text/background pairs are checked for
+ * WCAG AA contrast in tests/unit/contrast.test.ts — update both together.
+ * Fonts are loaded with next/font in app/layout.tsx and exposed as CSS variables.
  */
 @theme {
-  --color-brick: #9c3d2a;
-  --color-brick-dark: #7a2e1f;
-  --color-lake: #1f4e79;
-  --color-lake-light: #e6eef6;
-  --color-limestone: #f5f1ea;
-  --color-ink: #1c1917;
-  --color-muted: #57534e;
-  --color-line: #d6d3d1;
-  --color-warn-bg: #fdf3d8;
-  --color-warn-ink: #5c3d00;
-  --color-alert: #8a1c10;
-  --color-ok: #1f6b3a;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-bg: #f3eee5;
+  --color-paper: #fbf8f2;
+  --color-ink: #10171f;
+  --color-soft: #5b6472;
+  --color-line: #ddd5c7;
+  --color-accent: #2e5a93;
+  --color-accent-2: #244a7a;
+  --color-gold: #e3b341;
+  --color-goldtx: #8a6a12;
+  --color-night: #10171f;
+  --color-night2: #1a2430;
+  --color-sky1: #cfe2f4;
+  --color-sky2: #eaf2fa;
+  --color-low: #0f7268;
+  --color-mod: #8f5600;
+  --color-high: #b3263a;
+  --color-ok: #2e7a34;
+  --color-warn-bg: #fbf1da;
+  --color-seg: #e9e2d5;
+  --color-night-soft: #b8c0cb;
+  --font-sans: var(--font-hanken), "Hanken Grotesk", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-archivo), "Archivo", "Arial Narrow", Arial, sans-serif;
 }
 
-html { background: var(--color-limestone); color: var(--color-ink); }
-body { background: var(--color-limestone); }
-:focus-visible { outline: 3px solid var(--color-lake); outline-offset: 2px; }
+html { background: var(--color-bg); color: var(--color-ink); scroll-padding-top: 88px; }
+body { background: var(--color-bg); font-size: 17px; line-height: 1.6; overflow-x: clip; }
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; border-radius: 6px; }
+.dark-surface :focus-visible { outline-color: var(--color-gold); }
+a { text-underline-offset: 3px; }
 
-a { text-underline-offset: 2px; }
+/* Display type: condensed, uppercase (Archivo with the wdth axis). */
+.disp {
+  font-family: var(--font-display);
+  font-stretch: 78%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+.disp-h2 { font-size: clamp(40px, 6.4vw, 92px); }
+
+/* Highlighter behind the hero's key phrase. */
+.hl { background: linear-gradient(transparent 70%, rgba(227, 179, 65, 0.75) 70%, rgba(227, 179, 65, 0.75) 94%, transparent 94%); }
+
+/* Pill buttons and segmented controls from the reference design. */
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 24px; border-radius: 999px; font-weight: 600; font-size: 16px;
+  text-decoration: none; cursor: pointer; border: 1.5px solid var(--color-ink); background: transparent; color: var(--color-ink);
+}
+.pill-dark { background: var(--color-ink); color: #fff; }
+.pill-light { border-color: #fff; color: #fff; }
+.seg { display: inline-flex; background: var(--color-seg); border-radius: 999px; padding: 4px; }
+.seg button { border: 0; background: none; border-radius: 999px; padding: 8px 18px; font-weight: 700; cursor: pointer; color: var(--color-soft); min-height: 42px; }
+.seg button[aria-pressed="true"] { background: var(--color-ink); color: #fff; }
+.seg-dark { background: #2a3441; }
+.seg-dark button { color: var(--color-night-soft); }
+.seg-dark button[aria-pressed="true"] { background: var(--color-bg); color: var(--color-ink); }
+
+/* Risk level chips. */
+.level-low { color: var(--color-low); }
+.level-moderate { color: var(--color-mod); }
+.level-high { color: var(--color-high); }
+.level-unknown { color: var(--color-soft); }
+
+@keyframes mic-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(179, 38, 58, 0.5); } 50% { box-shadow: 0 0 0 8px rgba(179, 38, 58, 0); } }
+.mic-on { animation: mic-pulse 1.4s ease-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

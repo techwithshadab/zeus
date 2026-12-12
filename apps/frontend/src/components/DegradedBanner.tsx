@@ -8,7 +8,7 @@ import { datasetTitle, daysSince, formatDate } from "@/lib/format";
 export function DegradedBanner({ entries, now }: { entries: DataHealthEntry[]; now?: Date }) {
   if (entries.length === 0) return null;
   return (
-    <div role="status" className="rounded-md border border-warn-ink/40 bg-warn-bg px-4 py-3 text-sm text-warn-ink">
+    <div role="status" className="rounded-md border border-mod/40 bg-warn-bg px-4 py-3 text-sm text-mod">
       <p className="font-semibold">Some City data may be out of date</p>
       <ul className="mt-1 list-disc pl-5">
         {entries.map((e) => {

@@ -7,7 +7,7 @@ import type { JourneyMeta } from "@/lib/journeys";
  */
 export function JourneyRunTimeline({ journey, panelTypes }: { journey: JourneyMeta; panelTypes: PanelType[] }) {
   return (
-    <section aria-labelledby="journey-run-heading" className="rounded-lg border border-line bg-white p-4">
+    <section aria-labelledby="journey-run-heading" className="rounded-lg border border-line bg-paper p-4">
       <h2 id="journey-run-heading" className="text-base font-semibold">
         Your {journey.name} Journey
       </h2>
@@ -19,12 +19,12 @@ export function JourneyRunTimeline({ journey, panelTypes }: { journey: JourneyMe
               <span
                 aria-hidden="true"
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${
-                  started ? "border-ok bg-ok text-white" : "border-muted text-muted"
+                  started ? "border-ok bg-ok text-white" : "border-soft text-soft"
                 }`}
               >
                 {started ? "✓" : i + 1}
               </span>
-              <span className={started ? "text-ink" : "text-muted"}>
+              <span className={started ? "text-ink" : "text-soft"}>
                 {s.label}
                 <span className="sr-only">{started ? " (started)" : " (not started)"}</span>
               </span>
@@ -32,7 +32,7 @@ export function JourneyRunTimeline({ journey, panelTypes }: { journey: JourneyMe
           );
         })}
       </ol>
-      <p className="mt-3 text-xs text-muted">Progress is kept for this visit only, for now.</p>
+      <p className="mt-3 text-xs text-soft">Progress is kept for this visit only, for now.</p>
     </section>
   );
 }

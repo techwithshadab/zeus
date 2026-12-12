@@ -6,7 +6,7 @@
 
 import { encodeSseEvent } from "@/lib/api/sse";
 import { isJourney, type Journey, type ResolveLocationResult, type ZeusStreamEvent } from "@/lib/api/types";
-import { CANDIDATES, areaProfile, buildingDossier, datasetHealth } from "./fixtures";
+import { CANDIDATES, areaProfile, areaReport, buildingDossier, datasetHealth, insuranceAverages } from "./fixtures";
 import { buildScenario } from "./scenarios";
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -80,6 +80,13 @@ export function handleMock(req: MockRequest): Response {
       const a = areaProfile(Number(p[1]));
       return a ? json(a) : notFound("We couldn't find that Community Area.");
     }
+    case "GET /areas/:id/report": {
+      const mode = req.searchParams.get("mode") === "buy" ? "buy" : "rent";
+      const r = areaReport(Number(p[1]), mode);
+      return r ? json(r) : notFound("We couldn't find that Community Area.");
+    }
+    case "GET /insurance/averages":
+      return json(insuranceAverages());
     case "GET /datasets/health":
       return json(datasetHealth());
     case "POST /conversations": {

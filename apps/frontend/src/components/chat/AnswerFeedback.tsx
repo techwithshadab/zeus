@@ -41,13 +41,13 @@ export function AnswerFeedback({ messageId }: { messageId: string }) {
   return (
     <div className="mt-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-muted">Was this helpful?</span>
+        <span className="text-xs text-soft">Was this helpful?</span>
         <button
           type="button"
           aria-pressed={rating === "up"}
           aria-label="Helpful"
           onClick={() => rate("up")}
-          className={`${btn} ${rating === "up" ? "border-ok bg-ok text-white" : "border-line bg-white text-ink hover:border-muted"}`}
+          className={`${btn} ${rating === "up" ? "border-ok bg-ok text-white" : "border-line bg-paper text-ink hover:border-soft"}`}
         >
           <Thumb />
         </button>
@@ -56,7 +56,7 @@ export function AnswerFeedback({ messageId }: { messageId: string }) {
           aria-pressed={rating === "down"}
           aria-label="Not helpful"
           onClick={() => rate("down")}
-          className={`${btn} ${rating === "down" ? "border-brick bg-brick text-white" : "border-line bg-white text-ink hover:border-muted"}`}
+          className={`${btn} ${rating === "down" ? "border-ink bg-ink text-white" : "border-line bg-paper text-ink hover:border-soft"}`}
         >
           <Thumb down />
         </button>
@@ -65,12 +65,12 @@ export function AnswerFeedback({ messageId }: { messageId: string }) {
           aria-expanded={reportOpen}
           aria-controls={formId}
           onClick={() => setReportOpen((o) => !o)}
-          className="text-sm text-lake underline"
+          className="text-sm text-accent underline"
         >
           Report a wrong answer
         </button>
       </div>
-      <p className="mt-1 text-xs text-muted" aria-live="polite">
+      <p className="mt-1 text-xs text-soft" aria-live="polite">
         {note}
       </p>
       <div id={formId} hidden={!reportOpen}>
@@ -90,18 +90,18 @@ export function AnswerFeedback({ messageId }: { messageId: string }) {
               rows={3}
               maxLength={2000}
               required
-              className="w-full rounded-md border border-muted bg-white p-2 text-sm"
+              className="w-full rounded-md border border-soft bg-paper p-2 text-sm"
             />
             <div className="flex items-center gap-3">
               <button
                 type="submit"
                 disabled={reportState === "sending"}
-                className="rounded-md bg-lake px-3 py-1.5 text-sm font-medium text-white disabled:opacity-70"
+                className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-70"
               >
                 {reportState === "sending" ? "Sending…" : "Send report"}
               </button>
               {reportState === "failed" && (
-                <span className="text-sm text-alert" role="alert">
+                <span className="text-sm text-high" role="alert">
                   Couldn&apos;t send. Please try again.
                 </span>
               )}

@@ -7,10 +7,12 @@
 import { readZeusEvents } from "./sse";
 import type {
   AreaProfileResult,
+  AreaReportResult,
+  HomeMode,
+  InsuranceAveragesResult,
   BuildingDossierResult,
   CreateConversationResponse,
   DatasetHealthResult,
-  DatasetHealthRow,
   FeedbackRequest,
   Journey,
   ResolveLocationResult,
@@ -58,9 +60,17 @@ export function getAreaProfile(communityAreaNumber: number, signal?: AbortSignal
   return request<AreaProfileResult>(`/v1/areas/${communityAreaNumber}/profile`, { signal });
 }
 
-export async function getDatasetHealth(signal?: AbortSignal): Promise<DatasetHealthRow[]> {
-  const body = await request<DatasetHealthResult>(`/v1/datasets/health`, { signal });
-  return Array.isArray(body) ? body : body.datasets;
+export function getDatasetHealth(signal?: AbortSignal) {
+  return request<DatasetHealthResult>(`/v1/datasets/health`, { signal });
+}
+
+/** Neighborhood home report (frontend-proposed endpoint, see contracts §4). */
+export function getAreaReport(communityAreaNumber: number, mode: HomeMode, signal?: AbortSignal) {
+  return request<AreaReportResult>(`/v1/areas/${communityAreaNumber}/report?mode=${mode}`, { signal });
+}
+
+export function getInsuranceAverages(signal?: AbortSignal) {
+  return request<InsuranceAveragesResult>(`/v1/insurance/averages`, { signal });
 }
 
 export function createConversation(journey?: Journey) {

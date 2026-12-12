@@ -22,7 +22,7 @@ export function packetToText(p: HandoffPacket): string {
     "",
     `What happens next: ${p.what_happens_next}`,
     "",
-    "Prepared with Zeus (unofficial, not affiliated with the City of Chicago). AI-generated; check with the office above.",
+    "Prepared with Zeus. AI-generated general information; check details with the office above.",
   ];
   return lines.filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n").replace(/\n{3,}/g, "\n\n");
 }
@@ -59,10 +59,10 @@ export function EscalationPanel({ data }: { data: HandoffPacket }) {
       sectionProps={{ "data-print-packet": "" }}
       actions={
         <div className="flex gap-2" data-print-hide="">
-          <button type="button" onClick={copy} className="rounded-md border border-lake px-3 py-1.5 text-sm font-medium text-lake hover:bg-lake-light">
+          <button type="button" onClick={copy} className="rounded-md border border-accent px-3 py-1.5 text-sm font-medium text-accent hover:bg-sky2">
             Copy
           </button>
-          <button type="button" onClick={print} className="rounded-md border border-lake px-3 py-1.5 text-sm font-medium text-lake hover:bg-lake-light">
+          <button type="button" onClick={print} className="rounded-md border border-accent px-3 py-1.5 text-sm font-medium text-accent hover:bg-sky2">
             Print
           </button>
         </div>
@@ -72,25 +72,25 @@ export function EscalationPanel({ data }: { data: HandoffPacket }) {
         {copied === "ok" ? "Handoff Packet copied." : copied === "fail" ? "Couldn't copy. Select the text instead." : ""}
       </p>
       {copied && (
-        <p aria-hidden="true" className="mb-2 text-xs text-muted" data-print-hide="">
+        <p aria-hidden="true" className="mb-2 text-xs text-soft" data-print-hide="">
           {copied === "ok" ? "Copied." : "Couldn't copy. Select the text instead."}
         </p>
       )}
-      <div className="rounded-md bg-lake-light p-3">
+      <div className="rounded-md bg-sky2 p-3">
         <p className="font-semibold">{data.party.name}</p>
-        {data.party.kind && <p className="text-xs text-muted">{data.party.kind}</p>}
+        {data.party.kind && <p className="text-xs text-soft">{data.party.kind}</p>}
         <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
           {data.party.phone && (
-            <a className="text-lake underline" href={`tel:${tel}`}>
+            <a className="text-accent underline" href={`tel:${tel}`}>
               Call {data.party.phone}
             </a>
           )}
           {data.party.url && (
-            <a className="text-lake underline" href={data.party.url} target="_blank" rel="noopener noreferrer">
+            <a className="text-accent underline" href={data.party.url} target="_blank" rel="noopener noreferrer">
               Website<span className="sr-only"> (opens in a new tab)</span>
             </a>
           )}
-          {data.party.hours && <span className="text-muted">{data.party.hours}</span>}
+          {data.party.hours && <span className="text-soft">{data.party.hours}</span>}
         </p>
       </div>
       <div className="mt-3">

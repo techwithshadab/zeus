@@ -8,6 +8,7 @@ const pushed: string[] = [];
 (globalThis as unknown as { __pushed: string[] }).__pushed = pushed;
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: (href: string) => (globalThis as unknown as { __pushed: string[] }).__pushed.push(href), replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
+  usePathname: () => (globalThis as unknown as { __pathname?: string }).__pathname ?? "/",
   notFound: () => {
     throw new Error("notFound");
   },
@@ -28,6 +29,12 @@ async function mockFetch(input: RequestInfo | URL, init: RequestInit = {}): Prom
 
 beforeEach(() => {
   pushed.length = 0;
+  (globalThis as unknown as { __pathname?: string }).__pathname = "/";
+  try {
+    localStorage.clear();
+  } catch {
+    /* ignore */
+  }
   vi.stubGlobal("fetch", vi.fn(mockFetch));
   Object.defineProperty(navigator, "clipboard", {
     configurable: true,

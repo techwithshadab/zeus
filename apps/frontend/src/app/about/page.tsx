@@ -6,8 +6,8 @@ import { DATASET_TITLES } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "About Zeus: data sources and limits",
-  description: "Zeus is unofficial, independent and free. Here is where its data comes from and what it can't do.",
+  title: "How Zeus works · data sources and limits",
+  description: "Where Zeus's data comes from, how answers are made, and what Zeus can't do.",
 };
 
 const SOURCES: { key: string; portal: string; id: string }[] = [
@@ -29,16 +29,11 @@ const SOURCES: { key: string; portal: string; id: string }[] = [
 
 export default function AboutPage() {
   return (
-    <main id="main" className="mx-auto max-w-3xl px-4 py-10 leading-relaxed">
-      <h1 className="text-3xl font-semibold tracking-tight text-brick-dark">About Zeus</h1>
-      <p className="mt-3 text-lg">
-        Zeus is your neighbor who knows how Chicago works. It is <strong>unofficial, independent and free</strong>.
-      </p>
-
-      <h2 className="mt-8 text-xl font-semibold">Not the City</h2>
-      <p className="mt-2">
-        Zeus is not affiliated with, endorsed by or run by the City of Chicago, Cook County or the State of Illinois.
-        When something needs an official decision, Zeus tells you which office handles it and helps you prepare.
+    <main id="main" className="mx-auto max-w-3xl px-5 py-12 leading-relaxed">
+      <h1 className="disp text-[clamp(44px,6vw,76px)]">How Zeus works</h1>
+      <p className="mt-4 text-lg">
+        Zeus is a plain-English guide for Chicago renters and buyers: your rights, what to check, insurance costs and radon,
+        neighborhood by neighborhood.
       </p>
 
       <h2 className="mt-8 text-xl font-semibold">How answers are made</h2>
@@ -58,12 +53,12 @@ export default function AboutPage() {
       <h2 className="mt-8 text-xl font-semibold">Limits</h2>
       <ul className="mt-2 list-disc space-y-1 pl-6">
         <li>
-          <strong>Not legal, financial or insurance advice.</strong> Zeus explains and compares; for your own situation,
+          <strong>General information, not legal, insurance or inspection advice.</strong> Zeus explains and compares; for your own situation,
           talk to a lawyer, legal aid group, housing counselor or licensed professional.
         </li>
         <li>
           <strong>Not for emergencies.</strong> If someone is in danger, or you smell gas or see fire, call{" "}
-          <a href="tel:911" className="text-lake underline">911</a>.
+          <a href="tel:911" className="text-accent underline">911</a>.
         </li>
         <li>
           The &ldquo;taxpayer of record&rdquo; is who gets the property tax bill. It isn&apos;t necessarily the owner.
@@ -84,17 +79,18 @@ export default function AboutPage() {
 
       <h2 className="mt-8 text-xl font-semibold">Data sources</h2>
       <p className="mt-2">
-        Chicago Data Portal and Cook County open data, used under their terms of use. The data is provided by the City
-        of Chicago and Cook County &ldquo;as is&rdquo;, without warranties.
+        Data: City of Chicago Data Portal, Cook County, EPA/Illinois sources, used under their terms of use. The data is
+        provided by its publishers &ldquo;as is&rdquo;, without warranties. Live conditions (radon, air quality, weather, flooding)
+        come from agency and web sources and always show when they were checked.
       </p>
       <ul className="mt-3 space-y-1">
         {SOURCES.map((s) => (
           <li key={s.key}>
-            <a href={`https://${s.portal}/d/${s.id}`} className="text-lake underline" target="_blank" rel="noopener noreferrer">
+            <a href={`https://${s.portal}/d/${s.id}`} className="text-accent underline" target="_blank" rel="noopener noreferrer">
               {DATASET_TITLES[s.key]}
               <span className="sr-only"> (opens in a new tab)</span>
             </a>{" "}
-            <span className="text-sm text-muted">({s.portal})</span>
+            <span className="text-sm text-soft">({s.portal})</span>
           </li>
         ))}
       </ul>
@@ -106,7 +102,7 @@ export default function AboutPage() {
       </p>
 
       <p className="mt-10">
-        <Link href="/" className="text-lake underline">Back to Zeus</Link>
+        <Link href="/" className="text-accent underline">Back to home</Link>
       </p>
     </main>
   );

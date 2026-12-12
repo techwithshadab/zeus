@@ -1,8 +1,9 @@
 import { render } from "@testing-library/react";
 import axe from "axe-core";
 import { expect } from "vitest";
+import { LetsChat } from "@/components/chat/LetsChat";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { UnofficialBanner } from "@/components/UnofficialBanner";
 
 /** Render a page inside the same chrome as app/layout.tsx (minus <html>/<body>). */
 export function renderPage(page: React.ReactNode) {
@@ -10,16 +11,16 @@ export function renderPage(page: React.ReactNode) {
     <>
       <a href="#main" className="sr-only">Skip to content</a>
       <div id="emergency-root" />
-      <UnofficialBanner />
       <SiteHeader />
       {page}
-      <footer>Zeus · Unofficial, independent, free.</footer>
+      <SiteFooter />
+      <LetsChat />
     </>,
   );
 }
 
 /**
- * Run axe-core (WCAG 2.0/2.1 A + AA rules) against the document.
+ * Run axe-core (WCAG 2.0/2.1 A + AA rules plus best practices) against the document.
  * `color-contrast` needs real layout, which jsdom lacks; the palette is checked
  * numerically in tests/unit/contrast.test.ts instead.
  */

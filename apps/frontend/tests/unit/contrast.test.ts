@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 /** WCAG 2.1 contrast for the palette in globals.css (axe can't compute contrast in jsdom). */
 const css = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
 const token = (name: string): string => {
-  const m = css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`));
+  const m = css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6});`));
   if (!m) throw new Error(`missing token ${name}`);
   return m[1];
 };
@@ -22,23 +22,32 @@ const WHITE = "#ffffff";
 
 // [foreground, background] pairs used for normal-size text.
 const PAIRS: [string, string, string][] = [
-  ["ink on limestone", token("ink"), token("limestone")],
-  ["muted on limestone", token("muted"), token("limestone")],
-  ["muted on white", token("muted"), WHITE],
-  ["lake link on white", token("lake"), WHITE],
-  ["lake on lake-light", token("lake"), token("lake-light")],
-  ["muted on lake-light", token("muted"), token("lake-light")],
-  ["white on brick (buttons)", WHITE, token("brick")],
-  ["white on brick-dark", WHITE, token("brick-dark")],
-  ["brick-dark heading on limestone", token("brick-dark"), token("limestone")],
-  ["warn ink on warn bg", token("warn-ink"), token("warn-bg")],
-  ["white on alert (emergency)", WHITE, token("alert")],
-  ["alert text on white", token("alert"), WHITE],
-  ["alert text on limestone", token("alert"), token("limestone")],
-  ["ok text on white", token("ok"), WHITE],
-  ["white on ok", WHITE, token("ok")],
-  ["white on lake (your messages)", WHITE, token("lake")],
-  ["white on muted (disabled button)", WHITE, token("muted")],
+  ["ink on bg", token("ink"), token("bg")],
+  ["ink on paper", token("ink"), token("paper")],
+  ["soft on bg", token("soft"), token("bg")],
+  ["soft on paper", token("soft"), token("paper")],
+  ["soft on white", token("soft"), WHITE],
+  ["soft on sky2", token("soft"), token("sky2")],
+  ["accent link on white", token("accent"), WHITE],
+  ["accent on paper", token("accent"), token("paper")],
+  ["accent on sky2 (bolt label)", token("accent"), token("sky2")],
+  ["ink on sky2 (bolt text)", token("ink"), token("sky2")],
+  ["white on ink (dark pills)", WHITE, token("ink")],
+  ["white on accent (your messages)", WHITE, token("accent")],
+  ["ink on gold (demo strip)", token("ink"), token("gold")],
+  ["gold on night (dark band)", token("gold"), token("night")],
+  ["gold on night2", token("gold"), token("night2")],
+  ["night-soft on night2", token("night-soft"), token("night2")],
+  ["bg on night", token("bg"), token("night")],
+  ["goldtx on white", token("goldtx"), WHITE],
+  ["low level on paper", token("low"), token("paper")],
+  ["moderate level on paper", token("mod"), token("paper")],
+  ["high level on paper", token("high"), token("paper")],
+  ["ok on white", token("ok"), WHITE],
+  ["mod on warn bg (degraded banner)", token("mod"), token("warn-bg")],
+  ["white on high (emergency, mic on)", WHITE, token("high")],
+  ["white on soft (disabled button)", WHITE, token("soft")],
+  ["soft on seg", token("soft"), token("seg")],
 ];
 
 describe("palette contrast (WCAG AA, 4.5:1)", () => {

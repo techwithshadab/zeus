@@ -9,6 +9,7 @@ import type {
   DoneEventData,
   EmergencyEventData,
   ErrorEventData,
+  NextStep,
   PanelEventData,
   StatusEventData,
   StatusStage,
@@ -30,6 +31,8 @@ export interface AssistantTurn {
   stagesSeen: StatusStage[];
   citations: CitationEventData[];
   panelTypes: PanelEventData["type"][];
+  /** The "bolt of clarity" shown at the top of this answer. */
+  nextStep: NextStep | null;
   done: DoneEventData | null;
   error: ErrorEventData | null;
   emergency: EmergencyEventData | null;
@@ -40,7 +43,7 @@ export type Turn = ResidentTurn | AssistantTurn;
 export interface ChatState {
   turns: Turn[];
   emergency: EmergencyEventData | null;
-  /** Latest panel of each type, in first-seen order. */
+  /** Latest panel of each type, in first-seen order (next_step lives on its answer instead). */
   panels: PanelEventData[];
   /** Data health reported by panels in this conversation (all statuses). */
   health: DataHealthEntry[];
@@ -63,6 +66,7 @@ function newAssistant(id: string): AssistantTurn {
     stagesSeen: [],
     citations: [],
     panelTypes: [],
+    nextStep: null,
     done: null,
     error: null,
     emergency: null,
@@ -70,6 +74,8 @@ function newAssistant(id: string): AssistantTurn {
 }
 
 function healthOf(panel: PanelEventData): DataHealthEntry[] {
+  // live_conditions is always `degraded: true` by design (live sources); its own panel says so.
+  if (panel.type === "live_conditions") return [];
   const d = panel.data as { data_health?: DataHealthEntry[] };
   return Array.isArray(d.data_health) ? d.data_health : [];
 }
@@ -99,8 +105,10 @@ export function applyEvent(turn: AssistantTurn, event: ZeusStreamEvent): Assista
       return { ...turn, emergency: event.data };
     case "token":
       return { ...turn, text: turn.text + event.data.text };
-    case "panel":
-      return turn.panelTypes.includes(event.data.type) ? turn : { ...turn, panelTypes: [...turn.panelTypes, event.data.type] };
+    case "panel": {
+      const t = event.data.type === "next_step" ? { ...turn, nextStep: event.data.data } : turn;
+      return t.panelTypes.includes(event.data.type) ? t : { ...t, panelTypes: [...t.panelTypes, event.data.type] };
+    }
     case "citation":
       return turn.citations.some((c) => c.id === event.data.id)
         ? { ...turn, citations: turn.citations.map((c) => (c.id === event.data.id ? event.data : c)) }
@@ -123,7 +131,7 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       const { event } = action;
       const turns = state.turns.map((t) => (t.id === action.turnId && t.role === "assistant" ? applyEvent(t, event) : t));
       let { panels, health, emergency } = state;
-      if (event.type === "panel") {
+      if (event.type === "panel" && event.data.type !== "next_step") {
         const idx = panels.findIndex((p) => p.type === event.data.type);
         panels = idx === -1 ? [...panels, event.data] : panels.map((p, i) => (i === idx ? event.data : p));
         health = mergeHealth(health, healthOf(event.data));

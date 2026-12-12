@@ -148,3 +148,10 @@ Anonymous Residents are identified by an httpOnly signed cookie `zeus_rid` lasti
 
 The frontend must work against a **mock implementation** of all of the above when
 `NEXT_PUBLIC_MOCK_API=true`. Fixtures live in `apps/frontend/src/mocks/`.
+
+### 4a. Frontend-proposed read endpoints (mocked in `apps/frontend/src/mocks/`; pending backend)
+
+Used by the home page's Neighborhoods section. Same envelope rules as §3; either may return `{error: {code, message}}`.
+
+- `GET /v1/areas/{community_area_number}/report?mode=rent|buy` → `{next_step: {title, detail, action: {label, url|null}|null}, area_profile: <get_area_profile result>, live_conditions: <live_conditions panel data>}` (the Neighborhood "home report"; `next_step` is the bolt of clarity shown first).
+- `GET /v1/insurance/averages` → `{averages: [{community_area_number, community_area_name, homeowners_annual_usd, renters_monthly_usd}], note, as_of, citations, data_health, degraded}` ("Averages, not quotes"; the UI lists areas alphabetically, never ranked).

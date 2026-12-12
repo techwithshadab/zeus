@@ -134,8 +134,10 @@ const PANEL_TYPES: readonly PanelType[] = [
   "building_dossier",
   "area_profile",
   "area_crime_facts",
+  "live_conditions",
   "checklist",
   "escalation",
+  "next_step",
 ];
 
 function isObj(v: unknown): v is Record<string, unknown> {

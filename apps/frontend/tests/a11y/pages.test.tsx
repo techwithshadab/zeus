@@ -1,8 +1,9 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import AboutPage from "@/app/about/page";
 import Home from "@/app/page";
+import { AssistantMessage } from "@/components/chat/AssistantMessage";
 import { JourneyWorkspace } from "@/components/chat/JourneyWorkspace";
 import { DEGRADED_ADDRESS_ID, DEGRADED_DAYS } from "@/mocks/fixtures";
 import { expectNoAxeViolations, renderPage } from "./helpers";
@@ -22,6 +23,7 @@ describe("Home", () => {
   it("supports a keyboard-only flow: resolve-as-you-type → pick candidate → choose Journey → start", async () => {
     const user = userEvent.setup();
     renderPage(<Home />);
+    // The address form lives in the Ask Zeus section.
     const box = screen.getByRole("combobox", { name: /address or a question/i });
     await user.click(box);
     await user.keyboard("1500 W Sample");
@@ -44,6 +46,7 @@ describe("Home", () => {
 
     await user.keyboard("{ArrowDown}"); // radio group: moves to "renter"
     await user.click(screen.getByRole("button", { name: "Start" }));
+    expect(document.activeElement?.id).toBeDefined();
     expect(pushed().at(-1)).toMatch(/^\/journeys\/renter\?address_id=addr-1500-w-sample-ct&/);
   });
 });
@@ -51,8 +54,9 @@ describe("Home", () => {
 describe("About", () => {
   it("has no axe violations and states the key limits", async () => {
     renderPage(<AboutPage />);
-    expect(screen.getByText(/not legal, financial or insurance advice/i)).toBeTruthy();
+    expect(screen.getAllByText(/not legal, insurance or inspection advice/i).length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: /no paid placement/i })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/unofficial|independent|not affiliated/i);
     await expectNoAxeViolations();
   });
 });
@@ -73,7 +77,11 @@ describe("Journey workspace", () => {
     expect(screen.getByRole("heading", { name: /before you make an offer/i })).toBeTruthy();
     expect(screen.getAllByRole("link", { name: /^Source \d$/ }).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Official source").length).toBeGreaterThan(0);
-    expect(screen.getByText(/Taxpayer of record/)).toBeTruthy();
+    expect(screen.getAllByText(/Taxpayer of record/).length).toBeGreaterThan(0);
+    // Every answer starts with the bolt of clarity.
+    const answer = screen.getByRole("article", { name: "Zeus's answer" });
+    expect(within(answer).getByTestId("bolt-card").textContent).toMatch(/your next step/i);
+    expect(screen.getByRole("heading", { name: /Live conditions: McKinley Park/ })).toBeTruthy();
     const banner = screen.getByText(/Some City data may be out of date/).closest("[role=status]")!;
     expect(banner.textContent).toMatch(new RegExp(`City data on Building Violations last updated ${DEGRADED_DAYS} days ago`));
     // Streamed text region is polite and no longer busy.
@@ -150,5 +158,24 @@ describe("Journey workspace", () => {
     await user.keyboard("What should I check?{Enter}");
     await answerFinished();
     expect(screen.getByRole("heading", { name: /staying compliant/i })).toBeTruthy();
+  });
+});
+
+describe("Footnote markers", () => {
+  it("render as pending until their citation arrives", () => {
+    const base = {
+      id: "a1", role: "assistant" as const, status: null, stagesSeen: [], panelTypes: [], nextStep: null,
+      done: null, error: null, emergency: null, streaming: true, text: "Fact [^c9].",
+    };
+    const { rerender } = render(<AssistantMessage turn={{ ...base, citations: [] }} />);
+    expect(screen.getByText("(source loading)")).toBeTruthy();
+    expect(screen.getByRole("article").textContent).not.toContain("[^c9]");
+    rerender(
+      <AssistantMessage
+        turn={{ ...base, citations: [{ id: "c9", title: "Src", url: "https://example.org", trust_level: "official", as_of: "2026-12-01" }] }}
+      />,
+    );
+    expect(screen.queryByText("(source loading)")).toBeNull();
+    expect(screen.getByRole("link", { name: "Source 1" })).toBeTruthy();
   });
 });

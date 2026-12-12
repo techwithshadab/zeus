@@ -1,4 +1,4 @@
-import type { DataHealthEntry, DatasetHealthRow, Labelled, MaybeLabelled, TrustLevel } from "./api/types";
+import type { ConditionLevel, ConditionTopic, DataHealthEntry, DatasetHealthRow, TrustLevel } from "./api/types";
 
 /** Resident-facing names for the verified datasets (contracts §0). */
 export const DATASET_TITLES: Record<string, string> = {
@@ -53,12 +53,25 @@ export function formatNumber(n: number | null | undefined, digits = 0): string {
   return n.toLocaleString("en-US", { maximumFractionDigits: digits });
 }
 
-export function isLabelled<T>(v: MaybeLabelled<T>): v is Labelled<T> {
-  return typeof v === "object" && v !== null && "label" in v && "value" in v;
-}
+export const LEVEL_LABELS: Record<ConditionLevel, string> = {
+  low: "Lower",
+  moderate: "Moderate",
+  high: "Higher",
+  unknown: "Unknown",
+};
 
-export function unlabel<T>(v: MaybeLabelled<T>, fallbackLabel: string): Labelled<T> {
-  return isLabelled(v) ? v : { label: fallbackLabel, value: v };
+export const TOPIC_LABELS: Record<ConditionTopic, string> = {
+  radon: "Radon",
+  air_quality: "Air quality",
+  weather_alerts: "Weather alerts",
+  flooding: "Flooding",
+  extreme_temperature: "Extreme temperature",
+  utility_outages: "Utility outages",
+  insurance_costs: "Insurance costs",
+};
+
+export function money(n: number): string {
+  return "$" + Math.round(n).toLocaleString("en-US");
 }
 
 /** Datasets that are not fresh, newest-first de-duplicated by key. */

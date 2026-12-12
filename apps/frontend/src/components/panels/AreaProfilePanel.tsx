@@ -11,15 +11,17 @@ const CITYWIDE_LABELS: Record<string, string> = {
  * Area Profile: the same fields, in the same format, for every Community Area.
  * No rankings, no crime and no demographics (fair-housing neutrality, architecture §10).
  */
-export function AreaProfilePanel({ data }: { data: AreaProfileResult }) {
+export function AreaProfilePanel({ data: result, headingLevel }: { data: AreaProfileResult; headingLevel?: 3 | 4 }) {
+  const data = result.profile;
   return (
     <PanelShell
       title={`Area Profile: ${data.community_area_name}`}
       subtitle={`Community Area ${data.community_area_number}`}
       dataAsOf={data.data_as_of}
-      citations={data.citations}
-      dataHealth={data.data_health}
-      degraded={data.degraded}
+      citations={result.citations}
+      dataHealth={result.data_health}
+      degraded={result.degraded}
+      headingLevel={headingLevel}
     >
       <Facts
         items={[
@@ -33,7 +35,7 @@ export function AreaProfilePanel({ data }: { data: AreaProfileResult }) {
       />
 
       <h4 className="mt-5 font-semibold">Most common 311 requests, 12 months ending 30 days ago</h4>
-      <p className="mt-1 rounded bg-limestone px-2 py-1 text-xs text-ink">{data.reporting_caveat}</p>
+      <p className="mt-1 rounded bg-bg px-2 py-1 text-xs text-ink">{data.reporting_caveat}</p>
       <ol className="mt-2 divide-y divide-line">
         {data.sr311_12m_top_types.map((t) => (
           <li key={t.sr_type} className="flex justify-between gap-2 py-1">
@@ -43,11 +45,11 @@ export function AreaProfilePanel({ data }: { data: AreaProfileResult }) {
         ))}
       </ol>
 
-      {data.citywide_summary && data.citywide_summary.length > 0 && (
+      {result.citywide_context && result.citywide_context.length > 0 && (
         <>
           <h4 className="mt-5 font-semibold">Citywide context</h4>
           <ul className="mt-1 space-y-1">
-            {data.citywide_summary.map((m) => (
+            {result.citywide_context.map((m) => (
               <li key={m.metric}>
                 {CITYWIDE_LABELS[m.metric] ?? m.metric}: <span className="font-medium">{formatNumber(m.value, 1)}</span>
               </li>

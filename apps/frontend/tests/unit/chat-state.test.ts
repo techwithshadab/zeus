@@ -20,7 +20,9 @@ describe("chatReducer", () => {
     expect(a.text).toContain("open building violation");
     expect(a.citations.map((c) => c.id)).toEqual(["c1", "c2", "c3"]);
     expect(a.done?.outcome).toBe("resolved");
-    expect(s.panels.map((p) => p.type)).toEqual(["building_dossier", "area_profile", "checklist"]);
+    expect(s.panels.map((p) => p.type)).toEqual(["building_dossier", "area_profile", "live_conditions", "checklist"]);
+    // The bolt of clarity lives on the answer, not in the side panels.
+    expect(a.nextStep?.title).toBeTruthy();
     expect(a.stagesSeen).toEqual(["safety", "routing", "tools", "writing", "verifying"]);
   });
 

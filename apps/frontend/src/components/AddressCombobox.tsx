@@ -156,14 +156,14 @@ export function AddressCombobox({ id, label, placeholder, value, onChange, selec
         }}
         onKeyDown={onKeyDown}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        className="w-full rounded-md border border-muted bg-white px-4 py-3 text-base text-ink placeholder:text-muted"
+        className="w-full rounded-md border border-soft bg-paper px-4 py-3 text-base text-ink placeholder:text-soft"
       />
       <ul
         id={listId}
         role="listbox"
         aria-label="Matching addresses"
         hidden={!open}
-        className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border border-line bg-white shadow-lg"
+        className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border border-line bg-paper shadow-lg"
       >
         {candidates.map((c, i) => (
           <li
@@ -175,16 +175,16 @@ export function AddressCombobox({ id, label, placeholder, value, onChange, selec
               e.preventDefault();
               choose(c);
             }}
-            className={`cursor-pointer px-4 py-2 text-sm ${i === active ? "bg-lake-light" : ""}`}
+            className={`cursor-pointer px-4 py-2 text-sm ${i === active ? "bg-sky2" : ""}`}
           >
             <span className="font-medium text-ink">{shortAddress(c)}</span>
-            <span className="block text-muted">
+            <span className="block text-soft">
               {c.community_area.name} · Ward {c.ward}
             </span>
           </li>
         ))}
       </ul>
-      <p id={hintId} className="mt-1 min-h-5 text-sm text-muted" aria-live="polite">
+      <p id={hintId} className="mt-1 min-h-5 text-sm text-soft" aria-live="polite">
         {message}
       </p>
     </div>
