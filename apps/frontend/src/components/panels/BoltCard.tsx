@@ -17,13 +17,13 @@ export function BoltCard({ step, label = "Your bolt of clarity", compact = false
   const external = step.action?.url && /^https?:/.test(step.action.url);
   return (
     <div
-      className={`flex gap-4 rounded-[20px] border-l-[6px] border-gold bg-sky2 ${compact ? "p-3" : "p-4 sm:p-5"}`}
+      className={`flex gap-3 rounded-[14px] border-l-4 border-gold bg-sky2 ${compact ? "p-3 sm:p-4" : "p-4 sm:p-5"}`}
       data-testid="bolt-card"
     >
       <BoltIcon className={compact ? "h-9 w-9" : "h-11 w-11"} />
       <div className="min-w-0">
-        <p className="text-xs font-bold tracking-[0.08em] text-accent uppercase">{label}</p>
-        <p className={`mt-1 font-semibold leading-snug text-ink ${compact ? "text-base" : "text-lg"}`}>{step.title}</p>
+        <p className="text-[13px] font-semibold text-accent">{label}</p>
+        <p className={`mt-0.5 font-semibold leading-snug text-ink ${compact ? "text-base" : "text-[17px]"}`}>{step.title}</p>
         {step.detail && <p className="mt-1 text-sm text-soft">{step.detail}</p>}
         {step.action && (
           step.action.url ? (

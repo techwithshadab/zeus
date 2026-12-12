@@ -1,10 +1,7 @@
-import { AskSection } from "@/components/home/AskSection";
 import { Covers } from "@/components/home/Covers";
 import { Hero } from "@/components/home/Hero";
 import { Neighborhoods } from "@/components/home/Neighborhoods";
-import { Rules } from "@/components/home/Rules";
-import { WalkThrough } from "@/components/home/WalkThrough";
-import { Why } from "@/components/home/Why";
+import { Tools } from "@/components/home/Tools";
 
 export const dynamic = "force-dynamic";
 
@@ -14,10 +11,7 @@ export default function Home() {
       <Hero />
       <Covers />
       <Neighborhoods />
-      <Why />
-      <WalkThrough />
-      <Rules />
-      <AskSection />
+      <Tools />
     </main>
   );
 }

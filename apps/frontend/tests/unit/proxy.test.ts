@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GET, POST } from "@/app/api/zeus/[...path]/route";
+import { DELETE, GET, POST } from "@/app/api/zeus/[...path]/route";
 
 const ctx = (path: string) => ({ params: Promise.resolve({ path: path.split("/") }) });
 
@@ -33,6 +33,14 @@ describe("/api/zeus proxy", () => {
       expect((await GET(nextReq("/api/zeus/v1/admin"), ctx("v1/admin"))).status).toBe(404);
       expect((await GET(nextReq("/api/zeus/x"), ctx("v1/../admin"))).status).toBe(400);
       expect((await GET(nextReq("/api/zeus/v1/conversations"), ctx("v1/conversations"))).status).toBe(404); // wrong method
+      expect((await GET(nextReq("/api/zeus/v1/me"), ctx("v1/me"))).status).toBe(404); // only DELETE is allowed on /me
+      expect((await DELETE(nextReq("/api/zeus/v1/conversations/c1", { method: "DELETE" }), ctx("v1/conversations/c1"))).status).toBe(404);
+    });
+
+    it("allows DELETE v1/me (delete my data) and clears the cookie", async () => {
+      const res = await DELETE(nextReq("/api/zeus/v1/me", { method: "DELETE" }), ctx("v1/me"));
+      expect(res.status).toBe(204);
+      expect(res.headers.get("set-cookie")).toMatch(/zeus_rid=;.*Max-Age=0/);
     });
   });
 
@@ -67,6 +75,18 @@ describe("/api/zeus proxy", () => {
       expect(res.headers.get("set-cookie")).not.toMatch(/domain=/i);
       expect(res.headers.get("set-cookie")).toContain("zeus_rid=abc");
       expect(await res.text()).toContain("event: done");
+    });
+
+    it("forwards DELETE v1/me with the resident cookie and passes the 204 through", async () => {
+      const fetchSpy = vi.fn(async () => new Response(null, { status: 204, headers: { "set-cookie": "zeus_rid=; Domain=api.internal; Max-Age=0; Path=/" } }));
+      vi.stubGlobal("fetch", fetchSpy);
+      const res = await DELETE(nextReq("/api/zeus/v1/me", { method: "DELETE", headers: { cookie: "zeus_rid=rid123" } }), ctx("v1/me"));
+      const [url, init] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit];
+      expect(url).toBe("http://api.internal:8000/v1/me");
+      expect(init.method).toBe("DELETE");
+      expect(new Headers(init.headers).get("cookie")).toBe("zeus_rid=rid123");
+      expect(res.status).toBe(204);
+      expect(res.headers.get("set-cookie")).not.toMatch(/domain=/i);
     });
 
     it("returns a friendly 502 when the API is down", async () => {

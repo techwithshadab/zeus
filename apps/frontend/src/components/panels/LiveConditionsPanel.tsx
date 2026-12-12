@@ -43,15 +43,15 @@ export function LevelChip({ level }: { level: ConditionLevel }) {
 
 function ConditionCard({ c }: { c: Condition }) {
   return (
-    <li className="rounded-[16px] border border-line bg-paper p-4">
+    <li className="rounded-[12px] bg-paper p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-xs font-bold tracking-[0.1em] text-soft uppercase">{TOPIC_LABELS[c.topic] ?? c.topic}</h4>
+        <h4 className="text-sm font-semibold text-soft">{TOPIC_LABELS[c.topic] ?? c.topic}</h4>
         <LevelChip level={c.level} />
       </div>
       <p className="mt-2 font-semibold text-ink">{c.headline}</p>
       {c.metric && (
         <p className="mt-1">
-          <span className="disp text-4xl tabular-nums">
+          <span className="font-display text-[32px] leading-none font-bold tabular-nums">
             {formatNumber(c.metric.value, 1)}
             {c.metric.unit === "%" ? "%" : ""}
           </span>{" "}
@@ -62,7 +62,7 @@ function ConditionCard({ c }: { c: Condition }) {
         </p>
       )}
       <p className="mt-2 text-sm text-soft">{c.summary}</p>
-      <div className="mt-3 border-t border-line pt-2 text-xs text-soft">
+      <div className="mt-3 border-t border-hair pt-2 text-xs text-soft">
         <p>Checked {formatTime(c.retrieved_at)}</p>
         <ul className="mt-1 space-y-1">
           {c.sources.map((s) => (

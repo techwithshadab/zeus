@@ -418,6 +418,19 @@ export function insuranceFor(ca: number): InsuranceAverage {
 export function insuranceAverages(now = Date.now()): InsuranceAveragesResult {
   return {
     averages: COMMUNITY_AREAS.map((a) => insuranceFor(a.number)),
+    // Sample figures (demo mode): the real API returns the NAIC statewide averages here.
+    official: {
+      homeowners_annual_usd: 1_420,
+      renters_annual_usd: 168,
+      renters_monthly_usd: 14,
+      condo_annual_usd: 460,
+      data_year: 2022,
+      source: { url: "https://content.naic.org/", title: "NAIC Dwelling, Homeowners and Renters Insurance Report (sample)", trust_level: "official" },
+    },
+    estimates: [
+      { line: "homeowners", annual_usd: 1_900, monthly_usd: 158, source: { url: "https://www.example.com/chicago-home-insurance", title: "Sample comparison site", trust_level: "web" } },
+      { line: "renters", annual_usd: 216, monthly_usd: 18, source: { url: "https://www.example.org/chicago-renters-insurance", title: "Sample comparison site", trust_level: "web" } },
+    ],
     note: "Averages, not quotes. Your price depends on the home, coverage and deductible.",
     as_of: daysAgo(200, now),
     citations: [],
@@ -434,18 +447,18 @@ export function nextStepFor(ca: number, mode: HomeMode): NextStep {
       ? {
           title: "Add a radon test and a sewer scope to your inspection",
           detail: `In ${area.name}, ${pct}% of home radon tests were high. Both tests are cheap compared with fixing a surprise after closing.`,
-          action: { label: "See the buying walk-through", url: "/#checklist" },
+          action: { label: "See the buying walk-through", url: "/checklist" },
         }
       : {
           title: "Add a sewer scope to your inspection",
           detail: `The line from the house to the street is the owner's to fix, and basement water is reported in ${area.name} after heavy rain.`,
-          action: { label: "See the buying walk-through", url: "/#checklist" },
+          action: { label: "See the buying walk-through", url: "/checklist" },
         };
   }
   return {
     title: "Before you sign, ask the landlord in writing about open building violations",
     detail: "Get a written receipt for any deposit and take dated photos of every room on move-in day.",
-    action: { label: "See the renting walk-through", url: "/#checklist" },
+    action: { label: "See the renting walk-through", url: "/checklist" },
   };
 }
 

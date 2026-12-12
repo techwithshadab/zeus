@@ -133,6 +133,9 @@ export function handleMock(req: MockRequest): Response {
       return body.rating === "up" || body.rating === "down"
         ? json({ ok: true })
         : json({ error: { code: "invalid_request", message: "rating must be up or down" } }, 422);
+    case "DELETE /me":
+      // contracts §7: idempotent; clears the Resident cookie.
+      return new Response(null, { status: 204, headers: { "Set-Cookie": "zeus_rid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" } });
     case "POST /messages/:id/report":
       return json({ ok: true, message: "Thanks. A person will review this answer." });
     default:

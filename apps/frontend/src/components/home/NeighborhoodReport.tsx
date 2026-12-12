@@ -1,16 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getAreaReport } from "@/lib/api/client";
 import { isToolError, type AreaReportResult, type HomeMode } from "@/lib/api/types";
 import type { CommunityArea } from "@/lib/community-areas";
 import { CloseButton } from "../Drawer";
 import { openChat } from "../chat/LetsChat";
+import { setWalkThroughMode } from "../guides/WalkThrough";
 import { AreaProfilePanel } from "../panels/AreaProfilePanel";
 import { BoltCard } from "../panels/BoltCard";
 import { LiveConditionsPanel } from "../panels/LiveConditionsPanel";
 import { PanelError } from "../panels/PanelRenderer";
-import { setWalkThroughMode } from "./WalkThrough";
 
 const RIGHTS: Record<HomeMode, string[]> = {
   rent: [
@@ -53,19 +54,19 @@ export function NeighborhoodReport({ area, mode, setMode, onClose }: {
 
   return (
     <div>
-      <div className="sticky top-0 z-10 border-b border-line bg-paper px-6 pt-5 pb-4">
+      <div className="sticky top-0 z-10 border-b border-hair bg-paper/95 px-5 pt-5 pb-4 backdrop-blur sm:px-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-soft">
-              {area.side} · Community Area {area.number} · Cook County
+            <p className="text-sm text-soft">
+              {area.side}, community area {area.number}
             </p>
-            <h2 id="report-title" className="disp mt-1 text-[clamp(34px,6vw,44px)]">
+            <h2 id="report-title" className="h2 mt-1">
               {area.name}
             </h2>
           </div>
           <CloseButton onClick={onClose} label="Close report" />
         </div>
-        <div className="seg mt-3" role="group" aria-label="Renting or buying">
+        <div className="seg mt-4" role="group" aria-label="Renting or buying">
           <button type="button" aria-pressed={mode === "rent"} onClick={() => setMode("rent")}>
             Renting
           </button>
@@ -75,9 +76,9 @@ export function NeighborhoodReport({ area, mode, setMode, onClose }: {
         </div>
       </div>
 
-      <div className="grid gap-4 px-6 pt-5 pb-10" aria-busy={!report && !error}>
+      <div className="grid gap-4 px-5 pt-5 pb-10 sm:px-6" aria-busy={!report && !error}>
         {error && (
-          <p role="alert" className="rounded-[16px] border border-high/40 bg-white p-4 text-high">
+          <p role="alert" className="card-quiet p-4 text-high">
             {error}
           </p>
         )}
@@ -99,28 +100,26 @@ export function NeighborhoodReport({ area, mode, setMode, onClose }: {
             ) : (
               <AreaProfilePanel data={report.area_profile} />
             )}
-            <section aria-labelledby="rights-heading" className="rounded-[20px] border border-line bg-white p-5">
-              <h3 id="rights-heading" className="text-lg font-bold">
+            <section aria-labelledby="rights-heading" className="card-quiet p-5">
+              <h3 id="rights-heading" className="h3">
                 {mode === "buy" ? "Protect your purchase" : "Your rights as a renter"}
               </h3>
-              <ul className="mt-2 divide-y divide-line">
+              <ul className="mt-3 space-y-2 text-[15.5px]">
                 {RIGHTS[mode].map((r) => (
-                  <li key={r} className="relative py-2 pl-7">
-                    <span className="absolute top-[13px] left-0.5 h-3 w-3 rounded-[4px] bg-gold" aria-hidden="true" />
+                  <li key={r} className="flex gap-3">
+                    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" className="mt-1 shrink-0 text-ok">
+                      <path d="m3 8.5 3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
                     {r}
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-sm text-soft">General information, not legal advice.</p>
+              <p className="mt-3 text-sm text-soft">General information, not legal advice.</p>
             </section>
-            <div className="flex flex-col gap-3 rounded-[20px] bg-night p-5 text-white">
-              <p className="font-bold">Talk it through with Zeus</p>
-              <p className="text-[#D6DCE4]">
-                Zeus will know you&apos;re {doing} in {area.name}.
-              </p>
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap">
               <button
                 type="button"
-                className="pill pill-light self-start"
+                className="btn btn-primary"
                 onClick={() => {
                   onClose();
                   openChat({ mode, areaName: area.name, question: `What should I know about ${doing} in ${area.name}?` });
@@ -128,17 +127,17 @@ export function NeighborhoodReport({ area, mode, setMode, onClose }: {
               >
                 Ask Zeus about {area.name}
               </button>
+              <Link
+                href="/checklist"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setWalkThroughMode(mode);
+                  onClose();
+                }}
+              >
+                Open the {doing} walk-through
+              </Link>
             </div>
-            <a
-              href="#checklist"
-              className="pill pill-dark self-start"
-              onClick={() => {
-                setWalkThroughMode(mode);
-                onClose();
-              }}
-            >
-              Open the {doing} walk-through
-            </a>
           </>
         )}
       </div>
