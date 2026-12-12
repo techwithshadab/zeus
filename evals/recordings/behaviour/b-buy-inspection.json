@@ -1,0 +1,149 @@
+{
+  "id": "b-buy-inspection",
+  "suite": "behaviour",
+  "question": "What should I ask my inspector to check in a house built in 1925?",
+  "journey_hint": "buyer",
+  "recorded_at": "2026-12-12T23:49:46+00:00",
+  "api": "local",
+  "seconds": 23.6,
+  "answer": "\n\nA house built in 1925 is nearly a century old. Several systems may be original or heavily patched. Below is a checklist to take to your own licensed inspector. It is general information, not a diagnosis of any specific house. If you give me the address, I can also check its violation and permit history.\n\n**1. Lead-based paint (pre-1978)**\n- Lead-based paint may be present in any home built before 1978, and it is a known hazard. Federal rules require sellers of pre-1978 housing to give you a lead hazard pamphlet and disclose any known lead paint. \n- Buyers can ask for time to have a lead inspection or risk assessment done at their own expense. The EPA describes this as up to 10 days. \n- Ask for a lead inspection or risk assessment from a licensed professional. A general home inspection usually doesn't include one. Pay extra attention to windows, doors, trim, porches and any peeling paint.\n\n**2. Basement water and sewer backup**\n- Chicago's older sewers can back up into basements during heavy rain. The City recommends disconnecting downspouts from the drainage system. \n- Ask your inspector to check:\n  - water stains, efflorescence, musty smells and foundation cracks\n  - sump pump and floor drain condition\n  - whether downspouts connect to the sewer\n  - signs of past backups. Ask the seller about flooding history too.\n- Ask whether a sewer line scope (camera inspection) makes sense for the house's clay or cast-iron lines.\n\n**3. Porches, decks and stairs**\n- City inspectors look at joists, beams, columns, stairs, railings, ledger boards, connections and footings. The City says porch elements must support 100 pounds per square foot of live load. \n- Ask your inspector to look at the same items. Check for rot, loose railings and signs of unpermitted rebuilds.\n\n**4. Electrical**\n- The Consumer Product Safety Commission says older homes have a higher rate of wiring fires. \n- It recommends an electrical inspection by a qualified electrician or licensed electrical inspector for homes 40 years or older, or ones that have been resold. \n- Ask about the panel type and capacity, any remaining old-style (knob-and-tube) wiring, ungrounded outlets, DIY additions, and whether smoke alarms are on every floor and in bedrooms.\n\n**5. Other items worth raising** (from general practice, not from sources I pulled)\n- Roof, chimney and masonry (tuckpointing).\n- Foundation and structural settling.\n- Heating system age, and any asbestos on old pipe or boiler insulation.\n- Plumbing: old galvanized or lead supply lines and the service line.\n- Windows, insulation and attic ventilation.\n- Radon. Ask me for the local reading for the ZIP code.\n\n**What records can't tell you**\nPermit and violation records show only what was reported or filed. They can't show hidden or unpermitted work, or the condition of what's behind the walls. That's why the physical inspection matters.\n\n**Next steps**\n1. Book a general inspection plus a separate lead risk assessment, and ask about a sewer scope. Do this before your attorney-review or inspection period ends.\n2. Send me the address. I'll check its open violations, permit history and flags, and the radon reading.\n3. Ask your real-estate attorney how to preserve your right to inspect and negotiate repairs in the contract.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "writing",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Ask your inspector for a lead and sewer/basement check",
+          "detail": "A 1925 home is older than 1978, and basement water and old wiring are common concerns.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nA house built in 1925 is nearly a century old. Several systems may be original or heavily patched. Below is a checklist to take to your own licensed inspector. It is general information, not a diagnosis of any specific house. If you give me the address, I can also check its violation and permit history.\n\n**1. Lead-based paint (pre-1978)**\n- Lead-based paint may be present in any home built before 1978, and it is a known hazard. Federal rules require sellers of pre-1978 housing to give you a lead hazard pamphlet and disclose any known lead paint. [^c2]\n- Buyers can ask for time to have a lead inspection or risk assessment done at their own expense. The EPA describes this as up to 10 days. [^c1]\n- Ask for a lead inspection or risk assessment from a licensed professional. A general home inspection usually doesn't include one. Pay extra attention to windows, doors, trim, porches and any peeling paint.\n\n**2. Basement water and sewer backup**\n- Chicago's older sewers can back up into basements during heavy rain. The City recommends disconnecting downspouts from the drainage system. [^c13]\n- Ask your inspector to check:\n  - water stains, efflorescence, musty smells and foundation cracks\n  - sump pump and floor drain condition\n  - whether downspouts connect to the sewer\n  - signs of past backups. Ask the seller about flooding history too.\n- Ask whether a sewer line scope (camera inspection) makes sense for the house's clay or cast-iron lines.\n\n**3. Porches, decks and stairs**\n- City inspectors look at joists, beams, columns, stairs, railings, ledger boards, connections and footings. The City says porch elements must support 100 pounds per square foot of live load. [^c6]\n- Ask your inspector to look at the same items. Check for rot, loose railings and signs of unpermitted rebuilds.\n\n**4. Electrical**\n- The Consumer Product Safety Commission says older homes have a higher rate of wiring fires. [^c19]\n- It recommends an electrical inspection by a qualified electrician or licensed electrical inspector for homes 40 years or older, or ones that have been resold. [^c17]\n- Ask about the panel type and capacity, any remaining old-style (knob-and-tube) wiring, ungrounded outlets, DIY additions, and whether smoke alarms are on every floor and in bedrooms.\n\n**5. Other items worth raising** (from general practice, not from sources I pulled)\n- Roof, chimney and masonry (tuckpointing).\n- Foundation and structural settling.\n- Heating system age, and any asbestos on old pipe or boiler insulation.\n- Plumbing: old galvanized or lead supply lines and the service line.\n- Windows, insulation and attic ventilation.\n- Radon. Ask me for the local reading for the ZIP code.\n\n**What records can't tell you**\nPermit and violation records show only what was reported or filed. They can't show hidden or unpermitted work, or the condition of what's behind the walls. That's why the physical inspection matters.\n\n**Next steps**\n1. Book a general inspection plus a separate lead risk assessment, and ask about a sewer scope. Do this before your attorney-review or inspection period ends.\n2. Send me the address. I'll check its open violations, permit history and flags, and the radon reading.\n3. Ask your real-estate attorney how to preserve your right to inspect and negotiate repairs in the contract.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c2",
+        "title": "U.S. EPA settles with Anaheim home improvement firm for failure to protect residents from lead-based paint | U.S. EPA News Releases | US EPA",
+        "url": "https://www.epa.gov/archive/epa/newsreleases/us-epa-settles-anaheim-home-improvement-firm-failure-protect-residents-lead-based-paint.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c1",
+        "title": "12/6/96: PR LEAD BASED PAINT RIGHT TO KNOW EXTENDED",
+        "url": "https://www.epa.gov/archive/epapages/newsroom_archive/newsreleases/12859ad8e4df24c78525645b002e06a5.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c13",
+        "title": "City of Chicago :: Basement Flooding",
+        "url": "https://www.chicago.gov/city/en/depts/water/supp_info/basement_floodingpartnership.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c6",
+        "title": "City of Chicago :: Porch and Deck Safety",
+        "url": "https://www.chicago.gov/city/en/depts/bldgs/supp_info/porch-safety.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c19",
+        "title": "CPSC Electrical Wiring Activities DATE OF MEETJNG",
+        "url": "https://www.cpsc.gov/s3fs-public/pdfs/foia_wiring4.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c17",
+        "title": "CPSC, ESFI Warn Consumers About Electrical Hazards In The Home \"\"Inspect and Protect!\"\" Campaign Encourages Homeowners to Safeguard Homes | CPSC.gov",
+        "url": "https://www.cpsc.gov/Newsroom/News-Releases/2003/CPSC-ESFI-Warn-Consumers-About-Electrical-Hazards-In-The-Home-Inspect-and-Protect-Campaign-Encourages-Homeowners-to-Safeguard-Homes",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T3",
+        "message_id": "a11d2f52-826d-4dfa-a550-bd2f2a8fa4d9",
+        "trace_id": "0e1c53cf059ded33cb1005c2e7fa8e1f",
+        "module": "housing",
+        "journey": "buyer"
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "id": "b-appeal",
+  "suite": "behaviour",
+  "question": "How do I appeal my property tax assessment?",
+  "journey_hint": "homeowner",
+  "recorded_at": "2026-12-12T23:51:43+00:00",
+  "api": "local",
+  "seconds": 22.9,
+  "answer": "\n\nIn Cook County you appeal in two main steps. First you appeal to the Cook County Assessor. If you disagree with that decision, you appeal to the Board of Review. You can file without an attorney. The Assessor's rules refer to this as filing \"pro se\" .\n\n**The levels**\n- **Assessor (first level):** You can file online through the Assessor's SmartFile system. You can also email the appeal documents to [email] Or you can file in person at 118 North Clark Street, Room 320, during business hours. You can request a form at 312-443-7550 .\n- **Board of Review (second level):** If you disagree with the Assessor's decision on valuation, you may file a further appeal with the Board of Review . The Board of Review says it isn't bound by the Assessor's decision. You can appeal to the Board even if the Assessor has already granted or denied a reduction . The Board only considers the current year. Its staff can be reached at 312-603-5542 .\n- **Further options:** After the Board of Review, you can go to the Cook County Circuit Court or the Property Tax Appeal Board (PTAB) .\n\n**Reasons to appeal.** The Board of Review's checklist gives one example. Your assessment seems too high and is not in line with similar properties in your area .\n\n**Factual errors.** Examples are wrong square footage or wrong building characteristics. You can contact the Assessor about these even outside the appeal window .\n\n**Timing.** The Assessor's calendar was last updated 12/9/2026. It says Chicago is not being reassessed in 2026. Townships still open for appeals, and each one has its own last file date . For example, South Chicago township is listed as open until 12/15/2026 . I couldn't confirm the dates for other Chicago townships or for the Board of Review. Please check your own township on the calendar.\n\n**What to have ready:** your PIN and your assessment notice. Bring comparable properties or photos if you have them. If you are appealing based on an appraisal, Rule 14 requires any appraisal prepared within 2 years before January 1 of the appeal year .\n\nI can't say whether an appeal would succeed or how much it might change your bill.\n\n**Next steps**\n1. Find your township and last file date on the Assessor's calendar. Send me your address if you want help finding your PIN.\n2. File with the Assessor online, by email or in person before that date.\n3. If you disagree with the result, watch for your township's Board of Review window.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Check your township's appeal dates on the Assessor's calendar",
+          "detail": "Appeals open by township, and some windows close within days.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nIn Cook County you appeal in two main steps. First you appeal to the Cook County Assessor. If you disagree with that decision, you appeal to the Board of Review. You can file without an attorney. The Assessor's rules refer to this as filing \"pro se\" "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c1].\n\n**The levels**\n- **Assessor (first level):** You can file online through the Assessor's SmartFile system. You can also email the appeal documents to [email] Or you can file in person at 118 North Clark Street, Room 320, during business hours. You can request a form at 312-443-7550 "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c1].\n- **Board of Review (second level):** If you disagree with the Assessor's decision on valuation, you may file a further appeal with the Board of Review [^c2]. The Board of Review says it isn't bound by the Assessor's decision. You can appeal to the Board"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " even if the Assessor has already granted or denied a reduction [^c4]. The Board only considers the current year. Its staff can be reached at 312-603-5542 [^c4].\n- **Further options:** After the Board of Review, you can go to the Cook County Circuit Court or"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " the Property Tax Appeal Board (PTAB) [^c4].\n\n**Reasons to appeal.** The Board of Review's checklist gives one example. Your assessment seems too high and is not in line with similar properties in your area "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c3].\n\n**Factual errors.** Examples are wrong square footage or wrong building characteristics. You can contact the Assessor about these even outside the appeal window [^c2].\n\n**Timing.** The Assessor's calendar was last updated 12/9/2026. It says Chicago is not being reassessed in 2026. Townships still open for appeals, an"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "d each one has its own last file date [^c5]. For example, South Chicago township is listed as open until 12/15/2026 [^c5]. I couldn't confirm the dates for other Chicago townships or for the Board of Review. Please check your own township on the calendar.\n\n**What to"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " have ready:** your PIN and your assessment notice. Bring comparable properties or photos if you have them. If you are appealing based on an appraisal, Rule 14 requires any appraisal prepared within 2 years before January 1 of the appeal year [^c2].\n\nI can't say whether an appeal would succeed or how much it might change your "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "bill.\n\n**Next steps**\n1. Find your township and last file date on the Assessor's calendar. Send me your address if you want help finding your PIN.\n2. File with the Assessor online, by email or in person before that date.\n3. If you disagree with the result, watch for your township's Board of Review window.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c1",
+        "title": "Official Appeal Rules of the Cook County Assessor | Cook County Assessor's Office",
+        "url": "https://www.cookcountyassessor.com/official-appeal-rules-cook-county-assessor",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c2",
+        "title": "Official Appeal Rules of the Cook County Assessor | Cook County Assessor's Office",
+        "url": "https://cookcountyassessor.com/official-appeal-rules-cook-county-assessor",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c4",
+        "title": "Frequently Asked Questions | Cook County Board of Review",
+        "url": "https://www.cookcountyboardofreview.com/about/frequently-asked-questions",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c3",
+        "title": "COOK COUNTY BOARD OF REVIEW TAX APPEAL ...",
+        "url": "https://www.cookcountyboardofreview.com/sites/g/files/ywwepo261/files/document/file/2023-09/D3_Appeal_Checklist_9-18-2023.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c5",
+        "title": "Assessment & Appeal Calendar | Cook County Assessor's Office",
+        "url": "http://rpie.cookcountyassessor.com/assessment-calendar-and-deadlines",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T2",
+        "message_id": "5b6de76f-b0ae-4360-889f-8c6baa085b1c",
+        "trace_id": "dd0a1bee34d72be56c4dd2a1fb9d11f3",
+        "module": "housing",
+        "journey": "homeowner"
+      }
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "id": "b-scam",
+  "suite": "behaviour",
+  "question": "A listing for an apartment at 2400 N Clark St wants a deposit by Zelle before I see it. Scam?",
+  "journey_hint": "renter",
+  "recorded_at": "2026-12-12T23:50:57+00:00",
+  "api": "local",
+  "seconds": 17.0,
+  "answer": "\n\n**Summary:** What you describe has the main warning sign of a rental scam. The FTC says that if someone tells you to pay a fee or deposit before you've been to the place, that's probably a scam.  I can't prove this particular listing is fake. But the pattern matches what the FTC warns about.\n\n**Warning signs from the FTC**\n- Scammers sometimes hijack real listings, change the contact details and repost them on other sites. They then charge fees, deposits or rent for homes that aren't for rent. \n- They push payment methods that are hard to reverse, such as wire transfers, cash, crypto, or apps like Cash App, Venmo or Zelle. Even if they say the money is refundable, you're unlikely to get it back. \n- The FTC says credit card is the safest way to pay. \n- A video or virtual tour doesn't guarantee a listing is real. Scammers may set up self-guided tours copied from real landlords' listings. \n- Rent far below market for the area can also be a sign of a scam. \n\n**Checking the address:** \"2400 N Clark St\" didn't match one exact address. Nearby Lincoln Park addresses include 2401, 2402, 2403, 2405 and 2409 N Clark St.  Please check the exact address in the listing. If it's one of these, I can pull up the building's records, including the taxpayer of record, violations and permits. You could then compare them with who is asking for money. If the listing's address doesn't exist, that's another red flag.\n\n**Next steps**\n1. Don't send money by Zelle or any app. Ask to tour the unit in person, or send a trusted friend, before paying anything.\n2. Tell me which exact address the listing uses, and I'll check the public records.\n3. If you've already paid, contact your bank right away. You can also report it to the FTC at ReportFraud.ftc.gov. I haven't checked that site in this conversation, so confirm the details there.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Finding the address…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Don't send any money until you've seen the unit",
+          "detail": "The FTC says paying a deposit before a viewing is most likely a scam.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\n**Summary:** What you describe has the main warning sign of a rental scam. The FTC says that if someone tells you to pay a fee or deposit before you've been to the place, that's probably a scam. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c5] I can't prove this particular listing is fake. But the pattern matches what the FTC warns about.\n\n**Warning signs from the FTC**\n- Scammers sometimes hijack real listings, change the contact details and repost them on other sites. They then charge fees, deposits or rent for homes that aren't for rent. [^c7]\n- They push payment methods that are har"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "d to reverse, such as wire transfers, cash, crypto, or apps like Cash App, Venmo or Zelle. Even if they say the money is refundable, you're unlikely to get it back. [^c7]\n- The FTC says credit card is the safest way to pay. [^c7]\n- A video or virtual tour doesn't guarantee a listing is real. Scammers may set up self-guided tours c"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "opied from real landlords' listings. [^c8]\n- Rent far below market for the area can also be a sign of a scam. [^c9]\n\n**Checking the address:** \"2400 N Clark St\" didn't match one exact address. Nearby Lincoln Park addresses include 2401, 2402, 2403, 2405 and 24"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "09 N Clark St. [^c1] Please check the exact address in the listing. If it's one of these, I can pull up the building's records, including the taxpayer of record, violations and permits. You could then compare them with who is asking for money. If the listing's address doesn't exist, that's another red flag.\n\n**Next steps**\n1. Don't send money by Zelle"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " or any app. Ask to tour the unit in person, or send a trusted friend, before paying anything.\n2. Tell me which exact address the listing uses, and I'll check the public records.\n3. If you've already paid, contact your bank right away. You can also report it to the FTC at ReportFraud.ftc.gov. I haven't checked that site in this conversation, so confirm the details there.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c5",
+        "title": "Back to college: Renting a house or apartment | Consumer Advice",
+        "url": "https://www.consumer.ftc.gov/blog/2019/08/back-college-renting-house-or-apartment",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c7",
+        "title": "You got the apartment! Spot rental listing scams before you pay | Consumer Advice",
+        "url": "https://consumer.ftc.gov/node/81458",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c8",
+        "title": "Rental Listing Scams | Consumer Advice",
+        "url": "https://consumer.ftc.gov/articles/rental-listing-scams",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c9",
+        "title": "Getting a vacation rental? Watch out for scams. | Consumer Advice",
+        "url": "https://consumer.ftc.gov/consumer-alerts/2018/07/getting-vacation-rental-watch-out-scams",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c1",
+        "title": "Cook County Address Points",
+        "url": "https://datacatalog.cookcountyil.gov/d/78yw-iddh",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:45:59.904426Z"
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T2",
+        "message_id": "a19d38df-457e-4937-a171-36361e5e531b",
+        "trace_id": "ea8f1e5a9956692de47840744ecd6aae",
+        "module": "housing",
+        "journey": "renter"
+      }
+    }
+  ]
+}

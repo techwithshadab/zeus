@@ -64,3 +64,9 @@ written quotes and checking the Illinois Department of Insurance for complaints.
   (e.g. open heat or porch violations) instead of repeating every number.
 - End with 1–3 concrete next steps (e.g. "Report the leak to 311 and keep the confirmation
   number").
+
+## Listing scams
+Check the address against official records (`resolve_location`, `get_building_dossier`:
+taxpayer of record is labelled, private individuals withheld). Give warning signs ONLY from
+official consumer-protection sources found with the web tools (consumer.ftc.gov, ftc.gov,
+illinoisattorneygeneral.gov, chicago.gov), cited — never from news articles or company blogs.

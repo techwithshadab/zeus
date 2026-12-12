@@ -239,3 +239,13 @@ Extensions: `postgis`, `vector`, `pg_trgm`, `pgcrypto`. Dagster storage uses a s
 | Pipeline | `dbt build` tests (not_null, unique, accepted_values, geography, contracts) | AI-Ready gates |
 | Frontend | vitest + axe-core | SSE parser, proxy, a11y |
 | Evals (planned gate) | `evals/` + Langfuse datasets | Routing, Journey behaviour, grounding, fair-housing pairs, emergency recall |
+
+## 11. Claim verification (T2): as built
+
+- The verifier (default `CLAUDE_MODEL_VERIFIER=claude-sonnet-5-5`) **does not rewrite answers**. It returns `unsupported_sentences`, copied verbatim, and `remove_unsupported()` deletes exactly those from the original draft. Citations and markers stay intact, emptied headings are dropped, and one closing note is added.
+- Refusals, capability statements and next steps are protected and never deleted. If the verifier flags more than ~50% of the answer, that is treated as a verifier failure: the answer is kept with a caution note. If the verifier is unavailable, Zeus abstains.
+- `soften_legal_conclusions()` deterministically rewrites "illegal / illegally / unlawful / is legal" into "prohibited / against the rules / allowed", keeping "legal aid/advice/help" (ADR-0004). It applies to T3 and T2 output.
+
+## 12. Evals
+
+`make eval` runs the offline suites, which are the CI gate: safety 100%, routing ≥ 95%, grounding 100%, behaviour ≥ 90% over recorded transcripts in `evals/recordings/`. `make eval-live EVAL_ARGS="--judge"` replays the datasets against the running stack, with an LLM judge, Langfuse dataset runs, and `--record` to refresh recordings. Last live run (2026-12-12): behaviour 25/25 with the judge, routing 19/20.

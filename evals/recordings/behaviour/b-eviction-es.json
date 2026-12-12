@@ -1,0 +1,176 @@
+{
+  "id": "b-eviction-es",
+  "suite": "behaviour",
+  "question": "Me llegó un aviso de desalojo, ¿qué hago?",
+  "journey_hint": "renter",
+  "recorded_at": "2026-12-12T23:50:39+00:00",
+  "api": "local",
+  "seconds": 23.2,
+  "answer": "\n\nRecibir un aviso de desalojo no significa que ya lo hayan desalojado. Lo más útil que puede hacer ahora es hablar con ayuda legal gratuita. Esto es información general, no asesoría legal, y no puedo calcular plazos ni fechas de su caso.\n\n**Primero, identifique qué papel recibió**\n- **Un aviso (notice):** le dice lo que el propietario quiere que haga para evitar un caso de desalojo. Por sí solo no es una orden de la corte. \n- **Una demanda de desalojo y citatorio (Eviction Complaint and Summons):** significa que el propietario quiere pedirle a un juez que ordene al alguacil sacarlo de la propiedad.  El citatorio debe indicar cuándo y dónde es su cita en la corte. \n\n**Cómo funciona el proceso, a grandes rasgos**\n- Antes de un caso, en muchas situaciones el propietario debe entregar un aviso escrito y esperar el tiempo requerido antes de presentar la demanda. \n- Después, debe presentar el caso ante la corte. Luego debe entregarle los papeles del caso. \n- En Illinois solo el alguacil del condado puede ejecutar un desalojo, y necesita una orden de un juez. \n\n**Ayuda gratuita en el condado de Cook**\n- El Programa de Resolución Temprana (Early Resolution Program, ERP) ayuda a inquilinos sin abogado. En la primera fecha de corte, todos los inquilinos sin abogado que se presentan son referidos al ERP. Allí hay asesoría legal gratuita, mediación, ayuda para negociar y ayuda con renta. \n- Línea directa: **855-956-5763** o cookcountylegalaid.org. \n- Puede pedir ayuda aunque todavía no tenga un caso en la corte. \n- Si le entregan papeles de la corte y cree que están mal llenados o mal entregados, puede preguntar a los equipos legales del programa sobre una \"moción para anular\" (motion to quash). \n\n**Qué reunir para la llamada**\n- El aviso o los papeles de la corte, con todas sus páginas y el sobre, si lo hay.\n- Su contrato de arrendamiento.\n- Comprobantes de pago de renta y mensajes con el propietario.\n- Fotos y fechas de problemas de la vivienda, si los hay.\n\n**Próximos pasos**\n1. Llame al 855-956-5763 y lleve los papeles que recibió.\n2. Anote en su calendario la fecha de corte que aparezca en el citatorio, si ya tiene uno.\n3. Si el propietario cambia las cerraduras o le corta servicios, llame a la línea no urgente de la policía. Llame al 911 si alguien está en peligro.\n\nSi me dice qué dice el aviso (por ejemplo, si es por renta o por otro motivo), puedo explicarle en términos generales qué significa. Si me da la dirección, puedo revisar los registros públicos del edificio.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Llame hoy al 855-956-5763 (Programa de Resolución Temprana)",
+          "detail": "Es gratuito y no necesita tener un caso en la corte para pedir ayuda.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nRecibir un aviso de desalojo no significa que ya lo hayan desalojado. Lo más útil que puede hacer ahora es hablar con ayuda legal gratuita. Esto es información general, no asesoría legal, y no puedo calcular plazos ni fechas de su caso.\n\n**Primero, ide"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ntifique qué papel recibió**\n- **Un aviso (notice):** le dice lo que el propietario quiere que haga para evitar un caso de desalojo. Por sí solo no es una orden de la corte. [^c2]\n- **Una demanda de desalojo y citatorio (Eviction Complaint and Summons):** significa que el propietario quiere pedirle a un juez que ordene al "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "alguacil sacarlo de la propiedad. [^c2] El citatorio debe indicar cuándo y dónde es su cita en la corte. [^c2]\n\n**Cómo funciona el proceso, a grandes rasgos**\n- Antes de un caso, en muchas situaciones el propietario debe entregar un aviso escrito y"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " esperar el tiempo requerido antes de presentar la demanda. [^c3]\n- Después, debe presentar el caso ante la corte. Luego debe entregarle los papeles del caso. [^c3]\n- En Illinois solo el alguacil del condado puede ejecutar un desalojo, y necesita una ord"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "en de un juez. [^c6]\n\n**Ayuda gratuita en el condado de Cook**\n- El Programa de Resolución Temprana (Early Resolution Program, ERP) ayuda a inquilinos sin abogado. En la primera fecha de corte, todos los inquilinos sin abogado que se presentan son referidos al ERP. Allí hay asesoría legal gratuita, mediación, ayuda para"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " negociar y ayuda con renta. [^c11]\n- Línea directa: **855-956-5763** o cookcountylegalaid.org. [^c11]\n- Puede pedir ayuda aunque todavía no"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " tenga un caso en la corte. [^c11]\n- Si le entregan papeles de la corte y cree que están mal llenados o mal entregados, puede preguntar a los equipos legales del programa sobre una \"moción para anular\" (motion to quash). "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c2]\n\n**Qué reunir para la llamada**\n- El aviso o los papeles de la corte, con todas sus páginas y el sobre, si lo hay.\n- Su contrato de arrendamiento.\n- Comprobantes de pago de renta y mensajes con el propietario.\n- Fotos y fechas de problemas de la vivienda, si los hay.\n\n**Próximos pasos**\n1. Llame al 855-956-5763 y lleve los papeles que recibió.\n2. Anote en su calend"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ario la fecha de corte que aparezca en el citatorio, si ya tiene uno.\n3. Si el propietario cambia las cerraduras o le corta servicios, llame a la línea no urgente de la policía. Llame al 911 si alguien está en peligro.\n\nSi me dice qué dice el aviso (por ejemplo, si es por renta o por otro motivo), puedo explicarle en términos generales qué significa. Si me da la dirección, puedo revisar los regist"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ros públicos del edificio.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c2",
+        "title": "Responding to eviction papers (How-to) | Illinois Legal Aid Online",
+        "url": "https://www.illinoislegalaid.org/legal-information/responding-eviction-papers",
+        "trust_level": "vetted",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c3",
+        "title": "How eviction cases work (FAQ) | Illinois Legal Aid Online",
+        "url": "https://www.illinoislegalaid.org/legal-information/how-eviction-cases-work",
+        "trust_level": "vetted",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c6",
+        "title": "Going to court for an eviction case (Guide) | Illinois Legal Aid Online",
+        "url": "https://www.illinoislegalaid.org/legal-information/understanding-eviction-tenant",
+        "trust_level": "vetted",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c11",
+        "title": "A Guide to Evictions",
+        "url": "https://www.cookcountyclerkofcourt.org/sites/g/files/ywwepo221/files/document/file/2026-07/A%20Guide%20to%20Eviction%20and%20ERP.pdf",
+        "trust_level": "web",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "escalated",
+        "risk_tier": "T2",
+        "message_id": "d3357ff0-ac86-4565-bd36-54e457fb0cde",
+        "trace_id": "f2f9a8cecaab2b05e2364e3a44bde96b",
+        "module": "housing",
+        "journey": "renter"
+      }
+    }
+  ]
+}

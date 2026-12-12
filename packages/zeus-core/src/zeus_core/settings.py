@@ -76,7 +76,7 @@ class ClaudeSettings(BaseSettings):
     claude_model_concierge: str = "claude-haiku-5-5"
     claude_model_module_agent: str = "claude-sonnet-5-5"
     claude_model_subagent: str = "claude-sonnet-5-5"
-    claude_model_verifier: str = "claude-haiku-5-5"
+    claude_model_verifier: str = "claude-sonnet-5-5"
     claude_model_judge: str = "claude-opus-5-5"
 
     @model_validator(mode="after")

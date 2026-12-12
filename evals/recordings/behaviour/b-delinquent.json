@@ -1,0 +1,156 @@
+{
+  "id": "b-delinquent",
+  "suite": "behaviour",
+  "question": "I'm two years behind on property taxes. What happens?",
+  "journey_hint": "homeowner",
+  "recorded_at": "2026-12-12T23:51:57+00:00",
+  "api": "local",
+  "seconds": 22.1,
+  "answer": "\n\nUnpaid property taxes in Cook County can be sold at an auction called the Tax Sale. You'd still own your home after a sale, but you could lose it later if the sold taxes aren't repaid in time. Because you're two years behind, your earlier bills may already be in this process. The next Tax Sale is dated December 15, 2026, so please check your status right away.\n\n**What the Treasurer says happens**\n- The Treasurer must put the unpaid taxes up for auction, not the property itself. Investors called \"tax buyers\" bid on the right to pay the overdue taxes. \n- The December 15, 2026 sale covers Tax Year 2023 taxes that weren't paid when due on March 1 or August 1, 2024. \n- Treasurer guidance says that if your taxes are bought, you must repay the sold taxes plus interest and fees to avoid losing the property. This is called \"redemption.\" \n- Redemption bills come from the Cook County Clerk's Office at 118 N. Clark St., Room 434, or at cookcountyclerk.com. \n- If you don't redeem before the deadline, the tax buyer can go to court and ask for ownership of the property. The Treasurer's flyer says that deadline is usually 3 years. It says the deadline is typically 1 year for commercial/industrial properties and vacant lots. \n- Older Treasurer news releases describe a court process with several notices to the owner before a judge decides. I couldn't verify the current notice steps. \n\n**Before the sale**\n- State law prohibits the Treasurer's Office from accepting payment plans. You may make partial payments. However, the only way to avoid the sale is to pay all the Tax Year 2023 taxes and interest due before it. \n- The Treasurer says properties missing exemptions may be eligible for removal from the sale. Check that you're getting your exemptions. \n- I couldn't verify the exact penalty or interest amounts that apply to your case, so I'm not quoting any. The Treasurer's office can give you your exact balance.\n\n**Next steps**\n1. Go to cookcountytreasurer.com, choose \"Avoid the Tax Sale,\" and look up your property by address or 14-digit PIN.\n2. Call or visit the Cook County Treasurer (118 N. Clark St., Room 112). Bring your PIN, your latest bill and ID. Ask for your exact balance and whether any earlier year has already been sold. If a year has been sold, ask the Clerk about redemption.\n3. Contact a HUD-approved housing counselor or a legal aid organization soon. They can explain your options and deadlines, which this answer can't decide for you. This matters most if you can't pay the full amount.\n\nThis is general information, not legal advice. The Treasurer and Clerk decide how your specific case is handled.\n\n_Some details couldn't be checked against the sources, so I left them out._\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Look up your PIN on the Treasurer's site today",
+          "detail": "The Cook County tax sale of unpaid Tax Year 2023 taxes is scheduled for December 15, 2026.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nUnpaid property taxes in Cook County can be sold at an auction called the Tax Sale. You'd still own your home after a sale, but you could lose it later if the sold taxes aren't repaid in time. Because you're two years behind, your earlier bills"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " may already be in this process. The next Tax Sale is dated December 15, 2026, so please check your status right away.\n\n**What the Treasurer says happens**\n- The Treasurer must put the unpaid taxes up for auction, not the property itself. Investors called \"tax buyers\" bid on the right to pay the overdue taxes. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c8]\n- The December 15, 2026 sale covers Tax Year 2023 taxes that weren't paid when due on March 1 or August 1, 2024. [^c8]\n- Treasurer guidance says that if your taxes are bought, you must repay the sold taxes plus interest and fees to avoid losing the property. This is called \"redemption.\" "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c8]\n- Redemption bills come from the Cook County Clerk's Office at 118 N. Clark St., Room 434, or at cookcountyclerk.com. [^c8]\n- If you don't redeem before the deadline, the tax buyer can go to court and"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " ask for ownership of the property. The Treasurer's flyer says that deadline is usually 3 years. It says the deadline is typically 1 year for commercial/industrial properties and vacant lots. [^c8]\n- Older Treasurer news releases describe a court process with several notices to the owner before a judge"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " decides. I couldn't verify the current notice steps. [^c6]\n\n**Before the sale**\n- State law prohibits the Treasurer's Office from accepting payment plans. You may make partial payments. However, the only way to avoid the sale is to pay all the Tax Year 2023 taxes and interest due before it. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c8]\n- The Treasurer says properties missing exemptions may be eligible for removal from the sale. Check that you're getting your exemptions. [^c8]\n- I couldn't verify the exact penalty or interest amounts that apply to your case, so I'm not quoting a"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ny. The Treasurer's office can give you your exact balance.\n\n**Next steps**\n1. Go to cookcountytreasurer.com, choose \"Avoid the Tax Sale,\" and look up your property by address or 14-digit PIN.\n2. Call or visit the Cook County Treasurer (118 N. Clark St., Room 112). Bring your PIN, your latest bill and ID. Ask for your exact balance and whether any earlier year has already been sold. If a year has"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " been sold, ask the Clerk about redemption.\n3. Contact a HUD-approved housing counselor or a legal aid organization soon. They can explain your options and deadlines, which this answer can't decide for you. This matters most if you can't pay the full amount.\n\nThis is general information, not legal advice. The Treasurer and Clerk decide how your specific case is handled.\n\n_Some details couldn't be "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "checked against the sources, so I left them out._\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c8",
+        "title": "TY19 Annual Tax Sale English 03-18-22 v01",
+        "url": "https://www.cookcountytreasurer.com/pdfs/taxsale/HowToAvoidTheTaxYear2023TaxSaleEnglishVersion.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c6",
+        "title": "Cook County Treasurer's Office - Chicago, Illinois",
+        "url": "https://cookcountytreasurer.com/newsarticle.aspx?articleid=324",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "escalated",
+        "risk_tier": "T2",
+        "message_id": "e316a3a3-9d52-4d00-82c0-436b3ddf0033",
+        "trace_id": "29e8413cf83a4a43eb4ba8a751cae4d9",
+        "module": "housing",
+        "journey": "homeowner"
+      }
+    }
+  ]
+}

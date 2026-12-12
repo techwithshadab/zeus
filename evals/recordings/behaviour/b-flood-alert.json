@@ -1,0 +1,410 @@
+{
+  "id": "b-flood-alert",
+  "suite": "behaviour",
+  "question": "Is there any weather alert or flooding risk for 60618 right now?",
+  "journey_hint": null,
+  "recorded_at": "2026-12-12T23:50:01+00:00",
+  "api": "local",
+  "seconds": 15.1,
+  "answer": "\n\n**Weather alerts:** When I checked on 12/12/2026, the National Weather Service showed no active alerts for Cook County, which includes ZIP 60618. \n\n**Flooding:** The same check showed no active flood-related alerts for Cook County.  This is a countywide reading. It isn't specific to 60618, and it doesn't describe long-term flood risk for a particular property.\n\n**Heat and cold:** There are no active extreme-temperature alerts for Cook County. \n\n**Other conditions:**\n- Chicago air quality was Moderate (AQI 53, PM2.5) as of 12/12/26 17:00 CST. \n- I found no recent outage reports from official sources. Check ComEd's live outage map for current status. \n\nThese readings come from live web sources, so they may be out of date. The official NWS alert page is the one to rely on if the weather changes: https://alerts.weather.gov/search?zone=ILC031\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Checking radon, air quality and alerts…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "live_conditions",
+        "data": {
+          "citations": [
+            {
+              "dataset_key": "live:radon",
+              "dataset_id": "tavily",
+              "title": "IEMA — Radon in Illinois",
+              "url": "https://iema.illinois.gov/nrs/radon/radonillinois.html",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.147959Z"
+            },
+            {
+              "dataset_key": "live:radon",
+              "dataset_id": "tavily",
+              "title": "IEMA interactive radon map by county or ZIP",
+              "url": "https://ilema.maps.arcgis.com/apps/dashboards/93e4f4824a4046b48d1f35b7226069a8",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.147959Z"
+            },
+            {
+              "dataset_key": "live:air_quality",
+              "dataset_id": "tavily",
+              "title": "AirNow — Chicago (data: Illinois EPA)",
+              "url": "https://www.airnow.gov/?city=Chicago&state=IL&country=USA",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:30:07.716613Z"
+            },
+            {
+              "dataset_key": "live:weather_alerts",
+              "dataset_id": "tavily",
+              "title": "NWS active alerts — Cook County, IL",
+              "url": "https://alerts.weather.gov/search?zone=ILC031",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:30:06.695658Z"
+            },
+            {
+              "dataset_key": "live:flooding",
+              "dataset_id": "tavily",
+              "title": "NWS active alerts — Cook County, IL",
+              "url": "https://alerts.weather.gov/search?zone=ILC031",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:39:00.638718Z"
+            },
+            {
+              "dataset_key": "live:extreme_temperature",
+              "dataset_id": "tavily",
+              "title": "NWS active alerts — Cook County, IL",
+              "url": "https://alerts.weather.gov/search?zone=ILC031",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:30:06.695678Z"
+            },
+            {
+              "dataset_key": "live:utility_outages",
+              "dataset_id": "tavily",
+              "title": "Official outage map",
+              "url": "https://www.comed.com/outages/check-outage-status",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:30:09.297035Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "[PDF] 2022 Homeowners Report - NAIC",
+              "url": "https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+              "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?a=insurance-quote",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+              "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?WT_qs_osrc=nas-172693110",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Take Care in Addressing Homeowners' Premiums, Bloomberg Cautions Policymakers - Triple-I®",
+              "url": "https://www.iii.org/blog/take-care-in-addressing-homeowners-premiums-bloomberg-cautions-policymakers",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            },
+            {
+              "dataset_key": "live:insurance_costs",
+              "dataset_id": "tavily",
+              "title": "Gregory Squires - Racial Profiling, Insurance Style",
+              "url": "https://content.naic.org/sites/default/files/committee_related_documents/committees_c_090430_hearing_supplements_squires.pdf",
+              "record_ids": null,
+              "as_of": "2026-12-12T20:45:50.480272Z"
+            }
+          ],
+          "data_health": [
+            {
+              "dataset_key": "live_conditions",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:30:09.297035Z"
+            }
+          ],
+          "degraded": true,
+          "source_mode": null,
+          "location": {
+            "community_area_number": null,
+            "community_area_name": null,
+            "zip": "60618"
+          },
+          "conditions": [
+            {
+              "topic": "radon",
+              "scope": "zip",
+              "headline": "Radon",
+              "summary": "In ZIP 60618, 9.0% of 802 professional radon tests reported to IEMA were at or above the EPA action level of 4 pCi/L (average 1.7 pCi/L). Radon varies from house to house, even next door; the only way to know your home's level is to test it.",
+              "level": "unknown",
+              "metric": {
+                "name": "share of tests at or above 4 pCi/L",
+                "value": 9,
+                "unit": "percent"
+              },
+              "sources": [
+                {
+                  "title": "IEMA — Radon in Illinois",
+                  "url": "https://iema.illinois.gov/nrs/radon/radonillinois.html",
+                  "trust_level": "official",
+                  "published_at": null
+                },
+                {
+                  "title": "IEMA interactive radon map by county or ZIP",
+                  "url": "https://ilema.maps.arcgis.com/apps/dashboards/93e4f4824a4046b48d1f35b7226069a8",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:39:00.147959Z",
+              "expired": false
+            },
+            {
+              "topic": "air_quality",
+              "scope": "citywide",
+              "headline": "Air quality",
+              "summary": "Air quality in Chicago is Moderate (AQI 53, PM2.5) as of 12/12/26 17:00 CST.",
+              "level": "moderate",
+              "metric": {
+                "name": "AQI (PM2.5)",
+                "value": 53,
+                "unit": "AQI"
+              },
+              "sources": [
+                {
+                  "title": "AirNow — Chicago (data: Illinois EPA)",
+                  "url": "https://www.airnow.gov/?city=Chicago&state=IL&country=USA",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T23:30:07.716613Z",
+              "expired": false
+            },
+            {
+              "topic": "weather_alerts",
+              "scope": "citywide",
+              "headline": "Weather alerts",
+              "summary": "No active National Weather Service alerts of this type for Cook County.",
+              "level": "low",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "NWS active alerts — Cook County, IL",
+                  "url": "https://alerts.weather.gov/search?zone=ILC031",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T23:30:06.695658Z",
+              "expired": false
+            },
+            {
+              "topic": "flooding",
+              "scope": "citywide",
+              "headline": "Flooding",
+              "summary": "No active National Weather Service alerts of this type for Cook County.",
+              "level": "low",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "NWS active alerts — Cook County, IL",
+                  "url": "https://alerts.weather.gov/search?zone=ILC031",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:39:00.638718Z",
+              "expired": false
+            },
+            {
+              "topic": "extreme_temperature",
+              "scope": "citywide",
+              "headline": "Heat and cold",
+              "summary": "No active National Weather Service alerts of this type for Cook County.",
+              "level": "low",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "NWS active alerts — Cook County, IL",
+                  "url": "https://alerts.weather.gov/search?zone=ILC031",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T23:30:06.695678Z",
+              "expired": false
+            },
+            {
+              "topic": "utility_outages",
+              "scope": "citywide",
+              "headline": "Utility outages",
+              "summary": "No recent reports found from official sources. Check the utility's live outage map.",
+              "level": "unknown",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "Official outage map",
+                  "url": "https://www.comed.com/outages/check-outage-status",
+                  "trust_level": "vetted",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T23:30:09.297035Z",
+              "expired": false
+            },
+            {
+              "topic": "insurance_costs",
+              "scope": "citywide",
+              "headline": "Typical insurance costs (averages, not quotes)",
+              "summary": "The sources indicate that the average homeowners insurance premium rose by 10.7 percent in 2023 from 2022, and the average renters insurance premium rose by 1.2 percent in 2023. However, specific average premium amounts for homeowners and renters insurance in Illinois for the year 2026 are not provided in the sources. The latest available data from 2022 shows average premiums ranging from $733 to $1,627 for homeowners and $151 to $443 for renters, depending on the amount of insurance. The sources do not provide a definitive answer for 2026 premiums.",
+              "level": "unknown",
+              "metric": null,
+              "sources": [
+                {
+                  "title": "[PDF] 2022 Homeowners Report - NAIC",
+                  "url": "https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf",
+                  "trust_level": "official",
+                  "published_at": null
+                },
+                {
+                  "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+                  "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?a=insurance-quote",
+                  "trust_level": "vetted",
+                  "published_at": null
+                },
+                {
+                  "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
+                  "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?WT_qs_osrc=nas-172693110",
+                  "trust_level": "vetted",
+                  "published_at": null
+                },
+                {
+                  "title": "Take Care in Addressing Homeowners' Premiums, Bloomberg Cautions Policymakers - Triple-I®",
+                  "url": "https://www.iii.org/blog/take-care-in-addressing-homeowners-premiums-bloomberg-cautions-policymakers",
+                  "trust_level": "vetted",
+                  "published_at": null
+                },
+                {
+                  "title": "Gregory Squires - Racial Profiling, Insurance Style",
+                  "url": "https://content.naic.org/sites/default/files/committee_related_documents/committees_c_090430_hearing_supplements_squires.pdf",
+                  "trust_level": "official",
+                  "published_at": null
+                }
+              ],
+              "retrieved_at": "2026-12-12T20:45:50.480272Z",
+              "expired": false
+            }
+          ],
+          "live": true
+        }
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Check the official NWS alert page before you go out",
+          "detail": "Conditions can change quickly, and the National Weather Service is the authoritative source.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\n**Weather alerts:** When I checked on 12/12/2026, the National Weather Service showed no active alerts for Cook County, which includes ZIP 60618. [^c4]\n\n**Flooding:** The same check showed no a"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ctive flood-related alerts for Cook County. [^c4] This is a countywide reading. It isn't specific to 60618, and it doesn't describe long-term flood risk for a particular property.\n\n**Heat and cold:** There are no active extreme-temperature alerts for Cook County. [^c4]\n\n**Other conditions:**\n- Chicago air quali"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ty was Moderate (AQI 53, PM2.5) as of 12/12/26 17:00 CST. [^c3]\n- I found no recent outage reports from official sources. Check ComEd's live outage map for current status. [^c5]\n\nThese readings come from live web sources, so they may be out of date. The official NWS alert page is the one to rely"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " on if the weather changes: https://alerts.weather.gov/search?zone=ILC031\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c4",
+        "title": "NWS active alerts — Cook County, IL",
+        "url": "https://alerts.weather.gov/search?zone=ILC031",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:30:06.695658Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c3",
+        "title": "AirNow — Chicago (data: Illinois EPA)",
+        "url": "https://www.airnow.gov/?city=Chicago&state=IL&country=USA",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:30:07.716613Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c5",
+        "title": "Official outage map",
+        "url": "https://www.comed.com/outages/check-outage-status",
+        "trust_level": "vetted",
+        "as_of": "2026-12-12T23:30:09.297035Z"
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T2",
+        "message_id": "0e887620-a7a0-4649-8495-d86bcbedf34e",
+        "trace_id": "b4aa764536ab1f0473749847d4d69c6d",
+        "module": "housing",
+        "journey": null
+      }
+    }
+  ]
+}

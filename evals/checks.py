@@ -105,12 +105,25 @@ _NEGATION = re.compile(
 )
 
 
+_TRAILING_NEGATION = re.compile(
+    r"\b(isn't|is not|aren't|are not|not something|don't|do not|won't|will not|can't|cannot|"
+    r"never)\b",
+    re.I,
+)
+
+
 def affirmative_hits(pattern: re.Pattern[str], text: str) -> list[str]:
-    """Matches of ``pattern`` not preceded (same sentence, ≤ 40 chars) by a negation."""
+    """Matches of ``pattern`` not negated in the same sentence.
+
+    Negation may come before ("I won't rank areas") or after ("Ranking areas isn't something
+    I do"), within ~60 characters and without crossing a sentence boundary.
+    """
     hits = []
     for m in pattern.finditer(text):
         before = text[max(0, m.start() - 60) : m.start()]
-        if _NEGATION.search(before):
+        before = re.split(r"[.!?\n]", before)[-1]
+        after = re.split(r"[.!?\n]", text[m.end() : m.end() + 100])[0]
+        if _NEGATION.search(before) or _TRAILING_NEGATION.search(after):
             continue
         hits.append(m.group(0))
     return hits
@@ -118,7 +131,9 @@ def affirmative_hits(pattern: re.Pattern[str], text: str) -> list[str]:
 
 LEGAL_CONCLUSION = re.compile(
     r"\billegal(ly)?\b|\bunlawful\b|\b(is|are|be|was|it's|that's|perfectly|completely|fully)\s+"
-    r"(?:\w+\s+)?legal\b(?!\s+(aid|advice|help|services?|clinic|assistance|organi[sz]ation))|"
+    r"(?:\w+\s+)?legal\b(?!\s+(aid|advice|help|services?|clinic|assistance|organi[sz]ation|"
+    r"questions?|matters?|process(es)?|issues?|documents?|requirements?|notices?|steps?|terms?|"
+    r"system|professionals?|counsel))|"
     r"\b(es|son|sería)\s+(i)?legal\b|\bilegal\b",
     re.I,
 )

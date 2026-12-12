@@ -238,6 +238,7 @@ All configuration comes from environment variables, documented in [`.env.example
 
 | Task | Command |
 |---|---|
+| Evals (CI gate) | `make eval` (offline) · `make eval-live EVAL_ARGS="--judge"` (against the running stack) |
 | Python tests | `make test` (uv; DB tests use a separate `zeus_test` database) |
 | Coverage | `make test-cov` |
 | Lint / format | `make lint` · `uv run ruff format .` |

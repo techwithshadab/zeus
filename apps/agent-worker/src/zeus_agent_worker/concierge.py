@@ -84,9 +84,13 @@ _T2_FLOOR = re.compile(
 _HOME_CONDITIONS = re.compile(
     r"\b(weather alerts?|alerts?|warnings?|storms?|tornado\w*|heat ?wave|extreme (cold|heat)|"
     r"air quality|aqi|smoke|radon|flood\w*|sewer backup|outages?|power (is )?out|blackout|"
-    r"insurance|insurers?|"
-    r"calidad del aire|inundaci\w+|apag[oó]n|sin luz|seguro|aseguradoras?)\b",
+    r"insurance|insurers?|crimes?|safety|safe|violent|theft|burglar\w*|break-?ins?|"
+    r"calidad del aire|crimen|seguridad|inundaci\w+|apag[oó]n|sin luz|seguro|aseguradoras?)\b",
     re.I,
+)
+# Crime/safety about an area is served by Housing (crime facts only on request), never City Hall.
+_CRIME = re.compile(
+    r"\b(crimes?|safety|safe|unsafe|violent|theft|burglar\w*|break-?ins?|crimen|seguridad)\b", re.I
 )
 _COMMUNITY_AREAS = (
     "rogers park|west ridge|uptown|lincoln square|north center|lake ?view|lincoln park|"
@@ -161,8 +165,18 @@ def infer_journey(text: str) -> str | None:
 
 
 def apply_home_conditions_override(route: Route, text: str, hinted_journey: str | None) -> Route:
-    """Live conditions for a Chicago place are served by Housing, not Ready for Anything."""
-    if route.module in ("ready_for_anything", "out_of_scope") and is_home_conditions_question(text):
+    """Live conditions (and on-request crime facts) for a Chicago place are served by Housing.
+
+    Home-condition questions are pulled back only from not-enabled modules; crime/safety questions
+    about a place are also pulled back from City Hall (e.g. "permit for flood control" stays City Hall).
+    """
+    crime_from_city_hall = bool(
+        route.module == "city_hall" and _CRIME.search(text) and _PLACE.search(text)
+    )
+    from_disabled = route.module in ("ready_for_anything", "out_of_scope") and (
+        is_home_conditions_question(text)
+    )
+    if crime_from_city_hall or from_disabled:
         return Route("housing", hinted_journey or infer_journey(text), route.risk_tier)
     return route
 

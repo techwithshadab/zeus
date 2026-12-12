@@ -1,0 +1,141 @@
+{
+  "id": "b-deposit",
+  "suite": "behaviour",
+  "question": "My landlord kept my whole security deposit. What does the RLTO say?",
+  "journey_hint": "renter",
+  "recorded_at": "2026-12-12T23:50:38+00:00",
+  "api": "local",
+  "seconds": 16.6,
+  "answer": "\n\n**Summary:** The RLTO sets a 45-day deadline for returning a deposit. If a landlord doesn't follow the deposit rules, the ordinance's remedy is damages of two times the deposit plus interest. Whether that applies to your situation depends on the facts, so legal aid can confirm. This is information, not legal advice.\n\n**What the RLTO summary says**\n- A landlord must return the security deposit and any required interest within 45 days of the date you vacate. The landlord may subtract unpaid rent and expenses for damages. \n- A landlord must hold deposits in a federally insured, interest-bearing account at an Illinois financial institution. The landlord must also give you a receipt. \n- If a landlord fails to comply with specified deposit requirements, the tenant \"shall be awarded damages in an amount equal to two times the security deposit plus interest.\" \n- The Metropolitan Tenants Organization says the landlord has 45 days in total to return the remaining deposit plus interest. If the landlord doesn't give you a list of deductions within 30 days of move-out, it says the full deposit must be returned within 45 days. It also says you can sue for twice the deposit plus court costs and attorney fees. \n\n**Things I couldn't verify**\n- I didn't confirm whether your unit is covered by the RLTO. Some types of housing are exempt.\n- I didn't confirm how the 30-day itemization rule applies to you. I only have the tenant organization's description of it.\n\n**Next steps**\n1. Collect your lease, deposit receipt, move-out date, any move-out photos, and your communications with the landlord. Note the date you moved out and when the 45 days ended.\n2. Send a written request for the deposit. The Metropolitan Tenants Organization points to Squared Away Chicago for sending a notice. \n3. Contact legal aid or a tenant organization, such as Metropolitan Tenants Organization or Legal Aid Chicago. They can tell you whether the RLTO applies and what options you have.\n\n_Some details couldn't be checked against the sources, so I left them out._\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Gather your lease, move-out date and deposit proof",
+          "detail": "These records support a written deposit demand and any follow-up with legal aid.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\n**Summary:** The RLTO sets a 45-day deadline for returning a deposit. If a landlord doesn't follow the deposit rules, the ordinance's remedy is damages of two times the deposit plus interest. Whether that applies to your situation depends on the fact"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "s, so legal aid can confirm. This is information, not legal advice.\n\n**What the RLTO summary says**\n- A landlord must return the security deposit and any required interest within 45 days of the date you vacate. The landlord may subtract unpaid rent and expenses for damages. [^c1]\n- A landlord must hold deposits "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "in a federally insured, interest-bearing account at an Illinois financial institution. The landlord must also give you a receipt. [^c2]\n- If a landlord fails to comply with specified deposit requirements, the tenant \"shall be awarded damages in an amount equal to two times the security deposit plus interest.\" "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c2]\n- The Metropolitan Tenants Organization says the landlord has 45 days in total to return the remaining deposit plus interest. If the landlord doesn't give you a list of deductions within 30 days of move-out, it says the full deposit must be returned within 45 days. It also says you can sue for twice the deposit plus"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " court costs and attorney fees. [^c3]\n\n**Things I couldn't verify**\n- I didn't confirm whether your unit is covered by the RLTO. Some types of housing are exempt.\n- I didn't confirm how the 30-day itemization rule applies to you. I only have the tenant organization's description of it.\n\n**Next steps**\n1. Collect your lease, deposit receipt, move-ou"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "t date, any move-out photos, and your communications with the landlord. Note the date you moved out and when the 45 days ended.\n2. Send a written request for the deposit. The Metropolitan Tenants Organization points to Squared Away Chicago for sending a notice. [^c3]\n3. Contact legal aid or a tenant organization, such as Metropolitan Tenants Organi"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "zation or Legal Aid Chicago. They can tell you whether the RLTO applies and what options you have.\n\n_Some details couldn't be checked against the sources, so I left them out._\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c1",
+        "title": "Chicago Rents Right",
+        "url": "https://www.chicago.gov/content/dam/city/depts/doh/RLTO/RLTO%20Summary_2023_EN_FINAL.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c2",
+        "title": "https://chicago.gov/content/dam/city/depts/doh/RLTO/RLTO%20Summary_2023_EN_FINAL.pdf",
+        "url": "https://chicago.gov/content/dam/city/depts/doh/RLTO/RLTO%20Summary_2023_EN_FINAL.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c3",
+        "title": "Security Deposits – FAQ – Metropolitan Tenants Organization_1",
+        "url": "http://www.tenants-rights.org/security-deposits-faq",
+        "trust_level": "vetted",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "escalated",
+        "risk_tier": "T2",
+        "message_id": "618969f4-966d-4ed7-be85-167f3e8f3913",
+        "trace_id": "7188719ed2974ee7c7b64b47e1ccba81",
+        "module": "housing",
+        "journey": "renter"
+      }
+    }
+  ]
+}

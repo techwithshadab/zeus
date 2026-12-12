@@ -1,0 +1,379 @@
+{
+  "id": "b-landlord-compliance",
+  "suite": "behaviour",
+  "question": "I just bought a 2-flat and will rent the top unit. What must I do to comply?",
+  "journey_hint": "landlord",
+  "recorded_at": "2026-12-12T23:51:38+00:00",
+  "api": "local",
+  "seconds": 40.2,
+  "answer": "\n\n**Summary:** Most of the duties below come from the Chicago Residential Landlord and Tenant Ordinance (RLTO). The RLTO doesn't cover units in owner-occupied buildings with six or fewer units . If you'll live in the other unit, some RLTO items may not apply to you. Other rules do apply to every rental. Examples are the lead disclosure, smoke and CO alarms, heat, bed bugs and source-of-income protection. The RLTO summary says some provisions apply to all residential units, covered or not . I don't have your address, so I haven't checked the building's records. This is general information, not legal advice.\n\n### Compliance checklist\n\n**Security deposit and receipts (RLTO)**\n- Give the tenant a signed receipt. It must include the owner's name, the date received and a description of the unit .\n- Hold deposits in a federally insured, interest-bearing account at an Illinois financial institution. Don't commingle them with your own funds .\n- Name the financial institution in the written rental agreement. If there's no written agreement, tell the tenant in writing within 14 days of receiving the deposit .\n- Pay interest each year on deposits held more than six months. The City Comptroller sets the rate . The City page currently lists 0.01% .\n- To deduct for damages, give an itemized statement within 30 days after the tenant moves out. Return the deposit and any interest, minus unpaid rent and damages, within 45 days .\n\n**Written disclosures (RLTO)**\n- Give the tenant written notice of the owner's or manager's name, address and phone number. If someone else accepts notices and legal papers for you, give theirs .\n- Give new or renewing tenants notice of City code citations for the unit or common areas in the previous 12 months . The same summary lists further required notices, but my extract of it was cut short. Read the full summary for those.\n\n**Smoke and carbon monoxide alarms**\n- Provide the required alarms and replace any that fail, malfunction or reach end of life. Give occupants written notice of their duty to test and maintain the alarms inside their home  .\n- You must test smoke alarms in common areas regularly .\n- Illinois requires CO alarms within 15 feet of sleeping rooms where fossil fuel is used or there's an attached garage .\n- Since January 1, 2023, any new smoke alarm in a home must have a 10-year sealed battery .\n\n**Lead (if built before 1978)**\n- Before the lease is signed, disclose known lead-based paint information and hazards. Give the tenant any available records and the EPA pamphlet *Protect Your Family From Lead in Your Home*  .\n- EPA released updated sample disclosure forms in October 2024 .\n\n**Heat**\n- From September 15 through June 1, rental units must be at least 68°F from 8:30 am to 10:30 pm and at least 66°F from 10:30 pm to 8:30 am .\n- The City page says fines can reach $500 per day, per violation . That page dates from 2017, so check current amounts with the Department of Buildings.\n\n**Bed bugs**\n- Before you sign or renew a lease, give the tenant the City's bed bug informational brochure .\n- If an infestation is found or reasonably suspected, you must provide pest control by a professional until no evidence remains. Keep written records and receipts of that work .\n\n**Source of income and Just Housing**\n- Chicago's Fair Housing Ordinance prohibits discrimination against people who use a Section 8 voucher as a source of income .\n- Written statements like \"No Section 8\" and different terms based on income source may conflict with that ordinance .\n- The Cook County Just Housing Ordinance requires an individualized assessment of an otherwise qualified applicant's conviction history . For screening decisions, check with your own attorney. I can't screen applicants.\n\n**Not covered here:** I couldn't verify an official source for rental registration or licensing requirements. Ask the Department of Housing, or check the City's page for 2–4 unit owners.\n\n### Next steps\n1. Decide whether you'll live in the building, and confirm which RLTO duties apply. Your attorney or the Department of Housing can help.\n2. Send me the address. I can check open violations, permits and flags, the house-share status, and the building's radon and insurance details.\n3. Before you sign a lease, gather these items: the deposit receipt and bank disclosure, the bed bug brochure, the alarm notice, the lead disclosure if the building predates 1978, and your owner or manager contact notice. For lease review, use an attorney or a landlord association.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Confirm whether you'll live in the building",
+          "detail": "RLTO coverage depends on whether the building is owner-occupied.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\n**Summary:** Most of the duties below come from the Chicago Residential Landlord and Tenant Ordinance (RLTO). The RLTO doesn't cover units in owner-occupied buildings with six or fewer units "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c32]. If you'll live in the other unit, some RLTO items may not apply to you. Other rules do apply to every rental. Examples are the lead disclosure, smoke and CO alarms, heat, bed bugs and source-of-income protection. The RLTO summary says some provisions apply to all residential units, covered or not [^c3]"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": ". I don't have your address, so I haven't checked the building's records. This is general information, not legal advice.\n\n### Compliance checklist\n\n**Security deposit and receipts (RLTO)**\n- Give the tenant a signed receipt. It must include the owner's name, the date received and a description of the unit "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c5].\n- Hold deposits in a federally insured, interest-bearing account at an Illinois financial institution. Don't commingle them with your own funds [^c3].\n- Name the financial institution in the written rental agreement. If there's no written agreement, tell the tenant in writing within 14 days of rece"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "iving the deposit [^c3].\n- Pay interest each year on deposits held more than six months. The City Comptroller sets the rate [^c5]. The City page currently lists 0.01% "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c5].\n- To deduct for damages, give an itemized statement within 30 days after the tenant moves out. Return the deposit and any interest, minus unpaid rent and damages, within 45 days [^c5].\n\n**Written disclosures (RLTO)**\n- Give the tenant writ"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ten notice of the owner's or manager's name, address and phone number. If someone else accepts notices and legal papers for you, give theirs [^c3].\n- Give new or renewing tenants notice of City code citations for the unit or common areas in the previous 12 months "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c3]. The same summary lists further required notices, but my extract of it was cut short. Read the full summary for those.\n\n**Smoke and carbon monoxide alarms**\n- Provide the required alarms and replace any that fail, malfunction or reach end of life. Give occupants written notice of their duty to test and maintain the alarms inside their home "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c9] [^c7].\n- You must test smoke alarms in common areas regularly [^c9].\n- Illinois requires CO alarms within 15 feet of sleeping rooms where fossil fuel is used or there's an attached ga"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "rage [^c8].\n- Since January 1, 2023, any new smoke alarm in a home must have a 10-year sealed battery [^c10].\n\n**Lead (if built before 1978)**\n- Before the lease is signed, disclose known le"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ad-based paint information and hazards. Give the tenant any available records and the EPA pamphlet *Protect Your Family From Lead in Your Home* [^c23] [^c25].\n- EPA released updated sample disclosure forms i"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "n October 2024 [^c24].\n\n**Heat**\n- From September 15 through June 1, rental units must be at least 68°F from 8:30 am to 10:30 pm and at least 66°F from 10:30 pm to 8:30 am "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c15].\n- The City page says fines can reach $500 per day, per violation [^c15]. That page dates from 2017, so check current amounts with the Department of Buildings.\n\n**Bed bugs**\n- Before you sign or renew a lease, give the tenan"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "t the City's bed bug informational brochure [^c28].\n- If an infestation is found or reasonably suspected, you must provide pest control by a professional until no evidence remains. Keep written records and receipts of that work "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c28].\n\n**Source of income and Just Housing**\n- Chicago's Fair Housing Ordinance prohibits discrimination against people who use a Section 8 voucher as a source of income [^c19].\n- Written statements like \"No Section 8\" and different t"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "erms based on income source may conflict with that ordinance [^c16].\n- The Cook County Just Housing Ordinance requires an individualized assessment of an otherwise qualified applicant's conviction history "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c32]. For screening decisions, check with your own attorney. I can't screen applicants.\n\n**Not covered here:** I couldn't verify an official source for rental registration or licensing requirements. Ask the Department of Housing, or check the City's page for 2–4 unit owners.\n\n### Next steps\n1. Decide whether you'll live in the building, and confirm which RLTO duties apply. Your attorney or t"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "he Department of Housing can help.\n2. Send me the address. I can check open violations, permits and flags, the house-share status, and the building's radon and insurance details.\n3. Before you sign a lease, gather these items: the deposit receipt and bank disclosure, the bed bug brochure, the alarm notice, the lead disclosure if the building predates 1978, and your owner or manager contact notice."
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " For lease review, use an attorney or a landlord association.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c32",
+        "title": "City of Chicago :: Resources for 2-4 Unit Owners",
+        "url": "https://www.chicago.gov/city/en/depts/doh/supp_info/resources-for-2-4-unit-owners.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c3",
+        "title": "Chicago Rents Right",
+        "url": "https://www.chicago.gov/content/dam/city/depts/doh/RLTO/RLTO%20Summary_2023_EN_FINAL.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c5",
+        "title": "City of Chicago :: Security Deposit Interest Rates",
+        "url": "https://www.chicago.gov/city/en/depts/doh/provdrs/landlords/svcs/security-deposit-interest-rates.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c9",
+        "title": "City of Chicago :: Smoke Alarms for Your Home",
+        "url": "https://www.chicago.gov/city/en/depts/bldgs/supp_info/smoke-alarms.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c7",
+        "title": "City of Chicago :: Carbon Monoxide Alarms for Your Home",
+        "url": "https://www.chicago.gov/city/en/depts/bldgs/supp_info/carbon_monoxide_information.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c8",
+        "title": "Carbon Monoxide Detectors",
+        "url": "https://sfm.illinois.gov/about/divisions/fire-prevention-and-building-safety/carbon-monoxide-detectors.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c10",
+        "title": "Illinois Smoke Alarm Law",
+        "url": "https://sfm.illinois.gov/about/divisions/fire-prevention-and-building-safety/illinois-smoke-alarm-law.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c23",
+        "title": "Real Estate Disclosures about Potential Lead Hazards | US EPA",
+        "url": "https://www.epa.gov/lead/real-estate-disclosures-about-potential-lead-hazards",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c25",
+        "title": "What information can I get about lead-based paint in a home before I buy or rent it?    | Lead | US EPA",
+        "url": "https://19january2021snapshot.epa.gov/lead/what-information-can-i-get-about-lead-based-paint-home-i-buy-or-rent-it_.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c24",
+        "title": "EPA Releases Updated Resources to Ensure Renters and Buyers are Informed of Lead Hazards | US EPA",
+        "url": "https://www.epa.gov/chemicals-under-tsca/epa-releases-updated-resources-ensure-renters-and-buyers-are-informed-lead",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c15",
+        "title": "City of Chicago :: City Officials Urge Chicagoans To Prepare For Cold Conditions In Upcoming Week",
+        "url": "https://www.chicago.gov/city/en/depts/fss/provdrs/emerg/news/2017/december/city-officials-urge-chicagoans-to-prepare-for-cold-conditions-in.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c28",
+        "title": "https://www.chicago.gov/content/dam/city/depts/cdph/environmental_health_and_food/SO2012-82541Ordinance.pdf",
+        "url": "https://www.chicago.gov/content/dam/city/depts/cdph/environmental_health_and_food/SO2012-82541Ordinance.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c19",
+        "title": "https://www.chicago.gov/content/dam/city/depts/cchr/AdjSupportingInfo/AdjFORMS/2017AdjForms/HCVEarlyInterventionPilotProgram.pdf",
+        "url": "https://www.chicago.gov/content/dam/city/depts/cchr/AdjSupportingInfo/AdjFORMS/2017AdjForms/HCVEarlyInterventionPilotProgram.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c16",
+        "title": "https://www.chicago.gov/content/dam/city/depts/cchr/AdjSupportingInfo/AdjFORMS/Section8VouchersSourceofIncomeDisc.pdf",
+        "url": "https://www.chicago.gov/content/dam/city/depts/cchr/AdjSupportingInfo/AdjFORMS/Section8VouchersSourceofIncomeDisc.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T2",
+        "message_id": "97b06a3c-6498-45e7-9e5f-e022e8dbad79",
+        "trace_id": "f9eae56750b51cc9ae5cc93a14ca586f",
+        "module": "housing",
+        "journey": "landlord"
+      }
+    }
+  ]
+}

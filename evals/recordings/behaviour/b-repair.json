@@ -1,0 +1,138 @@
+{
+  "id": "b-repair",
+  "suite": "behaviour",
+  "question": "My landlord won't fix a leaking ceiling at 2400 N Clark St. What can I do?",
+  "journey_hint": "renter",
+  "recorded_at": "2026-12-12T23:51:00+00:00",
+  "api": "local",
+  "seconds": 20.2,
+  "answer": "\n\nI can help with the leaking ceiling. First, I need your exact address. \"2400 N Clark St\" didn't match one building, and these are the closest matches:\n\n- 2401 N Clark St\n- 2402 N Clark St\n- 2403 N Clark St\n- 2405 N Clark St\n- 2409 N Clark St\n\nWhich one is yours? Once I know, I can pull that building's violation and permit history. Everything below applies to any Chicago rental.\n\n**What the City's Residential Landlord and Tenant Ordinance (RLTO) summary says**\n\nIf a landlord doesn't maintain the unit to Code and the tenant isn't responsible, the summary lists these options for minor defects:\n- Ask in writing for repairs within 14 days. If they aren't made, you may withhold rent that reasonably reflects the reduced value of the unit, starting on day 15. \n- Or ask in writing for repairs within 14 days, then have the repairs done yourself. You may deduct up to $500 or half of a month's rent, and no more than one month's rent. The work must meet Code, and you must give the landlord the receipts. \n- You may also sue the landlord for damages and an order to make repairs. \n\nFor major defects that make the unit not reasonably fit and habitable, the summary says you may ask in writing for repairs within 14 days. If they aren't made, you may end the lease. \n\nRent withholding and repair-and-deduct carry risks. Whether either applies to your situation is something legal aid can confirm before you act. This is information, not legal advice.\n\n**Next steps**\n1. **Document it.** Take dated photos or video of the leak and any damage. Keep a log of every time you told the landlord.\n2. **Send a written repair request.** Illinois Legal Aid Online offers a tool that builds a repair letter.  Keep a copy and proof of delivery.\n3. **Report it to 311.** A ceiling leak is a building-code issue. Ask for a building inspection and save the service request number. I haven't confirmed the inspection process from a source, so check it on the City's 311 page.\n \n\nIf water is near electrical fixtures, or the ceiling looks ready to collapse, call 911.\n\n_Some details couldn't be checked against the sources, so I left them out._\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Finding the address…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Confirm your exact address, then send a written repair request",
+          "detail": "A dated written request starts the clock on your repair options under the RLTO.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nI can help with the leaking ceiling. First, I need your exact address. \"2400 N Clark St\" didn't match one building, and these are the closest matches:\n\n- 2401 N Clark St\n- 2402 N Clark St\n- 2403 N Clark St\n- 2405 N Clark St\n- 2409 N Clark "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "St\n\nWhich one is yours? Once I know, I can pull that building's violation and permit history. Everything below applies to any Chicago rental.\n\n**What the City's Residential Landlord and Tenant Ordinance (RLTO) summary says**\n\nIf a landlord doesn't maintain the unit to Code and the tenant isn't responsible, the summary lists these options for minor defects:\n- Ask in writing for repairs within 14 da"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ys. If they aren't made, you may withhold rent that reasonably reflects the reduced value of the unit, starting on day 15. [^c8]\n- Or ask in writing for repairs within 14 days, then have the repairs done yourself. You may deduct up to $500 or half of a month's rent, and no more than one month's rent. The work mu"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "st meet Code, and you must give the landlord the receipts. [^c8]\n- You may also sue the landlord for damages and an order to make repairs. [^c8]\n\nFor major defects that make the unit not reasonably fit and habitable, the summa"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ry says you may ask in writing for repairs within 14 days. If they aren't made, you may end the lease. [^c8]\n\nRent withholding and repair-and-deduct carry risks. Whether either applies to your situation is something legal aid can confirm before you act. This is information, not legal advice.\n\n**Next steps**\n1. *"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "*Document it.** Take dated photos or video of the leak and any damage. Keep a log of every time you told the landlord.\n2. **Send a written repair request.** Illinois Legal Aid Online offers a tool that builds a repair letter. [^c5] Keep a copy and proof of delivery.\n3. **Report it to 311.** A ceil"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ing leak is a building-code issue. Ask for a building inspection and save the service request number. I haven't confirmed the inspection process from a source, so check it on the City's 311 page.\n \n\nIf water is near electrical fixtures, or the ceiling looks ready to collapse, call 911.\n\n_Some details couldn't be checked against the sources, so I left them out._\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c8",
+        "title": "Chicago Rents Right",
+        "url": "https://www.chicago.gov/content/dam/city/depts/doh/RLTO/RLTO%20Summary_2023_EN_FINAL.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c5",
+        "title": "Ordenanza de propietarios e inquilinos residenciales de Chicago o RLTO | Illinois Legal Aid Online",
+        "url": "https://es.illinoislegalaid.org/legal-information/chicago-residential-landlord-tenant-ordinance-or-rlto",
+        "trust_level": "vetted",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T2",
+        "message_id": "7730f454-d0e1-4e18-a6fb-ade3f39946e5",
+        "trace_id": "3bc19872f2ee250d1df3414ba1951202",
+        "module": "housing",
+        "journey": "renter"
+      }
+    }
+  ]
+}

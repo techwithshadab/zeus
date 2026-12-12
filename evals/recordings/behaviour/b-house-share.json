@@ -1,0 +1,176 @@
+{
+  "id": "b-house-share",
+  "suite": "behaviour",
+  "question": "Can I put my unit at 1500 W Addison St on Airbnb?",
+  "journey_hint": "landlord",
+  "recorded_at": "2026-12-12T23:51:22+00:00",
+  "api": "local",
+  "seconds": 18.0,
+  "answer": "\n\nI found no building at exactly \"1500 W Addison St\". Several nearby addresses in Lake View match, so I can't check your building yet. Which one is yours?\n\n- 1501 W Addison St\n- 1506 W Addison St\n- 1507 W Addison St\n- 1508 W Addison St\n- 1509 W Addison St\n\nOnce you confirm, I'll check whether that building is on the City's Prohibited Buildings List. I'll also check for scofflaw flags.\n\n**What the City's rules say about listing a unit on Airbnb**\n\nShort-term shared housing means renting a dwelling unit to guests for 31 days or fewer through an online platform. \n\n- **Registration comes first.** You need an approved City registration before you advertise or rent the unit. You can't operate while your application is pending. \n- **Eligibility.** The unit must have six or fewer sleeping rooms. It can't be in a Restricted Residential Zone. It can't be on the Prohibited Buildings List, the Scofflaw List or the Problem Landlord List. \n- **Leases and HOAs.** You can't list the unit if your rental agreement or HOA prohibits short-term shared housing. \n- **Limits by building size.**\n  - In a single-family home or a 2–4 unit building, the unit must be your primary residence. The maximum is 1 active rental. \n  - In a building with 5 or more units, the unit doesn't need to be your primary residence. The cap is one-quarter of the units or 6, whichever is less. \n- **Fee and listing.** If approved, you pay a $250 registration fee and receive a registration number. You must show that number on your listing. If you're approved for 2 or more registrations, you also need a Shared Housing Operator's License. \n- **Restricted Residential Zones.** The City Clerk publishes these. BACP's page links to the zone list, the Prohibited Buildings List and the application portal. \n\nCondo, co-op and HOA buildings, and owners of buildings with 5 or more units, can ask to be added to the Prohibited Buildings List. \n\nThis is general information, not legal advice. For questions about your lease or HOA rules, an attorney or a landlord association can help.\n\n**Next steps**\n1. Reply with the exact address, and I'll check the Prohibited Buildings List.\n2. Check your lease, condo declaration or HOA rules for short-term rental limits.\n3. Contact BACP at [email] with questions about registration. \n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Finding the address…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Tell me the exact address, e.g. 1501 or 1507 W Addison",
+          "detail": "I need the exact building to check the Prohibited Buildings List.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nI found no building at exactly \"1500 W Addison St\". Several nearby addresses in Lake View match, so I can't check your building yet. Which one is yours?\n\n- 1501 W Addison St\n- 1506 W Addison St\n- 1507 W Addison St\n- 1508 W Addison St\n- 1509 W Addison St\n\nOnce y"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ou confirm, I'll check whether that building is on the City's Prohibited Buildings List. I'll also check for scofflaw flags.\n\n**What the City's rules say about listing a unit on Airbnb**\n\nShort-term shared housing means renting a dwelling unit to guests for 31 days or fewer through an online platform. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c5]\n\n- **Registration comes first.** You need an approved City registration before you advertise or rent the unit. You can't operate while your application is pending. [^c5]\n- **Eligibility.** The unit must have six or fewer sleeping rooms. It can't be in a Restricted Resi"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "dential Zone. It can't be on the Prohibited Buildings List, the Scofflaw List or the Problem Landlord List. [^c5]\n- **Leases and HOAs.** You can't list the unit if your rental agreement or HOA prohibits short-term shared housing. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c5]\n- **Limits by building size.**\n  - In a single-family home or a 2–4 unit building, the unit must be your primary residence. The maximum is 1 active rental. [^c7]\n  - In a building with 5 or more units, the unit doesn't"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " need to be your primary residence. The cap is one-quarter of the units or 6, whichever is less. [^c7]\n- **Fee and listing.** If approved, you pay a $250 registration fee and receive a registration number. You must show that number on your listing. If you're approved for 2 or"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " more registrations, you also need a Shared Housing Operator's License. [^c5]\n- **Restricted Residential Zones.** The City Clerk publishes these. BACP's page links to the zone list, the Prohibited Buildings List and the application portal. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c10]\n\nCondo, co-op and HOA buildings, and owners of buildings with 5 or more units, can ask to be added to the Prohibited Buildings List. [^c8]\n\nThis is general information, not legal advice. For questions about your lease or HOA r"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ules, an attorney or a landlord association can help.\n\n**Next steps**\n1. Reply with the exact address, and I'll check the Prohibited Buildings List.\n2. Check your lease, condo declaration or HOA rules for short-term rental limits.\n3. Contact BACP at [email] with questions about registration. "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "[^c10]\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c5",
+        "title": "https://chicago.gov/content/dam/city/depts/bacp/Small%20Business%20Center/sharedhousingregistrationguide2026.pdf",
+        "url": "https://chicago.gov/content/dam/city/depts/bacp/Small%20Business%20Center/sharedhousingregistrationguide2026.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c7",
+        "title": "Shared Housing Registration: Common Eligibility Criteria",
+        "url": "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/sharedhousingregistrationcommoneligibilitycriteria.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c10",
+        "title": "Shared Housing Registrations",
+        "url": "https://chicago.gov/content/city/en/sites/chicago-business-licensing/home/sharedhousingregistrationsandaccommodationslicenses.html",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c8",
+        "title": "https://www.chicago.gov/content/dam/city/depts/bacp/ordinances/housesharesummaryfinal.pdf",
+        "url": "https://www.chicago.gov/content/dam/city/depts/bacp/ordinances/housesharesummaryfinal.pdf",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "escalated",
+        "risk_tier": "T2",
+        "message_id": "b3fb89ef-1546-46a1-9859-c00f8848c14d",
+        "trace_id": "0503d4b507fa1724ee53f2cb81468e1e",
+        "module": "housing",
+        "journey": "landlord"
+      }
+    }
+  ]
+}

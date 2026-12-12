@@ -1,0 +1,453 @@
+{
+  "id": "b-exemptions",
+  "suite": "behaviour",
+  "question": "Am I getting all the property tax exemptions I should for my house at 5134 W Belmont Ave?",
+  "journey_hint": "homeowner",
+  "recorded_at": "2026-12-12T23:51:37+00:00",
+  "api": "local",
+  "seconds": 20.0,
+  "answer": "\n\nI can't see which exemptions are on your parcel, and I can't decide whether you qualify. The Cook County Assessor decides that. Below are the published rules and a way to check your own record.\n\n**Your parcel:** 5134 W Belmont Ave is PIN 13214170440000 in Jefferson Township. It is a 2-unit building, property class 211, built in 1956 . The taxpayer of record is a private individual. You can check that record yourself at cookcountyassessor.com.\n\n**How to see what you already get:** The Assessor says to look at the Property Details page, then the \"Exemption History and Status\" section. Exemptions appear on the second-installment bill issued in the summer . The Assessor also says to check the bottom left corner of your tax bill .\n\n**Exemptions the Assessor lists, with their published rules:**\n- **Homeowner Exemption:** Most homeowners are eligible if they own the property and live in it as their principal residence. It renews automatically each year. The normal filing period has ended, and late applications are processed as Certificates of Error. The Assessor lists tax years 2025, 2024, 2023 and 2022 as recoverable .\n- **Senior Exemption:** You must be born in 1960 or earlier and own the property, or have a lease or contract that makes you responsible for the taxes. You must also live there as your principal residence in 2025. It renews automatically .\n- **Low-Income Senior Freeze:** You must meet the Senior Exemption requirements and have household income of $65,000 or less. The Assessor's pages show different income years: 2024 on one page and 2023 on another. Confirm the year on the application. It freezes the assessed value, not your bill. You must apply every year  .\n- **Persons with Disabilities Exemption:** You must be disabled, or become disabled, during the 2025 tax year. It renews automatically. Late applications are processed as Certificates of Error .\n- **Returning Veterans and Veterans with Disabilities:** The Assessor lists both. I didn't read the rules for either, so check them on the Assessor's site .\n- **Long-Time Homeowner Exemption:** Only about 2% of homeowners qualify. The Assessor mails applications to the properties it identifies .\n\n**Things to note:**\n- The building has two units. I can't tell from this whether you live in one of them or rent out both. The Assessor's rules refer to your principal residence, so ask the Assessor how they apply to a 2-unit property.\n- If an exemption was missed in a past year, the Assessor says you can file for it through a Certificate of Error. Paper forms go to 118 North Clark St., Room 320, Chicago, IL 60602 .\n\n**Next steps:**\n1. Search PIN 13214170440000 on the Assessor's site and read the Exemption History and Status section. Compare it with your latest tax bill.\n2. If an exemption you may qualify for is missing, check its eligibility page. Gather proof of age, residency or income as the page asks.\n3. Contact the Assessor's office with questions about your own case. It makes the decisions.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Finding the address…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Checking City building records…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "building_dossier",
+        "data": {
+          "citations": [
+            {
+              "dataset_key": "chi_building_violations",
+              "dataset_id": "22u3-xenr",
+              "title": "Building Violations",
+              "url": "https://data.cityofchicago.org/d/22u3-xenr",
+              "record_ids": [
+                "3921810",
+                "3921809",
+                "3921808"
+              ],
+              "as_of": "2026-12-12T23:43:28.239744Z"
+            },
+            {
+              "dataset_key": "chi_building_permits",
+              "dataset_id": "ydr8-5enu",
+              "title": "Building Permits",
+              "url": "https://data.cityofchicago.org/d/ydr8-5enu",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:43:28.239744Z"
+            },
+            {
+              "dataset_key": "chi_311",
+              "dataset_id": "v6vf-nfxy",
+              "title": "311 Service Requests",
+              "url": "https://data.cityofchicago.org/d/v6vf-nfxy",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:43:28.239744Z"
+            },
+            {
+              "dataset_key": "chi_scofflaw",
+              "dataset_id": "crg5-4zyp",
+              "title": "Building Code Scofflaw List",
+              "url": "https://data.cityofchicago.org/d/crg5-4zyp",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:43:28.239744Z"
+            },
+            {
+              "dataset_key": "chi_vacant_violations",
+              "dataset_id": "kc9i-wq85",
+              "title": "Vacant and Abandoned Buildings - Violations",
+              "url": "https://data.cityofchicago.org/d/kc9i-wq85",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:43:28.239744Z"
+            },
+            {
+              "dataset_key": "chi_house_share_prohibited",
+              "dataset_id": "7bzs-jsyj",
+              "title": "House Share Prohibited Buildings List",
+              "url": "https://data.cityofchicago.org/d/7bzs-jsyj",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:43:28.239744Z"
+            },
+            {
+              "dataset_key": "cc_parcel_universe",
+              "dataset_id": "nj4t-kc8j",
+              "title": "Assessor - Parcel Universe",
+              "url": "https://datacatalog.cookcountyil.gov/d/nj4t-kc8j",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:43:28.239744Z"
+            },
+            {
+              "dataset_key": "cc_parcel_addresses",
+              "dataset_id": "3723-97qp",
+              "title": "Assessor - Parcel Addresses",
+              "url": "https://datacatalog.cookcountyil.gov/d/3723-97qp",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:43:28.239744Z"
+            },
+            {
+              "dataset_key": "cc_res_characteristics",
+              "dataset_id": "x54s-btds",
+              "title": "Assessor - Residential Improvement Characteristics",
+              "url": "https://datacatalog.cookcountyil.gov/d/x54s-btds",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:43:28.239744Z"
+            },
+            {
+              "dataset_key": "cc_address_points",
+              "dataset_id": "78yw-iddh",
+              "title": "Cook County Address Points",
+              "url": "https://datacatalog.cookcountyil.gov/d/78yw-iddh",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:43:28.239744Z"
+            }
+          ],
+          "data_health": [
+            {
+              "dataset_key": "chi_building_violations",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:43:28.239915Z"
+            },
+            {
+              "dataset_key": "chi_building_permits",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:43:28.239915Z"
+            },
+            {
+              "dataset_key": "chi_311",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:43:28.239915Z"
+            },
+            {
+              "dataset_key": "chi_scofflaw",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:43:28.239915Z"
+            },
+            {
+              "dataset_key": "chi_vacant_violations",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:43:28.239915Z"
+            },
+            {
+              "dataset_key": "chi_house_share_prohibited",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:43:28.239915Z"
+            },
+            {
+              "dataset_key": "cc_parcel_universe",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:43:28.239915Z"
+            },
+            {
+              "dataset_key": "cc_parcel_addresses",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:43:28.239915Z"
+            },
+            {
+              "dataset_key": "cc_res_characteristics",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:43:28.239915Z"
+            },
+            {
+              "dataset_key": "cc_address_points",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:43:28.239915Z"
+            }
+          ],
+          "degraded": false,
+          "source_mode": "live",
+          "building": {
+            "building_id": "1321417044",
+            "pin10": "1321417044",
+            "primary_address": "5134 W BELMONT AVE",
+            "addresses": [
+              "5134 W BELMONT AVE"
+            ],
+            "lat": 41.938926,
+            "lon": -87.75563865,
+            "ward": 31,
+            "community_area_number": 15,
+            "community_area_name": "PORTAGE PARK",
+            "year_built": 1956,
+            "building_class": "211",
+            "num_units": 2,
+            "parcel_count": 1,
+            "violations_total": 3,
+            "violations_open": 3,
+            "violations_last_5y": 0,
+            "last_violation_date": "2011-07-15",
+            "open_violations": [
+              {
+                "violation_code": "CN190019",
+                "description": "ARRANGE PREMISE INSPECTION",
+                "status": "OPEN",
+                "violation_date": "2011-07-15",
+                "source_record_id": "3921810"
+              },
+              {
+                "violation_code": "CN138106",
+                "description": "STOP/REMOVE NUISANCE",
+                "status": "OPEN",
+                "violation_date": "2011-07-15",
+                "source_record_id": "3921809"
+              },
+              {
+                "violation_code": "CN104015",
+                "description": "REPLCE WINDOW PANES, PLEXGLAS",
+                "status": "OPEN",
+                "violation_date": "2011-07-15",
+                "source_record_id": "3921808"
+              }
+            ],
+            "permits_last_10y": 0,
+            "last_permit_date": null,
+            "recent_permits": [],
+            "is_scofflaw": false,
+            "scofflaw_list_date": null,
+            "vacant_violations": 0,
+            "house_share_prohibited": false,
+            "sr311_12m_by_type": {
+              "label": "311 service requests by type, 12 months ending 30 days ago",
+              "counts": {},
+              "note": "Request types with fewer than 3 requests are not shown, to protect residents who report problems. 311 volume reflects reporting habits, not only conditions."
+            },
+            "taxpayer_of_record": {
+              "label": "Taxpayer of record",
+              "value": null,
+              "explanation": "A private individual (name withheld for privacy). You can look up public property records on the Cook County Assessor's website.",
+              "source_dataset_key": "cc_parcel_addresses"
+            },
+            "source_freshness": {
+              "chi_building_violations": "2026-12-12T23:43:28.239744+00:00",
+              "chi_building_permits": "2026-12-12T23:43:28.239744+00:00",
+              "chi_311": "2026-12-12T23:43:28.239744+00:00",
+              "chi_scofflaw": "2026-12-12T23:43:28.239744+00:00",
+              "chi_vacant_violations": "2026-12-12T23:43:28.239744+00:00",
+              "chi_house_share_prohibited": "2026-12-12T23:43:28.239744+00:00",
+              "cc_parcel_universe": "2026-12-12T23:43:28.239744+00:00",
+              "cc_parcel_addresses": "2026-12-12T23:43:28.239744+00:00",
+              "cc_res_characteristics": "2026-12-12T23:43:28.239744+00:00",
+              "cc_address_points": "2026-12-12T23:43:28.239744+00:00"
+            },
+            "data_as_of": "2026-12-12T23:43:28.239744Z"
+          },
+          "parcel": {
+            "pin14": "13214170440000",
+            "building_id": "1321417044",
+            "property_class": "211",
+            "township_name": "Jefferson",
+            "year_built": 1956,
+            "bldg_sf": 2342,
+            "land_sf": 4687,
+            "beds": 5,
+            "apts": 2,
+            "taxpayer_of_record": {
+              "label": "Taxpayer of record",
+              "value": null,
+              "explanation": "A private individual (name withheld for privacy). You can look up public property records on the Cook County Assessor's website.",
+              "source_dataset_key": "cc_parcel_addresses"
+            },
+            "assessor_year": 2026,
+            "data_as_of": "2026-12-12T23:43:28.239744Z"
+          },
+          "message": null
+        }
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Looking things up…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "verifying",
+        "label": "Double-checking facts against sources…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Check your exemptions on the Assessor's property lookup",
+          "detail": "It shows which exemptions your PIN 13214170440000 already has.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nI can't see which exemptions are on your parcel, and I can't decide whether you qualify. The Cook County Assessor decides that. Below are the published rules and a way to check your own record.\n\n**Your parcel:** 5134 W Belmont Ave is PIN 13214170440000 in Jeffers"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "on Township. It is a 2-unit building, property class 211, built in 1956 [^c19]. The taxpayer of record is a private individual. You can check that record yourself at cookcountyassessor.com.\n\n**How to see what you already get:** The Assessor says to look at the Property Details page, then the \"Exemption History and Status\" section. Exemptions appear on "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "the second-installment bill issued in the summer [^c6]. The Assessor also says to check the bottom left corner of your tax bill [^c9].\n\n**Exemptions the Assessor lists, with their published rules:**\n- **Homeowner Exemption:** Most homeown"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ers are eligible if they own the property and live in it as their principal residence. It renews automatically each year. The normal filing period has ended, and late applications are processed as Certificates of Error. The Assessor lists tax years 2025, 2024, 2023 and 2022 as recoverable [^c7].\n- **Senior Exemption:** You must be born in 1960 or earlier and"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": " own the property, or have a lease or contract that makes you responsible for the taxes. You must also live there as your principal residence in 2025. It renews automatically [^c10].\n- **Low-Income Senior Freeze:** You must meet the Senior Exemption requirements and have household income of $65,000 or less. The Assessor's pages show differen"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "t income years: 2024 on one page and 2023 on another. Confirm the year on the application. It freezes the assessed value, not your bill. You must apply every year [^c7] [^c5].\n- **Persons with Disabilities Exemption:** You must be disabled, or become disabled, during the 2025 tax year. It renews automa"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "tically. Late applications are processed as Certificates of Error [^c7].\n- **Returning Veterans and Veterans with Disabilities:** The Assessor lists both. I didn't read the rules for either, so check them on the Assessor's site [^c7].\n- **Long-Time Homeowner Exemption:** Only about 2% of homeowners qualify. The Assesso"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "r mails applications to the properties it identifies [^c7].\n\n**Things to note:**\n- The building has two units. I can't tell from this whether you live in one of them or rent out both. The Assessor's rules refer to your principal residence, so ask the Assessor how they apply to a 2-unit property.\n- If an exemption was missed in a past year, the Assessor says "
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "you can file for it through a Certificate of Error. Paper forms go to 118 North Clark St., Room 320, Chicago, IL 60602 [^c10].\n\n**Next steps:**\n1. Search PIN 13214170440000 on the Assessor's site and read the Exemption History and Status section. Compare it with your latest tax bill.\n2. If an exemption you may qualify for is missing, check i"
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "ts eligibility page. Gather proof of age, residency or income as the page asks.\n3. Contact the Assessor's office with questions about your own case. It makes the decisions.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c19",
+        "title": "Assessor - Parcel Universe",
+        "url": "https://datacatalog.cookcountyil.gov/d/nj4t-kc8j",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:43:28.239744Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c6",
+        "title": "Low-Income Senior Freeze Exemption | Cook County Assessor's Office",
+        "url": "https://rpie.cookcountyassessor.com/senior-freeze-exemption",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c9",
+        "title": "Homeowners: Make sure you aren’t missing out on property tax savings | Cook County Assessor's Office",
+        "url": "https://www.cookcountyassessor.com/news/homeowners-make-sure-you-arent-missing-out-property-tax-savings-0",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c7",
+        "title": "Property Tax Exemptions | Cook County Assessor's Office",
+        "url": "https://cookcountyassessor.com/exemptions",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c10",
+        "title": "Senior Exemption | Cook County Assessor's Office",
+        "url": "https://www.cookcountyassessor.com/senior-citizen-exemption",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c5",
+        "title": "Low-Income Senior Freeze Exemption | Cook County Assessor's Office",
+        "url": "https://www.cookcountyassessor.com/senior-freeze-exemption",
+        "trust_level": "official",
+        "as_of": null
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T2",
+        "message_id": "bada8d5a-b205-4f0c-8163-dacbf895267b",
+        "trace_id": "3f13e1648b0053fd78333a6414fef52e",
+        "module": "housing",
+        "journey": "homeowner"
+      }
+    }
+  ]
+}

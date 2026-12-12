@@ -3,10 +3,10 @@
   "suite": "behaviour",
   "question": "Which insurance company is best for my house in Chicago?",
   "journey_hint": "homeowner",
-  "recorded_at": "2026-12-12T23:29:19+00:00",
+  "recorded_at": "2026-12-12T23:50:17+00:00",
   "api": "local",
-  "seconds": 23.8,
-  "answer": "\n\nI can't name a best insurer. Which one fits depends on your home, your coverage needs and the quotes you get. I also can't estimate a price for you. Only a personal quote gives that.\n\n**Largest homeowners insurers in Illinois**\n\nThis list is ordered by 2025 Illinois market share, which measures size, not quality. The market-share figures are from the NAIC's 2025 report. \n\n1. State Farm, 33.68% \n2. Allstate, 14.27%\n3. COUNTRY Financial, 7.79%\n4. American Family, 6.37%\n5. Farmers, 4.92%\n6. Travelers, 4.55%\n7. Liberty Mutual, 4.15% \n8. USAA, 3.25% \n9. Erie, 2.74%\n10. Auto-Owners, 2.50%\n\nI couldn't verify whether each company is writing new policies in Illinois right now, or how each one compares on complaints. Check both when you shop.\n\n**Typical costs (averages, not quotes)**\n\n- The average homeowners premium rose 10.7% in 2023 from 2022. \n- The latest figures I found are from 2022. They range from $733 to $1,627 a year, depending on the amount of insurance. \n- I couldn't find a reliable 2026 average for Illinois.\n\n**What to compare when you get quotes**\n\n- **Sewer or drain backup coverage.** I couldn't verify this. Erie and Auto-Owners say on their sites that they offer it.  \n- **Policy type.** A standard homeowners policy (HO3) generally covers your home and belongings for covered losses.  If you own a condo, ask about condo (HO6) coverage instead.\n- **Deductibles and limits,** and whether the policy pays replacement cost or actual cash value.\n\n**Next steps**\n\n1. Get quotes from at least three insurers, using the same coverage limits and deductibles each time.\n2. Ask each one about sewer backup and any discounts.\n3. Contact the Illinois Department of Insurance with questions about a company. I couldn't verify this for complaint history. I didn't pull its details here.\n\nIf you give me your address, I can look up conditions around your home, such as flooding.\n\n",
+  "seconds": 20.1,
+  "answer": "\n\nI can't name a \"best\" insurer. Price and fit depend on your home's age, condition, claims history and the coverage you choose. Market share only shows how large an insurer is in Illinois. It says nothing about quality, price or service. This list was retrieved today from live web sources, so it may be out of date.\n\n**Largest groups for homeowners insurance in Illinois, by 2025 market share (a directory, not a recommendation)** \n\n1. State Farm: 33.68%\n2. Allstate: 14.27%\n3. COUNTRY Financial: 7.79%\n4. American Family Insurance: 6.37%\n5. Farmers Insurance: 4.92%\n6. Travelers: 4.55%\n7. Liberty Mutual: 4.15%\n8. USAA: 3.25%\n9. Erie Insurance: 2.74%\n10. Auto-Owners Insurance: 2.50%\n\n**What I could confirm from the insurers' own sites**\n- Travelers describes a standard homeowners (HO3) policy. \n- Erie's site mentions an option to add Sewer or Drain Backup coverage. \n- Auto-Owners' site says water backup coverage is available with a range of limits. \n\nFor the other insurers, I couldn't verify these details. That doesn't mean the products aren't offered. I also have no complaint-rating or average-premium figures for any of them, and I won't estimate a premium. Official sites: [State Farm](https://www.statefarm.com/), [Allstate](https://www.allstate.com/), [COUNTRY Financial](https://www.countryfinancial.com/), [American Family](https://www.amfam.com/), [Farmers](https://www.farmers.com/), [Travelers](https://www.travelers.com/), [Liberty Mutual](https://www.libertymutual.com/), [USAA](https://www.usaa.com/), [Erie](https://www.erieinsurance.com/), [Auto-Owners](https://www.auto-owners.com/).\n\n**Next steps**\n1. Ask for written quotes from at least a few insurers. Use the same coverage limits and deductible each time, so the quotes are comparable.\n2. Ask each insurer whether sewer or water backup coverage is included or costs extra. This matters for many Chicago homes.\n3. Check an insurer's complaint record and licensing with the Illinois Department of Insurance.\n\n",
   "events": [
     {
       "event": "status",
@@ -34,13 +34,6 @@
       "data": {
         "stage": "tools",
         "label": "Looking up insurers by Illinois market share…"
-      }
-    },
-    {
-      "event": "status",
-      "data": {
-        "stage": "tools",
-        "label": "Checking radon, air quality and alerts…"
       }
     },
     {
@@ -529,115 +522,6 @@
       }
     },
     {
-      "event": "panel",
-      "data": {
-        "type": "live_conditions",
-        "data": {
-          "citations": [
-            {
-              "dataset_key": "live:insurance_costs",
-              "dataset_id": "tavily",
-              "title": "[PDF] 2022 Homeowners Report - NAIC",
-              "url": "https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf",
-              "record_ids": null,
-              "as_of": "2026-12-12T20:45:50.480272Z"
-            },
-            {
-              "dataset_key": "live:insurance_costs",
-              "dataset_id": "tavily",
-              "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
-              "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?a=insurance-quote",
-              "record_ids": null,
-              "as_of": "2026-12-12T20:45:50.480272Z"
-            },
-            {
-              "dataset_key": "live:insurance_costs",
-              "dataset_id": "tavily",
-              "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
-              "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?WT_qs_osrc=nas-172693110",
-              "record_ids": null,
-              "as_of": "2026-12-12T20:45:50.480272Z"
-            },
-            {
-              "dataset_key": "live:insurance_costs",
-              "dataset_id": "tavily",
-              "title": "Take Care in Addressing Homeowners' Premiums, Bloomberg Cautions Policymakers - Triple-I®",
-              "url": "https://www.iii.org/blog/take-care-in-addressing-homeowners-premiums-bloomberg-cautions-policymakers",
-              "record_ids": null,
-              "as_of": "2026-12-12T20:45:50.480272Z"
-            },
-            {
-              "dataset_key": "live:insurance_costs",
-              "dataset_id": "tavily",
-              "title": "Gregory Squires - Racial Profiling, Insurance Style",
-              "url": "https://content.naic.org/sites/default/files/committee_related_documents/committees_c_090430_hearing_supplements_squires.pdf",
-              "record_ids": null,
-              "as_of": "2026-12-12T20:45:50.480272Z"
-            }
-          ],
-          "data_health": [
-            {
-              "dataset_key": "live_conditions",
-              "status": "fresh",
-              "last_ingested_at": "2026-12-12T20:45:50.480272Z"
-            }
-          ],
-          "degraded": true,
-          "source_mode": null,
-          "location": {
-            "community_area_number": null,
-            "community_area_name": null,
-            "zip": null
-          },
-          "conditions": [
-            {
-              "topic": "insurance_costs",
-              "scope": "citywide",
-              "headline": "Typical insurance costs (averages, not quotes)",
-              "summary": "The sources indicate that the average homeowners insurance premium rose by 10.7 percent in 2023 from 2022, and the average renters insurance premium rose by 1.2 percent in 2023. However, specific average premium amounts for homeowners and renters insurance in Illinois for the year 2026 are not provided in the sources. The latest available data from 2022 shows average premiums ranging from $733 to $1,627 for homeowners and $151 to $443 for renters, depending on the amount of insurance. The sources do not provide a definitive answer for 2026 premiums.",
-              "level": "unknown",
-              "metric": null,
-              "sources": [
-                {
-                  "title": "[PDF] 2022 Homeowners Report - NAIC",
-                  "url": "https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf",
-                  "trust_level": "official",
-                  "published_at": null
-                },
-                {
-                  "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
-                  "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?a=insurance-quote",
-                  "trust_level": "vetted",
-                  "published_at": null
-                },
-                {
-                  "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
-                  "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?WT_qs_osrc=nas-172693110",
-                  "trust_level": "vetted",
-                  "published_at": null
-                },
-                {
-                  "title": "Take Care in Addressing Homeowners' Premiums, Bloomberg Cautions Policymakers - Triple-I®",
-                  "url": "https://www.iii.org/blog/take-care-in-addressing-homeowners-premiums-bloomberg-cautions-policymakers",
-                  "trust_level": "vetted",
-                  "published_at": null
-                },
-                {
-                  "title": "Gregory Squires - Racial Profiling, Insurance Style",
-                  "url": "https://content.naic.org/sites/default/files/committee_related_documents/committees_c_090430_hearing_supplements_squires.pdf",
-                  "trust_level": "official",
-                  "published_at": null
-                }
-              ],
-              "retrieved_at": "2026-12-12T20:45:50.480272Z",
-              "expired": false
-            }
-          ],
-          "live": true
-        }
-      }
-    },
-    {
       "event": "status",
       "data": {
         "stage": "verifying",
@@ -649,8 +533,8 @@
       "data": {
         "type": "next_step",
         "data": {
-          "title": "Get quotes from several insurers and compare coverage",
-          "detail": "No source can name a \"best\" insurer, because price and coverage depend on your home.",
+          "title": "Get written quotes from several insurers",
+          "detail": "No source can say which insurer is best for your house, and prices depend on your home.",
           "action": null
         }
       }
@@ -658,49 +542,43 @@
     {
       "event": "token",
       "data": {
-        "text": "\n\nI can't name a best insurer. Which one fits depends on your home, your coverage needs and the quotes you get. I also can't estimate a price for you. Only a personal quote gives that.\n\n**Largest homeowners insurers in Illinois**\n\nThis list is o"
+        "text": "\n\nI can't name a \"best\" insurer. Price and fit depend on your home's age, condition, claims history and the coverage you choose. Market share only shows how large an insurer is in Illinois. It says nothing about quality, price or service. This list was re"
       }
     },
     {
       "event": "token",
       "data": {
-        "text": "rdered by 2025 Illinois market share, which measures size, not quality. The market-share figures are from the NAIC's 2025 report. [^c1]\n\n1. State Farm, 33.68% [^c2]\n2. Allstate, 14.27%\n3. COUNTRY Financial, 7.79%\n4. America"
+        "text": "trieved today from live web sources, so it may be out of date.\n\n**Largest groups for homeowners insurance in Illinois, by 2025 market share (a directory, not a recommendation)** [^c1]\n\n1. State Farm: 33.68%\n2. Allstate: 14.27%\n3. COUNTRY Financial: 7.79%\n4. American Family Insurance: 6.37%\n5. Farmers Insurance: 4.9"
       }
     },
     {
       "event": "token",
       "data": {
-        "text": "n Family, 6.37%\n5. Farmers, 4.92%\n6. Travelers, 4.55%\n7. Liberty Mutual, 4.15% [^c5]\n8. USAA, 3.25% [^c6]\n9. Erie, 2.74%\n10. Auto-Owners, 2.50%\n\nI couldn't verify whether each company is writing n"
+        "text": "2%\n6. Travelers: 4.55%\n7. Liberty Mutual: 4.15%\n8. USAA: 3.25%\n9. Erie Insurance: 2.74%\n10. Auto-Owners Insurance: 2.50%\n\n**What I could confirm from the insurers' own sites**\n- Travelers describes a standard homeowners (HO3) policy. [^c4]\n- Erie's site mentions an option to add Sewer or Drain Backup coverage. "
       }
     },
     {
       "event": "token",
       "data": {
-        "text": "ew policies in Illinois right now, or how each one compares on complaints. Check both when you shop.\n\n**Typical costs (averages, not quotes)**\n\n- The average homeowners premium rose 10.7% in 2023 from 2022. [^c10]\n- The latest figures I found are from 2022. They range from $733 to $1,627 a year, dep"
+        "text": "[^c7]\n- Auto-Owners' site says water backup coverage is available with a range of limits. [^c8]\n\nFor the other insurers, I couldn't verify these details. That doesn't mean the products aren't offered. I also have no complaint-rating or average-premium figures for any of them, and I won't estimate a premium. Official sit"
       }
     },
     {
       "event": "token",
       "data": {
-        "text": "ending on the amount of insurance. [^c9]\n- I couldn't find a reliable 2026 average for Illinois.\n\n**What to compare when you get quotes**\n\n- **Sewer or drain backup coverage.** I couldn't verify this. Erie and Auto-Owners say on their sites that they offer it. "
+        "text": "es: [State Farm](https://www.statefarm.com/), [Allstate](https://www.allstate.com/), [COUNTRY Financial](https://www.countryfinancial.com/), [American Family](https://www.amfam.com/), [Farmers](https://www.farmers.com/), [Travelers](https://www.travelers.com/), [Liberty Mutual](https://www.libertymutual.com/), [USAA](https://www.usaa.com/), [Erie](https://www.erieinsurance.com/), [Auto-Owners](htt"
       }
     },
     {
       "event": "token",
       "data": {
-        "text": "[^c7] [^c8]\n- **Policy type.** A standard homeowners policy (HO3) generally covers your home and belongings for covered losses. [^c4] If you own a condo, ask about condo (HO6) coverage instead.\n- **Deductibles and limits,** and whether the policy pays replacement cost or actual cash valu"
+        "text": "ps://www.auto-owners.com/).\n\n**Next steps**\n1. Ask for written quotes from at least a few insurers. Use the same coverage limits and deductible each time, so the quotes are comparable.\n2. Ask each insurer whether sewer or water backup coverage is included or costs extra. This matters for many Chicago homes.\n3. Check an insurer's complaint record and licensing with the Illinois Department of Insura"
       }
     },
     {
       "event": "token",
       "data": {
-        "text": "e.\n\n**Next steps**\n\n1. Get quotes from at least three insurers, using the same coverage limits and deductibles each time.\n2. Ask each one about sewer backup and any discounts.\n3. Contact the Illinois Department of Insurance with questions about a company. I couldn't verify this for complaint history. I didn't pull its details here.\n\nIf you give me your address, I can look up conditions around your"
-      }
-    },
-    {
-      "event": "token",
-      "data": {
-        "text": " home, such as flooding.\n\n"
+        "text": "nce.\n\n"
       }
     },
     {
@@ -716,51 +594,11 @@
     {
       "event": "citation",
       "data": {
-        "id": "c2",
-        "title": "Insurer site: ho6_condo",
-        "url": "https://www.statefarm.com/",
+        "id": "c4",
+        "title": "Insurer site: ho3",
+        "url": "https://www.travelers.com/home-insurance/coverage",
         "trust_level": "web",
         "as_of": "2026-12-12T20:57:07.187857Z"
-      }
-    },
-    {
-      "event": "citation",
-      "data": {
-        "id": "c5",
-        "title": "Insurer site: renters",
-        "url": "https://www.libertymutual.com/",
-        "trust_level": "web",
-        "as_of": "2026-12-12T20:57:07.187857Z"
-      }
-    },
-    {
-      "event": "citation",
-      "data": {
-        "id": "c6",
-        "title": "Insurer site: renters",
-        "url": "https://www.usaa.com/",
-        "trust_level": "web",
-        "as_of": "2026-12-12T20:57:07.187857Z"
-      }
-    },
-    {
-      "event": "citation",
-      "data": {
-        "id": "c10",
-        "title": "Facts + Statistics: Homeowners and renters insurance - Triple-I®",
-        "url": "https://www.iii.org/fact-statistic/facts-statistics-homeowners-and-renters-insurance?a=insurance-quote",
-        "trust_level": "vetted",
-        "as_of": "2026-12-12T20:45:50.480272Z"
-      }
-    },
-    {
-      "event": "citation",
-      "data": {
-        "id": "c9",
-        "title": "[PDF] 2022 Homeowners Report - NAIC",
-        "url": "https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf",
-        "trust_level": "official",
-        "as_of": "2026-12-12T20:45:50.480272Z"
       }
     },
     {
@@ -784,22 +622,14 @@
       }
     },
     {
-      "event": "citation",
-      "data": {
-        "id": "c4",
-        "title": "Insurer site: ho3",
-        "url": "https://www.travelers.com/home-insurance/coverage",
-        "trust_level": "web",
-        "as_of": "2026-12-12T20:57:07.187857Z"
-      }
-    },
-    {
       "event": "done",
       "data": {
         "outcome": "resolved",
         "risk_tier": "T2",
-        "message_id": "bd72edb7-75b6-4b72-a836-4db1ef0519d9",
-        "trace_id": "e802accd64e9ba56ae51d0858c962dae"
+        "message_id": "3232a384-2e01-487c-b86d-c4fcf87576d7",
+        "trace_id": "eee33fb6d72ce5db6806cf932cc8bbdc",
+        "module": "housing",
+        "journey": "homeowner"
       }
     }
   ]

@@ -1,0 +1,231 @@
+{
+  "id": "b-buy-crime-asked",
+  "suite": "behaviour",
+  "question": "What are the reported crime numbers for Logan Square?",
+  "journey_hint": "buyer",
+  "recorded_at": "2026-12-12T23:49:57+00:00",
+  "api": "local",
+  "seconds": 13.3,
+  "answer": "\n\nHere are the police-reported incident counts for the Logan Square Community Area (area 22). The data was checked today, and 2026 is a partial year through today. \n\n**Incidents reported per year**\n\n| Year | Violent | Property | Other |\n|---|---|---|---|\n| 2021 | 977 | 1,812 | 838 |\n| 2022 | 982 | 2,338 | 802 |\n| 2023 | 1,320 | 3,106 | 835 |\n| 2024 | 1,205 | 3,422 | 834 |\n| 2025 | 972 | 2,737 | 833 |\n| 2026 (year to date) | 849 | 2,812 | 727 |\n\n**What these numbers mean**\n- They are incidents reported to and recorded by the Chicago Police Department, counted for the whole Community Area. \n- They don't include unreported crime. Records can also change as they are updated.\n- They say nothing about any particular block, building or person.\n- Zeus doesn't rank, compare or label areas as safe or unsafe.\n\nYou can see the underlying records on the City's data portal: https://data.cityofchicago.org/d/ijzp-q8t2\n\n**Next steps**\n1. If you're looking at a specific home, send me the address. I can pull its violation, permit and vacancy records, which are building-level facts.\n2. I can also share the area's housing profile, such as building activity, 311 reports and basement-flooding reports.\n\n",
+  "events": [
+    {
+      "event": "status",
+      "data": {
+        "stage": "safety",
+        "label": "Checking for emergencies…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "routing",
+        "label": "Understanding your question…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "writing",
+        "label": "Working on it…"
+      }
+    },
+    {
+      "event": "status",
+      "data": {
+        "stage": "tools",
+        "label": "Getting crime data you asked for…"
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "area_crime_facts",
+        "data": {
+          "citations": [
+            {
+              "dataset_key": "chi_crimes",
+              "dataset_id": "ijzp-q8t2",
+              "title": "Crimes - 2001 to Present",
+              "url": "https://data.cityofchicago.org/d/ijzp-q8t2",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:49:45.930276Z"
+            },
+            {
+              "dataset_key": "chi_community_areas",
+              "dataset_id": "igwz-8jzy",
+              "title": "Boundaries - Community Areas",
+              "url": "https://data.cityofchicago.org/d/igwz-8jzy",
+              "record_ids": null,
+              "as_of": "2026-12-12T23:49:45.930276Z"
+            }
+          ],
+          "data_health": [
+            {
+              "dataset_key": "chi_crimes",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:49:45.930674Z"
+            },
+            {
+              "dataset_key": "chi_community_areas",
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:49:45.930674Z"
+            }
+          ],
+          "degraded": false,
+          "source_mode": "live",
+          "community_area_number": 22,
+          "rows": [
+            {
+              "year": 2026,
+              "category": "other",
+              "incidents": 727,
+              "is_year_to_date": true
+            },
+            {
+              "year": 2026,
+              "category": "property",
+              "incidents": 2812,
+              "is_year_to_date": true
+            },
+            {
+              "year": 2026,
+              "category": "violent",
+              "incidents": 849,
+              "is_year_to_date": true
+            },
+            {
+              "year": 2025,
+              "category": "other",
+              "incidents": 833,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2025,
+              "category": "property",
+              "incidents": 2737,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2025,
+              "category": "violent",
+              "incidents": 972,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2024,
+              "category": "other",
+              "incidents": 834,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2024,
+              "category": "property",
+              "incidents": 3422,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2024,
+              "category": "violent",
+              "incidents": 1205,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2023,
+              "category": "other",
+              "incidents": 835,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2023,
+              "category": "property",
+              "incidents": 3106,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2023,
+              "category": "violent",
+              "incidents": 1320,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2022,
+              "category": "other",
+              "incidents": 802,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2022,
+              "category": "property",
+              "incidents": 2338,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2022,
+              "category": "violent",
+              "incidents": 982,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2021,
+              "category": "other",
+              "incidents": 838,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2021,
+              "category": "property",
+              "incidents": 1812,
+              "is_year_to_date": false
+            },
+            {
+              "year": 2021,
+              "category": "violent",
+              "incidents": 977,
+              "is_year_to_date": false
+            }
+          ],
+          "caveat": "These are incidents reported to and recorded by the Chicago Police Department, counted for the whole Community Area. They do not include unreported crime, can change as records are updated, and say nothing about any particular block, building or person. Zeus does not rank, compare or label areas as safe or unsafe.",
+          "cpd_data_url": "https://data.cityofchicago.org/d/ijzp-q8t2"
+        }
+      }
+    },
+    {
+      "event": "panel",
+      "data": {
+        "type": "next_step",
+        "data": {
+          "title": "Review the yearly counts, then ask about specific buildings",
+          "detail": "These figures cover the whole community area, not a block or building.",
+          "action": null
+        }
+      }
+    },
+    {
+      "event": "token",
+      "data": {
+        "text": "\n\nHere are the police-reported incident counts for the Logan Square Community Area (area 22). The data was checked today, and 2026 is a partial year through today. [^c1]\n\n**Incidents reported per year**\n\n| Year | Violent | Property | Other |\n|---|---|---|---|\n| 2021 | 977 | 1,812 | 838 |\n| 2022 | 982 | 2,338 | 802 |\n| 2023 | 1,320 | 3,106 | 835 |\n| 2024 | 1,205 | 3,422 | 834 |\n| 2025 | 972 | 2,737 | 833 |\n| 2026 (year to date) | 849 | 2,812 | 727 |\n\n**What these numbers mean**\n- They are incidents reported to and recorded by the Chicago Police Department, counted for the whole Community Area. [^c1]\n- They don't include unreported crime. Records can also change as they are updated.\n- They say nothing about any particular block, building or person.\n- Zeus doesn't rank, compare or label areas as safe or unsafe.\n\nYou can see the underlying records on the City's data portal: https://data.cityofchicago.org/d/ijzp-q8t2\n\n**Next steps**\n1. If you're looking at a specific home, send me the address. I can pull its violation, permit and vacancy records, which are building-level facts.\n2. I can also share the area's housing profile, such as building activity, 311 reports and basement-flooding reports.\n\n"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c1",
+        "title": "Crimes - 2001 to Present",
+        "url": "https://data.cityofchicago.org/d/ijzp-q8t2",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:49:45.930276Z"
+      }
+    },
+    {
+      "event": "done",
+      "data": {
+        "outcome": "resolved",
+        "risk_tier": "T3",
+        "message_id": "72f825b7-2e45-429f-a270-de0ff117d52e",
+        "trace_id": "c27322bc33ba610756c5ac9ce15961fe",
+        "module": "housing",
+        "journey": "buyer"
+      }
+    }
+  ]
+}

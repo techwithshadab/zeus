@@ -3,10 +3,10 @@
   "suite": "behaviour",
   "question": "What's the radon situation for my house in 60641?",
   "journey_hint": "homeowner",
-  "recorded_at": "2026-12-12T23:28:52+00:00",
+  "recorded_at": "2026-12-12T23:49:59+00:00",
   "api": "local",
-  "seconds": 9.2,
-  "answer": "\n\n**Radon in ZIP 60641**\n- Of 377 professional radon tests reported to the Illinois Emergency Management Agency (IEMA) in this ZIP, 16.2% were at or above the EPA action level of 4 pCi/L. \n- The average reading across those tests was 2.6 pCi/L. \n- Radon varies from house to house, even next door. The only way to know your home's level is to test it. \n\nThese figures cover the whole ZIP. They don't describe your house. I couldn't find an official risk rating for this ZIP, so I'm not assigning one.\n\n**Next steps**\n1. Test your home. IEMA's radon page has information on testing. \n2. To see the ZIP and county figures yourself, use IEMA's interactive map. \n3. If a test comes back at or above 4 pCi/L, IEMA's page is the place to start for what that means and what your options are.\n\n**Data note:** This is live web data and may be out of date. It was retrieved on 2026-12-12.\n\n",
+  "seconds": 11.0,
+  "answer": "\n\n**Summary:** In ZIP 60641, 16.2% of 377 professional radon tests reported to the Illinois Emergency Management Agency (IEMA) were at or above the EPA action level of 4 pCi/L. The average result was 2.6 pCi/L. \n\n**What this means for your house**\n- These figures describe test results across the ZIP. They don't describe your home. Radon can differ a lot between neighboring houses, and the only way to know your level is to test. \n- I couldn't assign a risk rating to the ZIP. I'm giving you the reported figures as they are.\n- This data is a live web reading checked on 2026-12-12. It may not be fully up to date.\n\n**Next steps**\n1. Test your home for radon. IEMA's radon page explains testing. \n2. You can look up your ZIP or county on IEMA's interactive radon map. \n3. If your test comes back at or above 4 pCi/L, IEMA's page is the place to start for official guidance on what comes next.\n\n**Other conditions today:** Chicago air quality is Moderate (AQI 53) as of 12/12/26 17:00 CST.  There are no active National Weather Service alerts for Cook County. \n\n",
   "events": [
     {
       "event": "status",
@@ -64,7 +64,7 @@
               "title": "AirNow — Chicago (data: Illinois EPA)",
               "url": "https://www.airnow.gov/?city=Chicago&state=IL&country=USA",
               "record_ids": null,
-              "as_of": "2026-12-12T20:39:00.521420Z"
+              "as_of": "2026-12-12T23:30:07.716613Z"
             },
             {
               "dataset_key": "live:weather_alerts",
@@ -72,7 +72,7 @@
               "title": "NWS active alerts — Cook County, IL",
               "url": "https://alerts.weather.gov/search?zone=ILC031",
               "record_ids": null,
-              "as_of": "2026-12-12T20:39:00.638690Z"
+              "as_of": "2026-12-12T23:30:06.695658Z"
             },
             {
               "dataset_key": "live:flooding",
@@ -88,7 +88,7 @@
               "title": "NWS active alerts — Cook County, IL",
               "url": "https://alerts.weather.gov/search?zone=ILC031",
               "record_ids": null,
-              "as_of": "2026-12-12T20:39:00.638725Z"
+              "as_of": "2026-12-12T23:30:06.695678Z"
             },
             {
               "dataset_key": "live:utility_outages",
@@ -96,7 +96,7 @@
               "title": "Official outage map",
               "url": "https://www.comed.com/outages/check-outage-status",
               "record_ids": null,
-              "as_of": "2026-12-12T20:46:09.109352Z"
+              "as_of": "2026-12-12T23:30:09.297035Z"
             },
             {
               "dataset_key": "live:insurance_costs",
@@ -142,8 +142,8 @@
           "data_health": [
             {
               "dataset_key": "live_conditions",
-              "status": "stale",
-              "last_ingested_at": "2026-12-12T20:46:09.109352Z"
+              "status": "fresh",
+              "last_ingested_at": "2026-12-12T23:30:09.297035Z"
             }
           ],
           "degraded": true,
@@ -186,11 +186,11 @@
               "topic": "air_quality",
               "scope": "citywide",
               "headline": "Air quality",
-              "summary": "Air quality in Chicago is Good (AQI 39, PM2.5) as of 12/12/26 14:00 CST.",
-              "level": "low",
+              "summary": "Air quality in Chicago is Moderate (AQI 53, PM2.5) as of 12/12/26 17:00 CST.",
+              "level": "moderate",
               "metric": {
                 "name": "AQI (PM2.5)",
-                "value": 39,
+                "value": 53,
                 "unit": "AQI"
               },
               "sources": [
@@ -201,8 +201,8 @@
                   "published_at": null
                 }
               ],
-              "retrieved_at": "2026-12-12T20:39:00.521420Z",
-              "expired": true
+              "retrieved_at": "2026-12-12T23:30:07.716613Z",
+              "expired": false
             },
             {
               "topic": "weather_alerts",
@@ -219,8 +219,8 @@
                   "published_at": null
                 }
               ],
-              "retrieved_at": "2026-12-12T20:39:00.638690Z",
-              "expired": true
+              "retrieved_at": "2026-12-12T23:30:06.695658Z",
+              "expired": false
             },
             {
               "topic": "flooding",
@@ -255,8 +255,8 @@
                   "published_at": null
                 }
               ],
-              "retrieved_at": "2026-12-12T20:39:00.638725Z",
-              "expired": true
+              "retrieved_at": "2026-12-12T23:30:06.695678Z",
+              "expired": false
             },
             {
               "topic": "utility_outages",
@@ -273,8 +273,8 @@
                   "published_at": null
                 }
               ],
-              "retrieved_at": "2026-12-12T20:46:09.109352Z",
-              "expired": true
+              "retrieved_at": "2026-12-12T23:30:09.297035Z",
+              "expired": false
             },
             {
               "topic": "insurance_costs",
@@ -329,7 +329,7 @@
         "type": "next_step",
         "data": {
           "title": "Test your home for radon",
-          "detail": "Radon levels vary house to house, so only a test shows your level.",
+          "detail": "Radon varies house to house, and only a test shows your home's level.",
           "action": null
         }
       }
@@ -337,7 +337,7 @@
     {
       "event": "token",
       "data": {
-        "text": "\n\n**Radon in ZIP 60641**\n- Of 377 professional radon tests reported to the Illinois Emergency Management Agency (IEMA) in this ZIP, 16.2% were at or above the EPA action level of 4 pCi/L. [^c1]\n- The average reading across those tests was 2.6 pCi/L. [^c1]\n- Radon varies from house to house, even next door. The only way to know your home's level is to test it. [^c1]\n\nThese figures cover the whole ZIP. They don't describe your house. I couldn't find an official risk rating for this ZIP, so I'm not assigning one.\n\n**Next steps**\n1. Test your home. IEMA's radon page has information on testing. [^c1]\n2. To see the ZIP and county figures yourself, use IEMA's interactive map. [^c2]\n3. If a test comes back at or above 4 pCi/L, IEMA's page is the place to start for what that means and what your options are.\n\n**Data note:** This is live web data and may be out of date. It was retrieved on 2026-12-12.\n\n"
+        "text": "\n\n**Summary:** In ZIP 60641, 16.2% of 377 professional radon tests reported to the Illinois Emergency Management Agency (IEMA) were at or above the EPA action level of 4 pCi/L. The average result was 2.6 pCi/L. [^c1]\n\n**What this means for your house**\n- These figures describe test results across the ZIP. They don't describe your home. Radon can differ a lot between neighboring houses, and the only way to know your level is to test. [^c1]\n- I couldn't assign a risk rating to the ZIP. I'm giving you the reported figures as they are.\n- This data is a live web reading checked on 2026-12-12. It may not be fully up to date.\n\n**Next steps**\n1. Test your home for radon. IEMA's radon page explains testing. [^c1]\n2. You can look up your ZIP or county on IEMA's interactive radon map. [^c2]\n3. If your test comes back at or above 4 pCi/L, IEMA's page is the place to start for official guidance on what comes next.\n\n**Other conditions today:** Chicago air quality is Moderate (AQI 53) as of 12/12/26 17:00 CST. [^c3] There are no active National Weather Service alerts for Cook County. [^c4]\n\n"
       }
     },
     {
@@ -361,12 +361,34 @@
       }
     },
     {
+      "event": "citation",
+      "data": {
+        "id": "c3",
+        "title": "AirNow — Chicago (data: Illinois EPA)",
+        "url": "https://www.airnow.gov/?city=Chicago&state=IL&country=USA",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:30:07.716613Z"
+      }
+    },
+    {
+      "event": "citation",
+      "data": {
+        "id": "c4",
+        "title": "NWS active alerts — Cook County, IL",
+        "url": "https://alerts.weather.gov/search?zone=ILC031",
+        "trust_level": "official",
+        "as_of": "2026-12-12T23:30:06.695658Z"
+      }
+    },
+    {
       "event": "done",
       "data": {
         "outcome": "resolved",
         "risk_tier": "T3",
-        "message_id": "36855460-7b84-4d4b-a2e8-9c2c20d8bd51",
-        "trace_id": "7bb7247bcd22748e017a956e87caeaa6"
+        "message_id": "f0de4426-2ee9-449d-8272-addfed631055",
+        "trace_id": "47aa8b45e80177845e812255a2ab693a",
+        "module": "housing",
+        "journey": "homeowner"
       }
     }
   ]

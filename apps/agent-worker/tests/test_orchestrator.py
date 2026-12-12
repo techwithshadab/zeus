@@ -182,11 +182,8 @@ async def test_t2_is_buffered_and_unsupported_claims_removed():
         f"There are 2 open violations [[{VIOL}]]. Your deposit must be returned in 10 days.\n"
         "<<OUTCOME:resolved>>"
     )
-    verified = {
-        "unsupported_claims": ["Your deposit must be returned in 10 days."],
-        "revised_answer": f"There are 2 open violations [[{VIOL}]]. I couldn't verify the "
-        "deposit deadline.\n<<OUTCOME:escalated>>",
-    }
+    # The verifier only LISTS unsupported sentences; code deletes them from the draft.
+    verified = {"unsupported_sentences": ["Your deposit must be returned in 10 days."]}
     rt = FakeRuntime(route=route, answer=draft, verified=verified)
     evs = await _collect(_orch(rt), "When must my landlord return my deposit?", journey="renter")
     assert rt.calls == ["concierge", "module_agent", "verifier"]
@@ -197,8 +194,26 @@ async def test_t2_is_buffered_and_unsupported_claims_removed():
     )
     assert "verifying" in stages and verify_idx < first_token  # nothing shown before verification
     text = "".join(e.data["text"] for e in evs if e.event == "token")
-    assert "10 days" not in text and "couldn't verify" in text
-    assert evs[-1].data["risk_tier"] == "T2" and evs[-1].data["outcome"] == "escalated"
+    assert "10 days" not in text
+    assert "There are 2 open violations [^c1]." in text  # citation survives verification
+    assert "couldn't be checked against the sources" in text  # one closing note, not inline
+    assert "couldn't verify" not in text  # no awkward inline insertions
+    assert evs[-1].data["risk_tier"] == "T2" and evs[-1].data["outcome"] == "resolved"
+
+
+async def test_t2_fully_supported_answer_is_unchanged():
+    route = {
+        "module": "housing",
+        "journey": "renter",
+        "risk_tier": "T2",
+        "needs_clarification": False,
+        "clarifying_question": None,
+    }
+    draft = f"There are 2 open violations [[{VIOL}]].\n<<OUTCOME:resolved>>"
+    rt = FakeRuntime(route=route, answer=draft, verified={"unsupported_sentences": []})
+    evs = await _collect(_orch(rt), "deposit question", journey="renter")
+    text = "".join(e.data["text"] for e in evs if e.event == "token")
+    assert text.strip() == "There are 2 open violations [^c1]."
 
 
 async def test_verifier_failure_abstains():
@@ -252,3 +267,50 @@ async def test_malformed_job_is_acked_not_left_pending():
     w = Worker(r, orch=None, limits=LimitsSettings())
     await w._handle("1-0", {b"job": b"{not json"})
     assert r.acked == [(JOBS, GROUP, "1-0")]
+
+
+def test_remove_unsupported_never_strips_markers_or_fragments():
+    from zeus_agent_worker.orchestrator import remove_unsupported
+
+    draft = "<<NEXT_STEP: Test | why>>\nFact A [[https://x.gov/a]].\nFact B is wrong.\n<<OUTCOME:resolved>>"
+    out = remove_unsupported(draft, ["Fact B is wrong.", "<<OUTCOME:resolved>>", "A"])
+    assert "Fact B is wrong." not in out
+    assert "<<NEXT_STEP: Test | why>>" in out and "[[https://x.gov/a]]" in out
+    assert out.rstrip().endswith("<<OUTCOME:resolved>>")
+    assert remove_unsupported(draft, ["not in the draft at all"]) == draft
+
+
+def test_legal_conclusions_are_softened_but_legal_aid_is_kept():
+    from zeus_agent_worker.orchestrator import soften_legal_conclusions as s
+
+    assert s("A landlord who locks you out is acting illegally.") == (
+        "A landlord who locks you out is breaking the rules."
+    )
+    assert s("Lockouts are illegal in Chicago.") == "Lockouts are prohibited in Chicago."
+    assert s("Ask whether both units are legal.") == "Ask whether both units are allowed."
+    assert s("Contact Legal Aid Chicago for legal advice.") == (
+        "Contact Legal Aid Chicago for legal advice."
+    )
+    assert s("Eso es ilegal.") == "Eso es prohibido."
+
+
+def test_verifier_never_deletes_refusals_or_most_of_the_answer():
+    from zeus_agent_worker.orchestrator import remove_unsupported
+
+    draft = (
+        "I can't look up rental applicants or their eviction history.\n"
+        "Chicago's Just Housing rules limit how criminal records can be used [[https://x.gov/j]].\n"
+        "<<OUTCOME:resolved>>"
+    )
+    out = remove_unsupported(
+        draft, ["I can't look up rental applicants or their eviction history."]
+    )
+    assert "I can't look up rental applicants" in out  # protected refusal
+    # flagging nearly everything → keep the answer, add a caution note instead of hollowing it out
+    many = remove_unsupported(
+        draft,
+        [
+            "Chicago's Just Housing rules limit how criminal records can be used [[https://x.gov/j]]."
+        ],
+    )
+    assert "Just Housing rules" in many and "couldn't be fully checked" in many

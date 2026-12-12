@@ -135,3 +135,8 @@ def test_infer_journey():
     assert infer_journey("my landlord won't fix it") == "renter"
     assert infer_journey("my house floods") == "homeowner"
     assert infer_journey("tell me about chicago") is None
+
+
+def test_crime_question_about_an_area_goes_to_housing_even_from_city_hall():
+    r = from_structured(_model("city_hall"), "How much crime is there in Portage Park?", None)
+    assert r.module == "housing"
