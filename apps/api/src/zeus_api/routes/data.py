@@ -129,3 +129,97 @@ def area_live_conditions(
 def datasets_health(conn: DataConn):
     """Freshness of every ingested dataset."""
     return _respond(list_dataset_health(conn, timeout_seconds=tool_timeout_seconds()))
+
+
+# --------------------------------------------------------------------------- home report (§4a)
+def _as_dict(result):
+    return result.model_dump(mode="json") if hasattr(result, "model_dump") else result
+
+
+def bolt_of_clarity(mode: str, live: dict) -> dict:
+    """Deterministic 'bolt of clarity' (no model): the single most important next step.
+
+    Priority: an active high-level official alert → radon testing for buyers →
+    building record check for renters.
+    """
+    conditions = (
+        {c["topic"]: c for c in (live.get("conditions") or [])} if "error" not in live else {}
+    )
+    for topic in ("weather_alerts", "extreme_temperature", "flooding"):
+        c = conditions.get(topic)
+        if c and c.get("level") == "high":
+            src = (c.get("sources") or [{}])[0]
+            return {
+                "title": "Check the active weather alert first",
+                "detail": c.get("summary", ""),
+                "action": {"label": "Open the official alert", "url": src.get("url")},
+            }
+    if mode == "buy":
+        radon = conditions.get("radon")
+        detail = (
+            radon["summary"]
+            if radon
+            else "Radon varies from house to house; the only way to know is to test."
+        )
+        return {
+            "title": "Make a radon test part of your inspection",
+            "detail": detail,
+            "action": {"label": "Ask Zeus about this home", "url": None},
+        }
+    return {
+        "title": "Look up the building before you sign",
+        "detail": "Check its open violations, permit history and 311 patterns, and ask the "
+        "landlord about anything open.",
+        "action": {"label": "Check an address", "url": None},
+    }
+
+
+@router.get("/areas/{community_area_number}/report")
+def area_report(
+    conn: DataConn,
+    community_area_number: Annotated[int, Path(ge=1, le=77)],
+    mode: Annotated[str, Query(pattern="^(rent|buy)$")] = "buy",
+    zip: str | None = None,  # noqa: A002
+):
+    """Neighborhood home report: bolt of clarity + Area Profile + live conditions.
+
+    Each part may independently be `{error}` (e.g. the profile not built yet).
+    """
+    t = tool_timeout_seconds()
+    profile = _as_dict(get_area_profile(conn, community_area_number, timeout_seconds=t))
+    if "error" in profile:
+        conn.rollback()  # a failed part must not poison the next one (InFailedSqlTransaction)
+    live = _as_dict(get_live_conditions(conn, community_area_number, zip, timeout_seconds=t))
+    return {
+        "next_step": bolt_of_clarity(mode, live),
+        "area_profile": profile,
+        "live_conditions": live,
+    }
+
+
+@router.get("/insurance/averages")
+def insurance_averages(conn: DataConn):
+    """Neighborhood insurance averages.
+
+    No official source publishes these per Community Area, so `averages` is empty rather
+    than invented; the note carries the citywide context (cited) from live conditions.
+    """
+    live = _as_dict(
+        get_live_conditions(
+            conn, None, None, ["insurance_costs"], timeout_seconds=tool_timeout_seconds()
+        )
+    )
+    cond = (live.get("conditions") or [None])[0] if "error" not in live else None
+    note = (
+        "Neighborhood-level insurance averages aren't published by an official source yet, so "
+        "Zeus doesn't show per-area figures. "
+        + (f"Citywide context: {cond['summary']}" if cond else "")
+    ).strip()
+    return {
+        "averages": [],
+        "note": note,
+        "as_of": cond["retrieved_at"] if cond else None,
+        "citations": live.get("citations", []) if "error" not in live else [],
+        "data_health": live.get("data_health", []) if "error" not in live else [],
+        "degraded": True,
+    }

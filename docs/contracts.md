@@ -216,10 +216,10 @@ Dagster schedule (per topic cadence)
 
 | Topic | Source | Cadence | Level |
 |---|---|---|---|
-| radon | **Tavily** (iema.illinois.gov, epa.gov, idph.illinois.gov) | monthly | always `unknown` (cited summary only) |
-| air_quality | **Tavily** (airnow.gov, epa.gov) | hourly | always `unknown` (future: AirNow API → AQI bands) |
-| utility_outages | **Tavily** (comed.com, peoplesgasdelivery.com) | 15 min | always `unknown` |
-| insurance_costs | **Tavily** (insurance.illinois.gov, naic.org, chicagotribune.com, suntimes.com) | monthly | always `unknown`; "averages, not quotes" |
+| radon | **IEMA feature service** (official): server-side ZIP aggregates only (count, mean, share ≥ 4 pCi/L); ZIPs with < 20 tests suppressed; plus a citywide row | monthly | always `unknown` by design (IEMA: the data must not decide whether a home needs testing; every home should be tested). Exact share in `metric` |
+| air_quality | **AirNow** official reporting-area file (Illinois EPA), keyless | hourly | AQI category: Good → low · Moderate → moderate · USG and worse → high. Exact AQI in `metric` |
+| utility_outages | **Tavily** (comed.com, peoplesgasdelivery.com, last day only) | 15 min | always `unknown`; if nothing recent is found, an explicit "no recent reports" row links the official outage map (stale rows are never kept) |
+| insurance_costs | **Tavily** (insurance.illinois.gov, naic.org, iii.org; last year) | monthly | always `unknown`; "averages, not quotes". Per-area averages are not published, so `/v1/insurance/averages` returns an empty list plus a cited citywide note |
 | weather_alerts | **NWS alerts API** (`api.weather.gov/alerts/active?zone=ILC031`) | 15 min | Warning/Emergency → high · Advisory/Watch/Statement → moderate · none → low |
 | extreme_temperature | NWS (heat/cold/wind chill/freeze events) | hourly | as above |
 | flooding | NWS (flood events) | daily | as above |

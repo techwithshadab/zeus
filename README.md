@@ -117,7 +117,7 @@ flowchart LR
 | Where | Tavily capability | Purpose |
 |---|---|---|
 | **agent-worker** (Tavily remote MCP) | Search · Research · Extract · Map/Crawl (Entity · List planned) | Current information during a conversation, such as cited explanations of rules and programs, official pages, and lists of organisations |
-| **pipelines** (Tavily API, scheduled) | Search with per-topic official-domain allowlists | **Live conditions**: radon (IEMA/EPA), air quality (AirNow/EPA), utility outages, insurance cost averages, as cited summaries. Weather alerts, extreme temperature and flooding come from the official **NWS alerts API** with exact levels |
+| **pipelines** (Tavily API, scheduled) | Search with per-topic official-domain allowlists and recency filters | **Live conditions**: utility outages and insurance cost context, as cited summaries. Exact figures come from official structured sources: **radon by ZIP** (IEMA), **AQI** (AirNow / Illinois EPA), **weather alerts, extreme temperature, flooding** (NWS) |
 | **pipelines** (scheduled) | Monitor (or Extract + content hash) | **Web Watches** and **Signals** (ordinances, programs, agendas) for Alerts and Playbooks |
 | **pipelines** (scheduled) | Extract / Crawl | **Knowledge base**: official guides chunked and embedded into pgvector |
 
@@ -278,7 +278,7 @@ Production requires `ZEUS_ENV=production` and `CLAUDE_AUTH_MODE=api_key`. See [A
 ## 14. Roadmap / future work
 
 **Near term** (in progress, or next in the build order):
-- Live conditions: register the refresh as Dagster assets and schedules, add per-ZIP radon, and switch air quality to the AirNow API for exact AQI levels.
+- Live conditions: register the refresh as Dagster assets and schedules; per-ZIP air quality, once monitor coverage allows.
 - Renter, Landlord and Homeowner Journey Skills with their eval suites; an eval gate in CI and Langfuse datasets.
 - The redesigned web experience: neighborhood home reports, walk-through checklist, Chicago rules, voice chat.
 - The proactive engine (Signals → Playbooks → Advisories), starting with the **Cold Snap** Playbook: heat-ordinance rights, frozen pipes, utility shutoff protection, warming centers.

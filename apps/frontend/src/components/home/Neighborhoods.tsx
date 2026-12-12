@@ -131,6 +131,8 @@ export function Neighborhoods() {
             <p role="status" className="text-night-soft">Insurance averages aren&apos;t available right now.</p>
           ) : !ins ? (
             <p role="status" className="text-night-soft">Loading insurance averages…</p>
+          ) : ins.averages.length === 0 ? (
+            <p role="status" className="text-night-soft">{ins.note}</p>
           ) : (
             <div className="max-h-[26rem] overflow-y-auto rounded-[14px]" tabIndex={0} role="region" aria-label="Insurance averages table">
               <table className="w-full text-left text-[15px]">
@@ -172,7 +174,7 @@ export function Neighborhoods() {
               </table>
             </div>
           )}
-          {ins && <p className="mt-3 text-sm text-night-soft">{ins.note}</p>}
+          {ins && ins.averages.length > 0 && <p className="mt-3 text-sm text-night-soft">{ins.note}</p>}
         </div>
 
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

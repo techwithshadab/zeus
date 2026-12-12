@@ -61,6 +61,9 @@ class Topic:
     ttl: timedelta
     headline: str
     fast: bool  # True → refreshed by the frequent schedule
+    time_range: str | None = None  # Tavily recency filter: day | week | month | year
+    # Official page to point to when nothing recent is found (fast topics must not keep stale rows)
+    fallback_url: str | None = None
 
 
 TOPICS: dict[str, Topic] = {
@@ -113,19 +116,23 @@ TOPICS: dict[str, Topic] = {
             timedelta(minutes=45),
             "Utility outages",
             fast=True,
+            time_range="day",
+            fallback_url="https://www.comed.com/outages/check-outage-status",
         ),
         Topic(
             "insurance_costs",
-            "average homeowners and renters insurance cost Chicago Illinois",
-            ("insurance.illinois.gov", "naic.org", "chicagotribune.com", "suntimes.com"),
+            "Illinois average homeowners insurance premium and average renters insurance premium",
+            ("insurance.illinois.gov", "naic.org", "content.naic.org", "iii.org"),
             timedelta(days=35),
             "Typical insurance costs (averages, not quotes)",
             fast=False,
+            time_range="year",
         ),
     )
 }
 
 _OFFICIAL = (".gov", "iema.illinois.gov", "naic.org", "mwrd.org")
+_VETTED = ("iii.org",)
 _NEWS = ("chicagotribune.com", "suntimes.com", "wbez.org")
 
 
@@ -135,7 +142,7 @@ def trust_for(url: str) -> str:
         return "official"
     if any(host == d or host.endswith("." + d) for d in _NEWS):
         return "news"
-    if host.endswith(("comed.com", "peoplesgasdelivery.com")):
+    if host.endswith(("comed.com", "peoplesgasdelivery.com")) or host.endswith(_VETTED):
         return "vetted"
     return "web"
 
@@ -466,6 +473,7 @@ def fetch(topic: Topic, api_key: str, client: httpx.Client) -> dict[str, Any]:
             "include_answer": "basic",
             "max_results": 5,
             "topic": "general",
+            **({"time_range": topic.time_range} if topic.time_range else {}),
         },
         timeout=30,
     )
@@ -530,7 +538,34 @@ def refresh(engine: Engine, api_key: str, topic_keys: list[str], log=None) -> di
                     log.warning(f"live condition '{key}' failed: {type(exc).__name__}")
                 continue
             if row is None:
-                status[key] = "no allowed sources"
+                if topic.fast and topic.fallback_url:
+                    # Replace any older row: stale "current" news is worse than no news.
+                    now = datetime.now(UTC)
+                    rows.append(
+                        Row(
+                            topic=key,
+                            headline=topic.headline,
+                            summary="No recent reports found from official sources. "
+                            "Check the utility's live outage map.",
+                            level="unknown",
+                            metric_name=None,
+                            metric_value=None,
+                            metric_unit=None,
+                            sources=[
+                                {
+                                    "title": "Official outage map",
+                                    "url": topic.fallback_url,
+                                    "trust_level": "vetted",
+                                    "published_at": None,
+                                }
+                            ],
+                            retrieved_at=now,
+                            expires_at=now + topic.ttl,
+                        )
+                    )
+                    status[key] = "no recent reports (fallback row)"
+                else:
+                    status[key] = "no allowed sources (previous row kept until it expires)"
                 continue
             rows.append(row)
             status[key] = f"ok ({row.level})"
