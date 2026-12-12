@@ -37,3 +37,7 @@ data/pipelines/dbt_project/dbt_packages/
 coverage.xml
 .scannerwork/
 .env.bak*
+
+# agent worktrees / local Claude settings
+.claude/worktrees/
+.claude/settings.local.json

@@ -106,6 +106,10 @@ Home (address search plus Journey cards) → Journey workspace (chat on one side
 
 **Repo layout:** `apps/frontend`, `apps/api`, `apps/agent-worker`, `services/mcp-chicago-data`, `data/` (dlt, dbt, dagster), `modules/<module>/`, `evals/`, `infra/`.
 
+## 13b. Production deployment (ADR-0006)
+
+Frontend → **Vercel**. api, agent-worker, mcp-chicago-data and Dagster → the same images on a **managed container host**. Postgres → **Neon** (PostGIS, pgvector, pg_trgm). Redis → **Upstash**. Traces → **Langfuse Cloud**. Local development keeps the full compose stack. Every value is configured through env vars or `/run/secrets`.
+
 ## 14. Rollout & build order
 
 **Module queue (D9):** 1 Housing (Buyer, Renter, Landlord, Homeowner) + **Proactive engine with the Cold Snap Playbook** → 2 City Hall Decoded, ordered by real 311 volume (everyday services C-8 and Tickets, Fees & Bills C-7 first) → 3 Ready for Anything (remaining Playbooks, ordered by season) → 4 Main Street. Each Module needs its eval gate and red-teaming before it can be enabled.
