@@ -8,3 +8,5 @@ RUN apt-get update \
       postgresql-16-pgvector \
  && rm -rf /var/lib/apt/lists/*
 COPY init/ /docker-entrypoint-initdb.d/
+# .inc suffix: the postgres entrypoint only auto-runs *.sh/*.sql; the init script calls it
+COPY bootstrap.sql /docker-entrypoint-initdb.d/bootstrap.sql.inc

@@ -1,19 +1,7 @@
-#!/usr/bin/env bash
-# Runs once, on first initialisation of the data volume.
-# Creates extensions, schemas and least-privilege roles (architecture §8, §15.1, §15.6).
-# Role passwords come from the environment — never hard-coded.
-set -euo pipefail
-
-: "${ZEUS_APP_DB_PASSWORD:?missing}"
-: "${ZEUS_MCP_DB_PASSWORD:?missing}"
-: "${ZEUS_PIPELINES_DB_PASSWORD:?missing}"
-
-psql -v ON_ERROR_STOP=1 \
-  --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
-  -v app_pw="$ZEUS_APP_DB_PASSWORD" \
-  -v mcp_pw="$ZEUS_MCP_DB_PASSWORD" \
-  -v pipe_pw="$ZEUS_PIPELINES_DB_PASSWORD" \
-  -v db="$POSTGRES_DB" <<'SQL'
+-- Zeus database bootstrap: extensions, least-privilege roles, schemas.
+-- Used by BOTH the local Docker init script and production (Neon) via
+-- scripts/bootstrap-db.sh. Run once per database.
+-- psql variables required: app_pw, mcp_pw, pipe_pw, db
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -59,9 +47,3 @@ ALTER DEFAULT PRIVILEGES FOR ROLE zeus_app IN SCHEMA app, ops, platform
 -- Pipelines write detected Substantive Changes / Signals into ops.
 ALTER DEFAULT PRIVILEGES FOR ROLE zeus_app IN SCHEMA ops
   GRANT INSERT, UPDATE ON TABLES TO zeus_pipelines;
-
--- Dagster run/event storage: separate database owned by the pipelines role.
-CREATE DATABASE dagster OWNER zeus_pipelines;
-SQL
-
-echo "zeus: extensions, schemas and roles created"
