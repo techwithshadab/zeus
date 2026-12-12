@@ -334,10 +334,8 @@ def insurance_averages(conn: DataConn):
     if names_source == "live":
         cites.append(citation("chi_community_areas").model_dump(mode="json"))
     note = (
-        "No official source publishes insurance averages by neighborhood, so every row shows "
-        f"the official Illinois average (NAIC, {year} data). Chicago-wide figures from "
-        "comparison sites are listed separately as estimates. Averages, not quotes: your price "
-        "depends on the home, coverage and insurer."
+        "Statewide averages from the NAIC; no official source publishes neighborhood figures. "
+        "Averages, not quotes: your price depends on the home, coverage and insurer."
         if (ho or rn)
         else "Insurance averages are being refreshed. Please check back shortly."
     )
