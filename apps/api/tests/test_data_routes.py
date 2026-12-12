@@ -85,3 +85,13 @@ def test_openapi_exposes_result_schemas(client):
         "ErrorResult",
     ):
         assert name in schemas
+
+
+def test_insurance_providers(client):
+    body = client.get("/v1/insurance/providers").json()
+    assert body["line"] == "homeowners" and body["live"] is True and body["degraded"] is True
+    assert [p["rank_by_market_share"] for p in body["providers"]] == [1, 2]
+    assert body["ordering_rule"].endswith("not a recommendation")
+    renters = client.get("/v1/insurance/providers?line=renters")
+    assert renters.status_code == 404 and renters.json()["error"]["code"] == "not_found"
+    assert client.get("/v1/insurance/providers?line=auto").status_code == 422

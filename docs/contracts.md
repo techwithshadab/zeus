@@ -244,3 +244,33 @@ Used by the home page's Neighborhoods section. Same envelope rules as §3; eithe
 
 - `GET /v1/areas/{community_area_number}/report?mode=rent|buy` → `{next_step: {title, detail, action: {label, url|null}|null}, area_profile: <get_area_profile result>, live_conditions: <live_conditions panel data>}` (the Neighborhood "home report"; `next_step` is the bolt of clarity shown first).
 - `GET /v1/insurance/averages` → `{averages: [{community_area_number, community_area_name, homeowners_annual_usd, renters_monthly_usd}], note, as_of, citations, data_health, degraded}` ("Averages, not quotes"; the UI lists areas alphabetically, never ranked).
+
+## 6. Insurance providers (top 10 by Illinois market share)
+
+Neutral directory (ADR-0005: no recommendation, no affiliate links, no paid placement). It is **ordered by official Illinois homeowners market share**, and the ordering rule is always displayed.
+
+### `serving.insurance_providers` (one row per insurer group, max 10 per line of business)
+`line text check (line in ('homeowners','renters')), rank_by_market_share int, insurer_name text, naic_group_code text null,
+market_share_pct float8 null, market_share_year int null, market_share_source_url text,
+writes_new_policies_il text check (in ('yes','no','unknown')),
+products jsonb,              -- {"ho3": bool|null, "ho6_condo": bool|null, "renters": bool|null, "sewer_backup_endorsement": bool|null}
+complaint_index float8 null, complaint_index_year int null, complaint_source_url text null,  -- NAIC (1.00 = national average)
+average_premium_usd float8 null, average_premium_source_url text null,                     -- ONLY if an official source publishes it
+official_site_url text, sources jsonb, retrieved_at timestamptz, expires_at timestamptz,
+primary key (line, insurer_name)`
+
+Every value is sourced (Tavily search/extract with domain allowlists: naic.org, content.naic.org, insurance.illinois.gov, plus each insurer's own official domain for product facts). Unknown stays `null` or `unknown`; nothing is estimated.
+
+### `get_insurance_providers(line: "homeowners"|"renters" = "homeowners")` → MCP tool + `GET /v1/insurance/providers?line=`
+`{line, ordering_rule: "By Illinois market share (NAIC <year>); not a recommendation", providers: [row…], citations, data_health, degraded: true, live: true}`
+
+### 6.1 As built (2026-12-12)
+
+- **Market share source:** NAIC *Market Share Reports for Property/Casualty Groups and Companies by State* (PDF, content.naic.org), table "BY STATE BY GROUP — 04 Homeowners Multiple Peril", Illinois. Parsed deterministically and validated (ranks 1..N, cumulative share = running sum); on any failure nothing is written for that line. A refresh replaces the whole line, so a group that leaves the top 10 disappears.
+- **Renters:** NAIC reports tenant (HO-4) policies *inside* homeowners multiple peril and no official source publishes a separate renters ranking, so the renters line is **not written**. `get_insurance_providers(line="renters")` returns `{error: {code: "not_found"}}` (HTTP 404) with that explanation.
+- **Row shape in `providers`:** the table columns minus `line`/`expires_at`, plus `expired: bool` (past `expires_at`). `products` values are only ever `true` (with evidence) or `null` = "not stated on the insurer's own site", never `false`. `writes_new_policies_il` is `"no"` only on an explicit insurer statement; otherwise `"unknown"`.
+- **`sources` items:** `{title, url, trust_level, field?, quote?}`: `field` names the value the source supports (e.g. `market_share_pct`, `products.renters`) and `quote` is the text it was read from. Product evidence comes only from the insurer's main site (apex or `www.` host; not agent, affinity or campaign subdomains), never from educational/blog pages or another state's page; query strings are stripped.
+- **Complaint index:** NAIC computes it per *company* in its Consumer Insurance Search app, while this directory is per *group*; attaching one company's index to a group would misrepresent it, so it stays `null` until a group-level official figure is available. **Average premium:** no official per-insurer figure exists, so it is always `null`.
+- **`official_site_url`:** the group's homepage from a curated registry keyed by NAIC group code (`null` if a group is not in the registry). No affiliate, quote-funnel or tracking links.
+- DDL as created by the pipeline adds `not null` on `line`, `rank_by_market_share`, `insurer_name`, `market_share_source_url`, `writes_new_policies_il` (default `'unknown'`), `products`/`sources` (defaults `{}`/`[]`) and `retrieved_at`. TTL 35 days (monthly refresh).
+- Panel: the agent emits `panel {type: "insurance_providers", data: <InsuranceProvidersResult>}`.

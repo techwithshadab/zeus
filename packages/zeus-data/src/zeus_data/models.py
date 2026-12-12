@@ -354,3 +354,63 @@ class LiveConditionsResult(_Result):
     location: LiveLocation
     conditions: list[LiveCondition]
     live: Literal[True] = True
+
+
+# --------------------------------------------------------------------------- insurance providers
+InsuranceLine = Literal["homeowners", "renters"]
+
+
+class InsuranceProducts(_Model):
+    """Set only from the insurer's own site, with evidence in `sources`; null = not stated."""
+
+    ho3: bool | None = None
+    ho6_condo: bool | None = None
+    renters: bool | None = None
+    sewer_backup_endorsement: bool | None = None
+
+
+class InsuranceSource(_Model):
+    title: str
+    url: str
+    trust_level: Literal["official", "vetted", "news", "web"]
+    field: str | None = Field(default=None, description="Which value this source supports.")
+    quote: str | None = Field(default=None, description="The text the value was read from.")
+
+
+class InsuranceProvider(_Model):
+    rank_by_market_share: int = Field(
+        description="Position by official Illinois market share. An ordering, not a rating."
+    )
+    insurer_name: str
+    naic_group_code: str | None = None
+    market_share_pct: float | None = None
+    market_share_year: int | None = None
+    market_share_source_url: str
+    writes_new_policies_il: Literal["yes", "no", "unknown"]
+    products: InsuranceProducts
+    complaint_index: float | None = Field(
+        default=None,
+        description="NAIC complaint index (1.00 = national average for its size). Mention only "
+        "with complaint_index_year and complaint_source_url.",
+    )
+    complaint_index_year: int | None = None
+    complaint_source_url: str | None = None
+    average_premium_usd: float | None = Field(
+        default=None, description="Only if an official source publishes it per insurer."
+    )
+    average_premium_source_url: str | None = None
+    official_site_url: str | None = Field(
+        default=None, description="The insurer's own homepage (no affiliate or tracking links)."
+    )
+    sources: list[InsuranceSource]
+    retrieved_at: datetime
+    expired: bool = Field(description="True when past its refresh window (treat as stale).")
+
+
+class InsuranceProvidersResult(_Result):
+    line: InsuranceLine
+    ordering_rule: str = Field(
+        description="Always display this: the list is ordered by market share, not quality."
+    )
+    providers: list[InsuranceProvider]
+    live: Literal[True] = True

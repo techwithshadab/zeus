@@ -34,6 +34,7 @@ PANEL_TOOLS = {
     "get_area_profile": "area_profile",
     "get_area_crime_facts": "area_crime_facts",
     "get_live_conditions": "live_conditions",
+    "get_insurance_providers": "insurance_providers",
 }
 TOOL_LABELS = {
     "resolve_location": "Finding the address…",
@@ -42,6 +43,7 @@ TOOL_LABELS = {
     "get_area_crime_facts": "Getting crime data you asked for…",
     "get_live_conditions": "Checking radon, air quality and alerts…",
     "query_dataset": "Querying live City data…",
+    "get_insurance_providers": "Looking up insurers by Illinois market share…",
 }
 
 # Fixed, non-generated escalations for Modules not yet enabled (D9).

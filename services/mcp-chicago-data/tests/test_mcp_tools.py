@@ -10,6 +10,7 @@ EXPECTED_TOOLS = {
     "get_area_crime_facts",
     "query_dataset",
     "list_dataset_health",
+    "get_insurance_providers",
 }
 
 
@@ -23,6 +24,10 @@ async def test_tool_listing_and_descriptions():
     assert 'NEVER "owner"' in tools["get_building_dossier"].description
     assert "NEVER rank" in tools["get_area_profile"].description
     assert "LAST RESORT" in tools["query_dataset"].description
+    ins = tools["get_insurance_providers"].description
+    assert "ordered by" in ins and "market share" in ins
+    assert "Never recommend" in ins and '"best"' in ins
+    assert "personal quote" in ins and "1.00 = the national average" in ins
     for name in EXPECTED_TOOLS:
         t = tools[name]
         assert "Do NOT" in t.description or "Never" in t.description, name
@@ -54,6 +59,10 @@ async def test_tools_call_through_to_zeus_data(mcp_db):
         err = await client.call_tool("get_building_dossier", {"building_id": "9999999999"})
         assert err.structured_content["error"]["code"] == "not_found"
         assert set(err.structured_content) == {"error"}
+
+        ins = await client.call_tool("get_insurance_providers", {})
+        assert ins.structured_content["providers"][0]["insurer_name"] == "Example Mutual"
+        assert ins.structured_content["ordering_rule"].endswith("not a recommendation")
 
         rejected = await client.call_tool("query_dataset", {"dataset_key": "chi_crimes"})
         assert rejected.structured_content["error"]["code"] == "dataset_not_allowed"
