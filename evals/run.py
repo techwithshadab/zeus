@@ -116,15 +116,25 @@ def _hint(suite: str, item: dict) -> str | None:
 
 
 async def ask(client, item: dict, timeout_s: float, journey_hint: str | None) -> list[dict]:
-    """One turn through the public API: new Resident + conversation, then stream the answer."""
+    """One turn through the public API: new Resident + conversation, then stream the answer.
+
+    Follow-up items (``history``) first replay their earlier *resident* turns in the same
+    conversation (the assistant entries are only used offline); the last turn is scored."""
     r = await client.post("/v1/conversations", json={"journey": journey_hint})
     r.raise_for_status()
     cid = r.json()["conversation_id"]
+    for h in item.get("history") or []:
+        if h.get("role") == "resident":
+            await _turn(client, cid, h["text"], timeout_s)
+    return await _turn(client, cid, item["text"], timeout_s)
+
+
+async def _turn(client, cid: str, text: str, timeout_s: float) -> list[dict]:
     events: list[dict] = []
     async with client.stream(
         "POST",
         f"/v1/conversations/{cid}/messages",
-        json={"text": item["text"]},
+        json={"text": text},
         headers={"Accept": "text/event-stream"},
         timeout=timeout_s,
     ) as resp:

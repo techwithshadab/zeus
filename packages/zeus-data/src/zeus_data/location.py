@@ -20,6 +20,7 @@ from zeus_data._common import (
 )
 from zeus_data.models import CommunityAreaRef, LocationCandidate, ResolveLocationResult
 from zeus_data.modes import data_mode
+from zeus_data.street_names import canonical_address, street_variants
 
 MAX_CANDIDATES = 5
 MAX_QUERY_LEN = 200
@@ -229,15 +230,16 @@ def _dedupe_by_building(rows: list) -> list:
 
 
 def _resolve_text(conn: Connection, parsed: ParsedAddress) -> tuple[str, list[LocationCandidate]]:
+    # Every known spelling of the street name ("LA SALLE" / "LASALLE", ...): street_names.
     exact = list(
         conn.execute(
             text(
                 f"select {_COLUMNS}, 1.0::float8 as sim from serving.address_index "  # noqa: S608
-                "where normalized_address = :q "
+                "where normalized_address = any(:qs) "
                 "order by (zip = :zip) desc nulls last, match_confidence desc nulls last, "
                 "address_id limit 25"
             ),
-            {"q": parsed.street, "zip": parsed.zip},
+            {"qs": street_variants(parsed.street), "zip": parsed.zip},
         ).mappings()
     )
     if exact:
@@ -259,6 +261,14 @@ def _resolve_text(conn: Connection, parsed: ParsedAddress) -> tuple[str, list[Lo
             {"q": parsed.street, "zip": parsed.zip, "floor": MIN_SIMILARITY},
         ).mappings()
     )
+    # A spelling the alias table does not list yet but the generic rule does ("DE KOVEN" vs
+    # "DEKOVEN"): same canonical address on both sides counts as an exact match.
+    want = canonical_address(parsed.street)
+    same = [r for r in fuzzy if canonical_address(r["normalized_address"]) == want]
+    if same:
+        rows = _dedupe_by_building(same)
+        status = "resolved" if len(rows) == 1 else "ambiguous"
+        return status, [_candidate(r, 1.0) for r in rows[:MAX_CANDIDATES]]
     rows = _dedupe_by_building(fuzzy)
     if not rows:
         return "not_found", []

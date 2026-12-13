@@ -26,6 +26,11 @@ router = APIRouter(prefix="/v1", tags=["conversations"])
 log = logging.getLogger("zeus.api.conversations")
 
 JOBS = "zeus:turns"
+# "Delete my data" side jobs for the agent-worker (it holds the Langfuse keys; the API does not).
+DELETIONS = "zeus:deletions"
+TURNS_TTL_S = 3600  # = the worker's event-stream TTL (zeus:turn:{id}:events)
+MODULES = ("housing", "city_hall", "main_street", "ready_for_anything", "out_of_scope")
+JOURNEYS = ("buyer", "renter", "landlord", "homeowner")
 TURNS_PER_MINUTE_PER_RESIDENT = 10
 TURNS_PER_MINUTE_PER_IP = 30
 WRITES_PER_MINUTE_PER_IP = 60  # conversation creation, feedback, reports, deletes
@@ -157,8 +162,8 @@ async def send_message(
         history = (
             await conn.execute(
                 text(
-                    "SELECT role, text FROM app.messages WHERE conversation_id = :id "
-                    "ORDER BY created_at DESC LIMIT 8"
+                    "SELECT role, text, module, journey FROM app.messages "
+                    "WHERE conversation_id = :id ORDER BY created_at DESC LIMIT 8"
                 ),
                 {"id": str(conversation_id)},
             )
@@ -185,11 +190,14 @@ async def send_message(
         "text": body.text,
         "journey": conv.journey,
         "address_id": body.address_id,
-        "history": [{"role": h.role, "text": h.text} for h in reversed(history)],
+        "history": [_history_turn(h) for h in reversed(history)],
     }
-    await request.app.state.redis.xadd(
-        JOBS, {"job": json.dumps(job)}, maxlen=10_000, approximate=True
-    )
+    r = request.app.state.redis
+    await r.xadd(JOBS, {"job": json.dumps(job)}, maxlen=10_000, approximate=True)
+    # Remember this Resident's live turn streams so "Delete my data" can remove them too.
+    with contextlib.suppress(Exception):
+        await r.sadd(_turns_key(rid), turn_id)
+        await r.expire(_turns_key(rid), TURNS_TTL_S)
 
     stream = _relay(request, turn_id, message_id, str(conversation_id), conv.journey)
     headers = {"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"}
@@ -198,6 +206,20 @@ async def send_message(
         if k.lower() == "set-cookie":
             resp.headers.append(k, v)
     return resp
+
+
+def _turns_key(rid: str) -> str:
+    return f"zeus:rid:{rid}:turns"
+
+
+def _history_turn(h) -> dict:
+    """One earlier turn for the worker; assistant turns carry the Module/Journey that answered
+    them so the Concierge can keep a follow-up in the same place."""
+    turn: dict = {"role": h.role, "text": h.text}
+    if h.role == "assistant" and h.module in MODULES:
+        turn["module"] = h.module
+        turn["journey"] = h.journey if h.journey in JOURNEYS else None
+    return turn
 
 
 def _sse(name: str, data: dict) -> bytes:
@@ -316,15 +338,20 @@ async def _persist(request, message_id, conversation_id, journey, turn: _Turn) -
                 return
             await conn.execute(
                 text(
-                    "INSERT INTO app.messages (id, conversation_id, role, text, journey, outcome, "
-                    "risk_tier, trace_id) VALUES (:id, :cid, 'assistant', :text, :journey, "
-                    ":outcome, :tier, :trace) ON CONFLICT (id) DO NOTHING"
+                    "INSERT INTO app.messages (id, conversation_id, role, text, module, journey, "
+                    "outcome, risk_tier, trace_id) VALUES (:id, :cid, 'assistant', :text, "
+                    ":module, :journey, :outcome, :tier, :trace) ON CONFLICT (id) DO NOTHING"
                 ),
                 {
                     "id": message_id,
                     "cid": conversation_id,
                     "text": "".join(turn.answer),
-                    "journey": journey,
+                    # The routed Module/Journey (done event) when routing happened, else the
+                    # conversation's journey hint.
+                    "module": done.get("module") if done.get("module") in MODULES else None,
+                    "journey": done.get("journey")
+                    if done.get("journey") in JOURNEYS
+                    else (None if done.get("module") in MODULES else journey),
                     "outcome": done.get("outcome")
                     if done.get("outcome") in ("resolved", "escalated", "emergency")
                     else None,
@@ -405,6 +432,33 @@ async def report(message_id: uuid.UUID, body: Report, request: Request, response
     return {"report_id": str(rep), "status": "open"}
 
 
+async def _purge_side_data(r, rid: str, trace_ids: list[str]) -> None:
+    """Best effort, never blocks the 204: drop the Resident's Redis keys and live turn streams
+    now, and queue their Langfuse traces for deletion by the agent-worker (which retries)."""
+    with contextlib.suppress(Exception):  # the rate-limit key expires within a minute anyway
+        await r.delete(f"zeus:rl:rid:{rid}")
+    turn_ids: list[str] = []
+    with contextlib.suppress(Exception):  # the streams expire within an hour anyway
+        turn_ids = [
+            t.decode() if isinstance(t, bytes) else str(t)
+            for t in await r.smembers(_turns_key(rid))
+        ]
+        keys = [f"zeus:turn:{t}:events" for t in turn_ids]
+        await r.delete(*keys, _turns_key(rid))
+    if trace_ids or turn_ids:
+        try:
+            # Content-free job: only opaque ids (turn streams are re-deleted by the worker, in
+            # case a turn still running writes to its stream after this request).
+            await r.xadd(
+                DELETIONS,
+                {"job": json.dumps({"trace_ids": trace_ids, "turn_ids": turn_ids, "attempt": 0})},
+                maxlen=10_000,
+                approximate=True,
+            )
+        except Exception:  # noqa: BLE001
+            log.warning("could not queue trace deletion (%d traces)", len(trace_ids))
+
+
 @router.delete("/me", status_code=204)
 async def delete_me(request: Request) -> Response:
     """ "Delete my data" (contracts §7): cascade-delete this Resident, clear the cookie.
@@ -417,6 +471,20 @@ async def delete_me(request: Request) -> Response:
     rid = identity.decode(secret, request.cookies.get(identity.COOKIE))
     if rid is not None:
         async with request.app.state.engine.begin() as conn:
+            # Collected before the cascade: the Langfuse traces of this Resident's turns.
+            trace_ids = [
+                row.trace_id
+                for row in (
+                    await conn.execute(
+                        text(
+                            "SELECT DISTINCT m.trace_id FROM app.messages m "
+                            "JOIN app.conversations c ON c.id = m.conversation_id "
+                            "WHERE c.resident_id = :id AND m.trace_id IS NOT NULL"
+                        ),
+                        {"id": rid},
+                    )
+                ).all()
+            ]
             deleted = (
                 await conn.execute(
                     text("DELETE FROM app.residents WHERE id = :id RETURNING id"), {"id": rid}
@@ -430,8 +498,7 @@ async def delete_me(request: Request) -> Response:
                     ),
                     {"h": resident_hash(secret, rid)},
                 )
-        with contextlib.suppress(Exception):  # best effort: the key expires within a minute
-            await request.app.state.redis.delete(f"zeus:rl:rid:{rid}")
+        await _purge_side_data(request.app.state.redis, rid, trace_ids)
     resp = Response(status_code=204)
     resp.delete_cookie(
         identity.COOKIE,

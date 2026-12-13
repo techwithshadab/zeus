@@ -157,6 +157,14 @@ Errors are returned as `{error: {code, message}}`, never raised as stack traces.
   name, or coordinates outside the city's bounding box. A fuzzy (pg_trgm) match auto-resolves
   only when the house number matches and it clearly beats any other Building; otherwise
   `ambiguous`. Candidates are de-duplicated per Building.
+  **Street-name aliases (2026-12-12):** `zeus_data.street_names` gives one canonical key per
+  street name, used on both the query and the matched records: split prefixes are merged
+  (`LA SALLE`↔`LASALLE`, `DE KOVEN`↔`DEKOVEN`, `MC CLURG`↔`MCCLURG`, `O BRIEN`↔`OBRIEN`, …),
+  `SAINT X`↔`ST X`, and a small alias table (`LAKE SHORE`↔`DUSABLE LAKE SHORE`,
+  `KING`/`MLK`/`MARTIN LUTHER KING`↔`DR MARTIN LUTHER KING JR`). Lookups try every known spelling
+  (warehouse `normalized_address = any(...)`; live SoQL `in (...)`, each literal escaped, max 8),
+  and a record whose canonical address equals the query's counts as an exact match. Live dossier
+  lookups in City datasets match every spelling of the building's street name too.
 - **`get_area_profile`** `citywide_context`: every `citywide_summary` metric whose name equals
   or starts with (`<field>_`) a numeric `area_profile` field, tagged with `context_for: <field>`.
 - **`get_area_crime_facts`** rows are `{year, category, incidents, is_year_to_date}`, plus
@@ -291,4 +299,5 @@ Every value is sourced (Tavily search/extract with domain allowlists: naic.org, 
 ## 7. Resident data controls (architecture §15.7)
 
 - `DELETE /v1/me` (cookie `zeus_rid`) → `204`. Permanently deletes this Resident's row and, by cascade, their conversations, messages, citations, feedback and wrong-answer reports, then clears the cookie. It is idempotent: an unknown Resident also gets `204`. An `audit_log`-style entry records `{resident_hash, deleted_at}` with no content.
+- **Traces and live turn streams (2026-12-12).** Before the cascade, the API collects the `trace_id`s of the Resident's messages. After it, best effort and never blocking the `204`: it deletes the Resident's live turn event streams (`zeus:turn:{turn_id}:events`, found through `zeus:rid:{rid}:turns`, a set the API keeps for 1 h, the streams' own TTL) and queues a content-free job `{trace_ids, turn_ids, attempt}` on the Redis stream `zeus:deletions` (group `agent-workers`). The agent-worker, which holds the Langfuse keys (the API has none), deletes the streams again and the traces through the Langfuse public API (`DELETE /api/public/traces` with `traceIds`, batches of 100), retrying up to 5 times with backoff; a job left pending by a dead worker is reclaimed after 15 min and run again (idempotent). Langfuse deletes traces asynchronously; if Langfuse is off in the worker the job is logged and dropped.
 - The frontend proxy allowlists `DELETE v1/me`. The UI offers "Delete my data" on the "How Zeus works" (/about) page, behind a confirmation step.

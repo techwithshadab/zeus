@@ -70,7 +70,9 @@ def create_app() -> FastAPI:
             socket_connect_timeout=5,
             health_check_interval=30,
         )
-        worker = Worker(r, orch, limits)
+        worker = Worker(
+            r, orch, limits, delete_traces=tracer.delete_traces if tracer.active else None
+        )
         task = asyncio.create_task(worker.run_forever())
         state.update(redis=r, worker=worker, task=task)
         log.info(

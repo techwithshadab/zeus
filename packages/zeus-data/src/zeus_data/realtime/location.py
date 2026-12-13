@@ -29,9 +29,11 @@ from zeus_data.realtime.common import (
     community_area_at,
     live_citations,
     live_health,
+    soql_in,
     to_float,
     ward_at,
 )
+from zeus_data.street_names import canonical_address, name_variants, street_variants
 
 KEYS = ("cc_address_points", "cc_parcel_addresses", "chi_wards_2023", "chi_community_areas")
 _POINT_COLS = "objectid, cmpaddabrv, add_number, post_code, lat, long, pin"
@@ -48,12 +50,13 @@ def _points(where: str, deadline: Deadline, limit: int = 50) -> list[dict[str, A
     )
 
 
-def _parcel_addresses(street: str, deadline: Deadline) -> list[dict[str, Any]]:
+def _parcel_addresses(streets: list[str], deadline: Deadline) -> list[dict[str, Any]]:
     rows = query(
         registry.get("cc_parcel_addresses"),
         {
             "select": "pin, year, prop_address_full, prop_address_zipcode_1",
-            "where": f"prop_address_full={lit(street)} AND prop_address_city_name='CHICAGO'",
+            "where": f"{soql_in('prop_address_full', streets)} "
+            "AND prop_address_city_name='CHICAGO'",
             "order": "year DESC",
             "limit": 50,
         },
@@ -164,10 +167,12 @@ def _with_geography(
 
 
 def _exact(parsed: ParsedAddress, deadline: Deadline, failed: set[str]) -> list[dict[str, Any]]:
+    # Every known spelling of the street name ("LA SALLE" / "LASALLE", ...): street_names.
+    streets = street_variants(parsed.street)
     got = parallel(
         {
-            "points": lambda: _points(f"cmpaddabrv={lit(parsed.street)}", deadline),
-            "parcels": lambda: _parcel_addresses(parsed.street, deadline),
+            "points": lambda: _points(soql_in("cmpaddabrv", streets), deadline),
+            "parcels": lambda: _parcel_addresses(streets, deadline),
         },
         deadline,
     )
@@ -211,7 +216,7 @@ def _fuzzy(parsed: ParsedAddress, deadline: Deadline) -> list[dict[str, Any]]:
     if key is None:
         return []
     n = int(key.number)
-    same_street = f"st_name={lit(key.name)}"
+    same_street = soql_in("st_name", name_variants(key.name))
     if key.direction:
         same_street += f" AND lst_predir={lit(key.direction)}"
     tasks = {
@@ -230,9 +235,11 @@ def _fuzzy(parsed: ParsedAddress, deadline: Deadline) -> list[dict[str, Any]]:
     if not found and all(isinstance(v, BaseException) for v in got.values()):
         raise next(iter(got.values()))
     scored = []
+    want = canonical_address(parsed.street) or parsed.street
     for p in found:
         addr = str(p.get("cmpaddabrv") or "").upper()
-        sim = SequenceMatcher(None, parsed.street, addr).ratio()
+        # Compare canonical forms: a spelling difference alone ("LA SALLE") is not a typo.
+        sim = SequenceMatcher(None, want, canonical_address(addr) or addr).ratio()
         if sim >= MIN_SIMILARITY:
             scored.append((sim, addr, p))
     scored.sort(key=lambda t: (-t[0], abs((to_float(t[2].get("add_number")) or 0) - n), t[1]))

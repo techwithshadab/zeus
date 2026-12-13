@@ -95,7 +95,8 @@ class TurnRequest:
     text: str
     journey: str | None = None
     address_id: str | None = None
-    history: list[dict] = field(default_factory=list)  # [{role, text}] most recent last
+    # [{role, text, module?, journey?}] most recent last (module/journey on assistant turns)
+    history: list[dict] = field(default_factory=list)
     usage: dict = field(default_factory=lambda: {"cost_usd": 0.0})  # filled during the turn
 
 
@@ -297,13 +298,15 @@ class Orchestrator:
         )
         structured = None
         try:
-            async for msg in self._rt.stream(spec, req.text):
+            async for msg in self._rt.stream(
+                spec, concierge.concierge_prompt(req.text, req.history)
+            ):
                 if isinstance(msg, ResultMessage):
                     structured = msg.structured_output
                     req.usage["cost_usd"] += msg.total_cost_usd or 0.0
         except Exception:  # noqa: BLE001 — fall back to safe defaults
             log.warning("concierge failed; using fallback route", exc_info=True)
-        return concierge.from_structured(structured, req.text, req.journey)
+        return concierge.from_structured(structured, req.text, req.journey, req.history)
 
     def _module_spec(self, route: concierge.Route) -> AgentSpec:
         skills = self._modules_dir / route.module / "skills"
