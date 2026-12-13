@@ -8,7 +8,7 @@ from difflib import SequenceMatcher
 from typing import Any
 
 from zeus_data import registry
-from zeus_data._common import ToolError, guarded
+from zeus_data._common import ToolError, collapse_same_address, guarded
 from zeus_data.location import (
     _CHI_LAT,
     _CHI_LON,
@@ -339,7 +339,8 @@ def resolve_location_live(
             )
             status = "resolved" if resolved else "ambiguous"
     candidates = _with_geography(rows[:MAX_CANDIDATES], deadline, failed) if rows else []
-    message = {
+    status, parcels_note = collapse_same_address(status, candidates)
+    message = parcels_note or {
         "not_found": "No matching Chicago address. Check the house number and street name.",
         "ambiguous": "Several addresses match. Ask the Resident which one they mean.",
     }.get(status)

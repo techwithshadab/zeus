@@ -163,3 +163,26 @@ def parse_json(value: Any, default: Any) -> Any:
         except ValueError:
             return default
     return value
+
+
+def collapse_same_address(status: str, candidates: list) -> tuple[str, str | None]:
+    """Several tax parcels at ONE street address (e.g. a large building on multiple PINs) is not
+    a real ambiguity for a Resident: City records match by address, so resolve to the first
+    (most authoritative) candidate and mention the related parcels.
+    """
+    if status != "ambiguous" or len(candidates) < 2:
+        return status, None
+
+    def addr(c):  # model object or dict
+        return getattr(c, "normalized_address", None) or (
+            c.get("normalized_address") if isinstance(c, dict) else None
+        )
+
+    first = addr(candidates[0])
+    if first and all(addr(c) == first for c in candidates[1:]):
+        n = len(candidates)
+        return "resolved", (
+            f"This address covers {n} tax parcels; using the main record. "
+            "City records (violations, permits, 311) are matched by address."
+        )
+    return status, None

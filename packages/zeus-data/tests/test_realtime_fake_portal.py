@@ -169,11 +169,13 @@ def test_resolve_exact_resolved(portal):
     assert r.citations
 
 
-def test_resolve_ambiguous_when_two_buildings_match(portal):
+def test_same_address_on_two_parcels_resolves_with_parcel_note(portal):
+    # One street address spread over several tax parcels (e.g. City Hall): not a real choice for
+    # a Resident — City records match by address. Resolve, keep both candidates, explain.
     portal.override["points"] = lambda p: [POINT, POINT_B] if "cmpaddabrv=" in p["$where"] else []
     r = resolve_location(None, "5142 W Belmont Ave", timeout_seconds=5)
-    assert r.status == "ambiguous" and len(r.candidates) == 2
-    assert "which one" in (r.message or "")
+    assert r.status == "resolved" and len(r.candidates) == 2
+    assert "2 tax parcels" in (r.message or "")
 
 
 def test_resolve_not_found(portal):

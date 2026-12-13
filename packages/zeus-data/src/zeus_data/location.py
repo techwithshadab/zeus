@@ -14,6 +14,7 @@ from zeus_data._common import (
     apply_statement_timeout,
     as_of_for,
     citation,
+    collapse_same_address,
     guarded,
     is_degraded,
     load_health,
@@ -364,7 +365,8 @@ def resolve_location(
         raise ToolError("invalid_input", "Provide a street address, e.g. '1234 N Example Ave'.")
 
     status, cands = _resolve_text(conn, parsed)
-    message = {
+    status, parcels_note = collapse_same_address(status, cands)
+    message = parcels_note or {
         "not_found": "No matching Chicago address. Check the house number and street name.",
         "ambiguous": "Several addresses match. Ask the Resident which one they mean.",
     }.get(status)
