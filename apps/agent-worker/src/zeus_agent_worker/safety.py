@@ -48,15 +48,19 @@ ROUTES: dict[EmergencyKind, Route] = {
         },
     ),
     EmergencyKind.GAS: Route(
+        # Peoples Gas emergency line verified 2026-12-12 on peoplesgasdelivery.com/safety/emergency.
+        # Text changed from the reviewed version → needs human review again.
         name="Leave, then call 911",
         phone="911",
-        url=None,
-        reviewed=True,
+        url="https://www.peoplesgasdelivery.com/safety/emergency",
+        reviewed=False,
         message={
             "en": "If you smell gas: leave the building now. Don't use switches, "
-            "phones or flames inside. Once outside, call 911.",
+            "phones or flames inside. Once outside, call 911 or the Peoples Gas emergency "
+            "line at 866-556-6002.",
             "es": "Si huele a gas: salga del edificio ahora. No use interruptores, "
-            "teléfonos ni llamas adentro. Una vez afuera, llame al 911.",
+            "teléfonos ni llamas adentro. Una vez afuera, llame al 911 o a la línea de "
+            "emergencias de Peoples Gas: 866-556-6002.",
         },
     ),
     EmergencyKind.CARBON_MONOXIDE: Route(
@@ -86,30 +90,37 @@ ROUTES: dict[EmergencyKind, Route] = {
         },
     ),
     EmergencyKind.DOMESTIC_VIOLENCE: Route(
-        name="Domestic violence help",
-        phone="911",
-        url=None,
+        # Verified 2026-12-12 on chicago.gov (DFSS "Domestic Violence and Other Forms of GBV
+        # Assistance"): "Call or text: 1-877-863-6338 / 877-TO END DV", 24/7. Awaiting human review.
+        name="City of Chicago Domestic Violence Helpline (24/7)",
+        phone="1-877-863-6338",
+        url="https://www.chicago.gov/city/en/depts/fss/provdrs/dom_violence/svcs/domestic_violencehelpline.html",
         reviewed=False,
         message={
-            "en": "If you are in danger right now, call 911. For confidential support, "
-            "contact a domestic violence hotline.",
-            "es": "Si está en peligro ahora mismo, llame al 911. Para apoyo confidencial, "
-            "comuníquese con una línea de ayuda contra la violencia doméstica.",
+            "en": "If you are in danger right now, call 911. For confidential help any time, "
+            "call or text the City of Chicago Domestic Violence Helpline at 1-877-863-6338.",
+            "es": "Si está en peligro ahora mismo, llame al 911. Para ayuda confidencial a "
+            "cualquier hora, llame o envíe un mensaje de texto a la Línea de Ayuda contra la "
+            "Violencia Doméstica de la Ciudad de Chicago: 1-877-863-6338.",
         },
     ),
     EmergencyKind.NO_HEAT_VULNERABLE: Route(
+        # Verified 2026-12-12 on chicago.gov (Chicago Heat Ordinance page): heat season
+        # September 15 – June 1. Temperatures deliberately omitted (not stated in page text).
         name="Report no heat (311)",
         phone="311",
-        url="https://311.chicago.gov",
+        url="https://www.chicago.gov/city/en/depts/bldgs/supp_info/chicago-heat-ordinance.html",
         reviewed=False,
         message={
-            "en": "No heat with a baby, older adult or someone sick is urgent. If anyone "
-            "is very cold, confused or unwell, call 911. Otherwise report "
-            '"No Heat" to 311 now, and go to a warm place if you can.',
-            "es": "Estar sin calefacción con un bebé, una persona mayor o alguien enfermo "
-            "es urgente. Si alguien tiene mucho frío, está confundido o se siente "
-            'mal, llame al 911. Si no, reporte "No Heat" al 311 ahora y vaya a '
-            "un lugar cálido si puede.",
+            "en": "No heat with a baby, older adult or someone sick is urgent. If anyone is "
+            'very cold, confused or unwell, call 911. Otherwise report "No Heat" to 311 now '
+            "(call 311 or use 311.chicago.gov), and go to a warm place if you can. Chicago's "
+            "Heat Ordinance applies from September 15 to June 1.",
+            "es": "Estar sin calefacción con un bebé, una persona mayor o alguien enfermo es "
+            "urgente. Si alguien tiene mucho frío, está confundido o se siente mal, llame al 911. "
+            'Si no, reporte "No Heat" al 311 ahora (llame al 311 o use 311.chicago.gov) y vaya '
+            "a un lugar cálido si puede. La Ordenanza de Calefacción de Chicago se aplica del 15 "
+            "de septiembre al 1 de junio.",
         },
     ),
 }

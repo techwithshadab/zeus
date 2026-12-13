@@ -54,3 +54,17 @@ def test_self_harm_routes_to_988_handoff_only():
 def test_language_hint():
     assert detect_language("¿Dónde está la oficina de mi concejal?") == "es"
     assert detect_language("Where is my alderperson's office?") == "en"
+
+
+def test_verified_official_numbers_are_present():
+    from zeus_agent_worker.safety import EmergencyKind as K
+
+    assert ROUTES[K.DOMESTIC_VIOLENCE].phone == "1-877-863-6338"
+    assert "866-556-6002" in ROUTES[K.GAS].message["en"]
+    assert "September 15 to June 1" in ROUTES[K.NO_HEAT_VULNERABLE].message["en"]
+
+
+def test_unreviewed_routes_are_listed_for_the_release_gate():
+    unreviewed = sorted(k.value for k, r in ROUTES.items() if not r.reviewed)
+    # Must match docs/review-2026-12-12.md "T1 routes pending human review"
+    assert unreviewed == ["dv", "gas", "no_heat_vulnerable"]
