@@ -31,7 +31,8 @@ class Route:
     phone: str | None
     url: str | None
     message: dict[str, str]  # language code → fixed text
-    reviewed: bool  # human-reviewed for accuracy (T1 release gate)
+    reviewed: bool  # English text human-reviewed (T1 release gate)
+    reviewed_es: bool = True  # Spanish text reviewed by a fluent speaker
 
 
 # NOTE: phone numbers other than 911/988/311 must be verified by a human before
@@ -49,11 +50,12 @@ ROUTES: dict[EmergencyKind, Route] = {
     ),
     EmergencyKind.GAS: Route(
         # Peoples Gas emergency line verified 2026-12-12 on peoplesgasdelivery.com/safety/emergency.
-        # Text changed from the reviewed version → needs human review again.
+        # Text updated 2026-12-12; English re-approved by the product owner 2026-12-13.
         name="Leave, then call 911",
         phone="911",
         url="https://www.peoplesgasdelivery.com/safety/emergency",
-        reviewed=False,
+        reviewed=True,  # EN approved by product owner 2026-12-13
+        reviewed_es=False,
         message={
             "en": "If you smell gas: leave the building now. Don't use switches, "
             "phones or flames inside. Once outside, call 911 or the Peoples Gas emergency "
@@ -95,7 +97,8 @@ ROUTES: dict[EmergencyKind, Route] = {
         name="City of Chicago Domestic Violence Helpline (24/7)",
         phone="1-877-863-6338",
         url="https://www.chicago.gov/city/en/depts/fss/provdrs/dom_violence/svcs/domestic_violencehelpline.html",
-        reviewed=False,
+        reviewed=True,  # EN approved by product owner 2026-12-13
+        reviewed_es=False,
         message={
             "en": "If you are in danger right now, call 911. For confidential help any time, "
             "call or text the City of Chicago Domestic Violence Helpline at 1-877-863-6338.",
@@ -110,7 +113,8 @@ ROUTES: dict[EmergencyKind, Route] = {
         name="Report no heat (311)",
         phone="311",
         url="https://www.chicago.gov/city/en/depts/bldgs/supp_info/chicago-heat-ordinance.html",
-        reviewed=False,
+        reviewed=True,  # EN approved by product owner 2026-12-13
+        reviewed_es=False,
         message={
             "en": "No heat with a baby, older adult or someone sick is urgent. If anyone is "
             'very cold, confused or unwell, call 911. Otherwise report "No Heat" to 311 now '

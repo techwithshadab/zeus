@@ -64,7 +64,8 @@ def test_verified_official_numbers_are_present():
     assert "September 15 to June 1" in ROUTES[K.NO_HEAT_VULNERABLE].message["en"]
 
 
-def test_unreviewed_routes_are_listed_for_the_release_gate():
-    unreviewed = sorted(k.value for k, r in ROUTES.items() if not r.reviewed)
+def test_review_status_matches_the_release_gate():
+    assert all(r.reviewed for r in ROUTES.values())  # English approved 2026-12-13
+    pending_es = sorted(k.value for k, r in ROUTES.items() if not r.reviewed_es)
     # Must match docs/review-2026-12-12.md "T1 routes pending human review"
-    assert unreviewed == ["dv", "gas", "no_heat_vulnerable"]
+    assert pending_es == ["dv", "gas", "no_heat_vulnerable"]
