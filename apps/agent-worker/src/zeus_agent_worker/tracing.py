@@ -101,6 +101,20 @@ class Tracer:
             except Exception:  # noqa: BLE001
                 log.debug("trace span close failed", exc_info=True)
 
+    @property
+    def active(self) -> bool:
+        return self._client is not None
+
+    def delete_traces(self, trace_ids) -> None:
+        """Delete traces by id ("Delete my data", contracts §7) via the Langfuse public API
+        (``DELETE /api/public/traces`` with ``traceIds``). Raises on failure so the caller can
+        retry; deletion is asynchronous on the Langfuse side."""
+        if self._client is None:
+            raise RuntimeError("Langfuse is not configured")
+        ids = [str(t) for t in trace_ids]
+        if ids:
+            self._client.api.trace.delete_multiple(trace_ids=ids)
+
     def flush(self) -> None:
         if self._client is not None:
             try:

@@ -68,8 +68,9 @@ classDiagram
 | `concierge.py` | `ROUTE_SCHEMA` (JSON schema), `SYSTEM_PROMPT`, `Route`, `from_structured()`, T2 keyword floor `apply_floor()` |
 | `orchestrator.py` | `TurnRequest`, `Orchestrator.run()`, `VERIFY_SCHEMA`, `NOT_ENABLED` fixed escalations |
 | `grounding.py` | `trust_level_for(url)`, `SourceRegistry`, `StreamFilter` (`[[url]]` → `[^cN]`, `<<OUTCOME:…>>` capture) |
-| `queue.py` | Redis Streams `Worker`, `enqueue()`, key helpers |
-| `tracing.py` | `Tracer` (Langfuse v5, fail-safe), `redact()` |
+| `queue.py` | Redis Streams `Worker`, `enqueue()`, key helpers; runs the housekeeping loops |
+| `housekeeping.py` | Crashed-worker recovery (`recover_stale_turns`), "Delete my data" jobs (`process_deletion`, Langfuse trace deletion with retries) |
+| `tracing.py` | `Tracer` (Langfuse v5, fail-safe), `redact()`, `delete_traces()` |
 | `main.py` | App factory, lifespan starts `Worker.run_forever()`, `/healthz` |
 
 ### 2.2 Sandbox: options for every Claude Code subprocess
@@ -116,6 +117,8 @@ stateDiagram-v2
 - **Panels** are emitted as soon as a matching tool result arrives (`get_building_dossier` → `building_dossier`, `get_area_profile` → `area_profile`, `get_area_crime_facts` → `area_crime_facts`, `get_live_conditions` → `live_conditions`).
 - **Outcome**: the agent ends with `<<OUTCOME:resolved|escalated>>`. The filter hides and captures it, defaulting to `resolved`.
 - **Failure**: any exception yields `error(internal)` then `done(escalated)`. The Resident never sees a stack trace.
+- **Routing context**: the Concierge gets the last 4 turns (JSON, `[{role, text, module?, journey?}]`) plus the current message. After the model, the deterministic layers run in order: follow-up rule → home-conditions override → T2 floor. **Follow-up rule**: a short (≤ 6 words) or elliptical (≤ 12 words, starting "what about / and / also / ¿y …") message with no strong signal for another Module inherits the previous assistant turn's Module and Journey (an explicit journey hint in the message wins; nothing is inherited from `out_of_scope`). When the model returns Housing with `journey: null`, the UI hint and then the deterministic journey hints fill it (e.g. Airbnb / short-term rental / "list my unit" → landlord).
+- **Crashed-worker recovery**: on start and every 5 min the worker `XAUTOCLAIM`s turn jobs idle for more than `2 × AGENT_TURN_TIMEOUT_SECONDS`. If the turn's event stream already ends in `done` the job is only acked; otherwise `error(code="interrupted")` + `done(escalated, T3)` are appended and the job is acked. The turn is never re-run (no double spend).
 
 ### 2.4 Redis protocol
 
@@ -124,9 +127,11 @@ stateDiagram-v2
 | `zeus:turns` | Stream, group `agent-workers` | api `XADD` → worker `XREADGROUP`/`XACK` | `MAXLEN ~10000` |
 | `zeus:turn:{turn_id}:events` | Stream, field `e` = `{event, data}` JSON | worker `XADD` → api `XREAD` (tail) | `EXPIRE 3600`, `MAXLEN ~2000` |
 | `zeus:spend:{YYYYMMDD}` | String (float) | worker `INCRBYFLOAT` | 3 days |
+| `zeus:deletions` | Stream, group `agent-workers`, field `job` = `{trace_ids, turn_ids, attempt}` | api `XADD` on `DELETE /v1/me` → worker (Langfuse trace + turn-stream deletion) | `MAXLEN ~10000` |
+| `zeus:rid:{rid}:turns` | Set of turn ids | api `SADD` per turn → api reads on `DELETE /v1/me` | `EXPIRE 3600` |
 | `zeus:rl:rid:{rid}`, `zeus:rl:ip:{ip}` | Counter | api `INCR` + 60 s `EXPIRE` | 60 s |
 
-Job payload = `TurnRequest` (`turn_id, conversation_id, message_id, text, journey, address_id, history[≤8]`).
+Job payload = `TurnRequest` (`turn_id, conversation_id, message_id, text, journey, address_id, history[≤8]`). History entries are `{role, text}`; assistant entries also carry the routed `module`/`journey`, which the API persists on `app.messages` from the `done` event.
 
 ## 3. api
 
@@ -147,7 +152,7 @@ Job payload = `TurnRequest` (`turn_id, conversation_id, message_id, text, journe
 
 | Function / MCP tool | Reads | Notes |
 |---|---|---|
-| `resolve_location(query)` | `serving.address_index` | Exact normalised match → trigram (≥ 0.6, house number must match) → `resolved | ambiguous | not_found | outside_chicago`; also accepts "lat, lon" |
+| `resolve_location(query)` | `serving.address_index` | Exact normalised match (every street-name spelling, `zeus_data.street_names`) → trigram (≥ 0.6, house number must match; same canonical address = exact) → `resolved | ambiguous | not_found | outside_chicago`; also accepts "lat, lon" |
 | `get_building_dossier(building_id, pin14?)` | `building_dossier`, `parcel_summary` | `taxpayer_of_record` labelled; 311 counts < 3 dropped again |
 | `get_area_profile(n)` | `area_profile`, `citywide_summary` | Citywide values are context, never a ranking |
 | `get_area_crime_facts(n)` | `area_crime_facts` | **Only when explicitly asked**; caveat + CPD link always included |
@@ -248,4 +253,4 @@ Extensions: `postgis`, `vector`, `pg_trgm`, `pgcrypto`. Dagster storage uses a s
 
 ## 12. Evals
 
-`make eval` runs the offline suites, which are the CI gate: safety 100%, routing ≥ 95%, grounding 100%, behaviour ≥ 90% over recorded transcripts in `evals/recordings/`. `make eval-live EVAL_ARGS="--judge"` replays the datasets against the running stack, with an LLM judge, Langfuse dataset runs, and `--record` to refresh recordings. Last live run (2026-12-12): behaviour 25/25 with the judge, routing 19/20.
+`make eval` runs the offline suites, which are the CI gate: safety 100%, routing ≥ 95%, grounding 100%, behaviour ≥ 90% over recorded transcripts in `evals/recordings/`. `make eval-live EVAL_ARGS="--judge"` replays the datasets against the running stack, with an LLM judge, Langfuse dataset runs, and `--record` to refresh recordings. Last live run (2026-12-12): behaviour 25/25 with the judge, routing 19/20 (the miss, r-ll-02, was journey `null` instead of `landlord`; fixed by the journey fallback above, not yet re-run live). Routing items may carry `history` (follow-ups: offline it goes to the Concierge layers, live the resident turns are replayed in the same conversation first) and `simulate_journey` (offline: the journey a mistaken model returns).

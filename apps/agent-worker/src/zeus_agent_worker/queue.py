@@ -5,6 +5,9 @@
   tails this and relays it to the browser as SSE.
 * Guards: bounded concurrency (pool size), per-turn timeout, global daily
   spend cap with automatic refusal (architecture §15.2).
+* Housekeeping (``housekeeping.py``): crashed-worker recovery of stale turn jobs
+  (on start and every ``RECOVERY_INTERVAL_S``) and "Delete my data" jobs from
+  ``zeus:deletions`` (Langfuse traces + turn event streams).
 """
 
 from __future__ import annotations
@@ -20,7 +23,7 @@ from datetime import UTC, datetime
 import redis.asyncio as aioredis
 from zeus_core.settings import LimitsSettings
 
-from zeus_agent_worker import events
+from zeus_agent_worker import events, housekeeping
 from zeus_agent_worker.orchestrator import Orchestrator, TurnRequest
 
 log = logging.getLogger("zeus.queue")
@@ -28,6 +31,7 @@ log = logging.getLogger("zeus.queue")
 JOBS = "zeus:turns"
 GROUP = "agent-workers"
 EVENTS_TTL_S = 3600
+RECOVERY_INTERVAL_S = 5 * 60
 
 
 def events_key(turn_id: str) -> str:
@@ -44,20 +48,84 @@ async def enqueue(r: aioredis.Redis, req: TurnRequest) -> None:
 
 
 class Worker:
-    def __init__(self, r: aioredis.Redis, orch: Orchestrator, limits: LimitsSettings) -> None:
+    def __init__(
+        self,
+        r: aioredis.Redis,
+        orch: Orchestrator,
+        limits: LimitsSettings,
+        delete_traces: housekeeping.TraceDeleter | None = None,
+    ) -> None:
         self._r = r
         self._orch = orch
         self._limits = limits
         self._sem = asyncio.Semaphore(limits.agent_worker_pool_size)
         self._consumer = f"{socket.gethostname()}"
         self._stop = asyncio.Event()
+        self._delete_traces = delete_traces
+
+    @property
+    def stale_after_ms(self) -> int:
+        """A job pending this long belongs to a dead worker (a live one finishes or times out)."""
+        return 2 * self._limits.agent_turn_timeout_seconds * 1000
 
     async def _ensure_group(self) -> None:
-        with contextlib.suppress(aioredis.ResponseError):  # BUSYGROUP = already exists
-            await self._r.xgroup_create(JOBS, GROUP, id="0", mkstream=True)
+        for stream in (JOBS, housekeeping.DELETIONS):
+            with contextlib.suppress(aioredis.ResponseError):  # BUSYGROUP = already exists
+                await self._r.xgroup_create(stream, GROUP, id="0", mkstream=True)
+
+    async def recover_once(self) -> int:
+        """Close stale turn jobs and re-run stale deletion jobs; never raises."""
+        n = 0
+        try:
+            n = await housekeeping.recover_stale_turns(
+                self._r, JOBS, GROUP, self._consumer, self.stale_after_ms, events_key
+            )
+            await housekeeping.recover_stale_deletions(
+                self._r, GROUP, self._consumer, self._delete_traces
+            )
+        except Exception:  # noqa: BLE001 — housekeeping must never take the worker down
+            log.warning("stale-job recovery failed", exc_info=True)
+        return n
+
+    async def _recovery_loop(self) -> None:
+        while not self._stop.is_set():
+            await self.recover_once()
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(self._stop.wait(), RECOVERY_INTERVAL_S)
+
+    async def _deletions_loop(self) -> None:
+        while not self._stop.is_set():
+            try:
+                resp = await self._r.xreadgroup(
+                    GROUP, self._consumer, {housekeeping.DELETIONS: ">"}, count=10, block=5000
+                )
+                for _stream, entries in resp or []:
+                    for entry_id, fields in entries:
+                        await housekeeping.handle_deletion_entry(
+                            self._r, GROUP, entry_id, fields, self._delete_traces
+                        )
+            except asyncio.CancelledError:
+                raise
+            except Exception:  # noqa: BLE001
+                log.warning("deletion loop error; retrying", exc_info=True)
+                await asyncio.sleep(5)
 
     async def run_forever(self) -> None:
         await self._ensure_group()
+        side = [
+            asyncio.create_task(self._recovery_loop()),
+            asyncio.create_task(self._deletions_loop()),
+        ]
+        try:
+            await self._run_turns()
+        finally:
+            for t in side:
+                t.cancel()
+            for t in side:
+                with contextlib.suppress(asyncio.CancelledError, Exception):
+                    await t
+
+    async def _run_turns(self) -> None:
         tasks: set[asyncio.Task] = set()
         while not self._stop.is_set():
             free = self._limits.agent_worker_pool_size - (len(tasks))

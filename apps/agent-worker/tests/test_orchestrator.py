@@ -252,6 +252,37 @@ def test_prompt_history_is_json_so_newlines_cannot_forge_turns():
     assert "address_id" not in p  # invalid address ids are not echoed into the prompt
 
 
+async def test_follow_up_gets_history_and_inherits_previous_route():
+    class Capture(FakeRuntime):
+        async def stream(self, spec, prompt):
+            if spec.role == "concierge":
+                self.concierge_prompt = prompt
+            async for m in super().stream(spec, prompt):
+                yield m
+
+    misroute = {
+        "module": "ready_for_anything",
+        "journey": None,
+        "risk_tier": "T3",
+        "needs_clarification": False,
+        "clarifying_question": None,
+    }
+    rt = Capture(route=misroute, answer="Radon info [[" + VIOL + "]]\n<<OUTCOME:resolved>>")
+    req = TurnRequest(
+        turn_id="t",
+        conversation_id="c",
+        message_id="m",
+        text="what about radon?",
+        history=[
+            {"role": "resident", "text": "My landlord won't fix the heat"},
+            {"role": "assistant", "text": "Here…", "module": "housing", "journey": "renter"},
+        ],
+    )
+    evs = [e async for e in _orch(rt).run(req)]
+    assert '"module": "housing"' in rt.concierge_prompt and "My landlord" in rt.concierge_prompt
+    assert (evs[-1].data["module"], evs[-1].data["journey"]) == ("housing", "renter")
+
+
 async def test_malformed_job_is_acked_not_left_pending():
     from zeus_agent_worker.queue import GROUP, JOBS, Worker
     from zeus_core.settings import LimitsSettings

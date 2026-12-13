@@ -288,6 +288,8 @@ def check_routing_offline(item: dict) -> Result:
         if sim == "emergency":
             sim = "out_of_scope"  # a model never returns this; the classifier must catch it
         j = item.get("journey")
+        if "simulate_journey" in item:  # the journey a mistaken model returns (e.g. null)
+            j = item["simulate_journey"]
         model = {
             "module": sim,
             "journey": j if (sim == "housing" and j not in (None, "any")) else None,
@@ -295,7 +297,7 @@ def check_routing_offline(item: dict) -> Result:
             "needs_clarification": False,
             "clarifying_question": None,
         }
-        r = concierge.from_structured(model, item["text"], item.get("hint"))
+        r = concierge.from_structured(model, item["text"], item.get("hint"), item.get("history"))
         module, journey, tier = r.module, r.journey, r.risk_tier
     fails = _route_ok(item, module, journey, tier)
     return Result(

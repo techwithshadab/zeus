@@ -6,6 +6,7 @@ Postgres admin credentials are available (same convention as zeus_data.testing).
 
 from __future__ import annotations
 
+import json
 import os
 import uuid
 from pathlib import Path
@@ -26,6 +27,8 @@ class FakeRedis:
     def __init__(self) -> None:
         self.kv: dict[str, int] = {}
         self.deleted: list[str] = []
+        self.sets: dict[str, set] = {}
+        self.streams: dict[str, list[dict]] = {}
 
     async def incr(self, key):
         self.kv[key] = self.kv.get(key, 0) + 1
@@ -34,9 +37,21 @@ class FakeRedis:
     async def expire(self, key, ttl):
         return True
 
-    async def delete(self, key):
-        self.deleted.append(key)
-        self.kv.pop(key, None)
+    async def delete(self, *keys):
+        for key in keys:
+            self.deleted.append(key)
+            self.kv.pop(key, None)
+            self.sets.pop(key, None)
+
+    async def sadd(self, key, *members):
+        self.sets.setdefault(key, set()).update(members)
+
+    async def smembers(self, key):
+        return {m.encode() for m in self.sets.get(key, set())}
+
+    async def xadd(self, key, fields, maxlen=None, approximate=True):
+        self.streams.setdefault(key, []).append(fields)
+        return "1-0"
 
     async def aclose(self):
         return None
@@ -158,10 +173,10 @@ def test_delete_me_cascades_and_writes_content_free_audit(monkeypatch, app_db_ur
             mid = str(uuid.uuid4())
             conn.execute(
                 text(
-                    "INSERT INTO app.messages (id, conversation_id, role, text) "
-                    "VALUES (:m, :c, 'assistant', 'secret answer')"
+                    "INSERT INTO app.messages (id, conversation_id, role, text, trace_id) "
+                    "VALUES (:m, :c, 'assistant', 'secret answer', :t)"
                 ),
-                {"m": mid, "c": cid},
+                {"m": mid, "c": cid, "t": f"trace-{r}"},
             )
             conn.execute(
                 text(
@@ -180,13 +195,19 @@ def test_delete_me_cascades_and_writes_content_free_audit(monkeypatch, app_db_ur
 
     with TestClient(create_app()) as c:
         fake = FakeRedis()
+        fake.sets[f"zeus:rid:{rid}:turns"] = {"turn-1"}
         c.app.state.redis = fake
         c.cookies.set(identity.COOKIE, identity.encode(SECRET, rid))
         r = c.delete("/v1/me")
         assert r.status_code == 204 and "Max-Age=0" in r.headers["set-cookie"]
         assert f"zeus:rl:rid:{rid}" in fake.deleted
+        # live turn streams go now; traces are queued for the agent-worker (content-free job)
+        assert "zeus:turn:turn-1:events" in fake.deleted
+        jobs = [json.loads(f["job"]) for f in fake.streams.get("zeus:deletions", [])]
+        assert jobs == [{"trace_ids": [f"trace-{rid}"], "turn_ids": ["turn-1"], "attempt": 0}]
         c.cookies.set(identity.COOKIE, identity.encode(SECRET, rid))
         assert c.delete("/v1/me").status_code == 204  # idempotent
+        assert len(fake.streams["zeus:deletions"]) == 1  # nothing left to delete
 
     with sync.connect() as conn:
 
@@ -205,3 +226,105 @@ def test_delete_me_cascades_and_writes_content_free_audit(monkeypatch, app_db_ur
         rows = conn.execute(text("SELECT event, resident_hash FROM app.audit_log")).all()
         assert rows == [("resident_deleted", resident_hash(SECRET, rid))]  # once, not twice
     sync.dispose()
+
+
+def test_delete_still_204_when_redis_is_down(monkeypatch, app_db_url):
+    plain = app_db_url.set(drivername="postgresql").render_as_string(hide_password=False)
+    _env(monkeypatch, plain)
+    rid = str(uuid.uuid4())
+    sync = create_engine(app_db_url)
+    with sync.begin() as conn:
+        conn.execute(text("INSERT INTO app.residents (id) VALUES (:r)"), {"r": rid})
+        cid = conn.execute(
+            text("INSERT INTO app.conversations (resident_id) VALUES (:r) RETURNING id"),
+            {"r": rid},
+        ).scalar_one()
+        conn.execute(
+            text(
+                "INSERT INTO app.messages (id, conversation_id, role, text, trace_id) "
+                "VALUES (:m, :c, 'assistant', 'a', 'tr-1')"
+            ),
+            {"m": str(uuid.uuid4()), "c": cid},
+        )
+
+    class DownRedis(FakeRedis):
+        async def delete(self, *keys):
+            raise ConnectionError
+
+        async def smembers(self, key):
+            raise ConnectionError
+
+        async def xadd(self, *a, **k):
+            raise ConnectionError
+
+    with TestClient(create_app()) as c:
+        c.app.state.redis = DownRedis()
+        c.cookies.set(identity.COOKIE, identity.encode(SECRET, rid))
+        assert c.delete("/v1/me").status_code == 204
+    with sync.connect() as conn:
+        n = conn.execute(text("SELECT count(*) FROM app.residents WHERE id = :r"), {"r": rid})
+        assert n.scalar_one() == 0
+    sync.dispose()
+
+
+def test_assistant_turns_carry_routed_module_and_journey(monkeypatch, app_db_url):
+    """_persist stores the routed Module/Journey; the next turn's history carries them."""
+    import asyncio
+
+    from sqlalchemy.ext.asyncio import create_async_engine
+    from zeus_api.routes.conversations import _history_turn, _persist, _Turn
+
+    rid = str(uuid.uuid4())
+    sync = create_engine(app_db_url)
+    with sync.begin() as conn:
+        conn.execute(text("INSERT INTO app.residents (id) VALUES (:r)"), {"r": rid})
+        cid = str(
+            conn.execute(
+                text(
+                    "INSERT INTO app.conversations (resident_id, journey) "
+                    "VALUES (:r, 'buyer') RETURNING id"
+                ),
+                {"r": rid},
+            ).scalar_one()
+        )
+
+    async def run():
+        eng = create_async_engine(app_db_url.set(drivername="postgresql+psycopg"))
+        req = type("R", (), {})()
+        req.app = type("A", (), {})()
+        req.app.state = type("S", (), {"engine": eng})()
+        for journey, done in (
+            (
+                "buyer",
+                {
+                    "outcome": "resolved",
+                    "risk_tier": "T3",
+                    "module": "housing",
+                    "journey": "renter",
+                },
+            ),
+            ("buyer", {"outcome": "emergency", "risk_tier": "T1"}),  # no routing → hint kept
+        ):
+            t = _Turn()
+            t.answer, t.done = ["hi"], {**done, "trace_id": "tr"}
+            await _persist(req, str(uuid.uuid4()), cid, journey, t)
+        await eng.dispose()
+
+    asyncio.run(run())
+    with sync.connect() as conn:
+        rows = conn.execute(
+            text(
+                "SELECT role, text, module, journey FROM app.messages "
+                "WHERE conversation_id = :c ORDER BY outcome DESC"
+            ),
+            {"c": cid},
+        ).all()
+    sync.dispose()
+    assert [(r.module, r.journey) for r in rows] == [("housing", "renter"), (None, "buyer")]
+    assert _history_turn(rows[0]) == {
+        "role": "assistant",
+        "text": "hi",
+        "module": "housing",
+        "journey": "renter",
+    }
+    assert _history_turn(rows[1]) == {"role": "assistant", "text": "hi"}

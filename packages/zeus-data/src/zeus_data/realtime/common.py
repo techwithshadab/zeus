@@ -12,6 +12,7 @@ from zeus_data import registry
 from zeus_data._common import ToolError, citation
 from zeus_data.models import Citation, DataHealth
 from zeus_data.realtime.client import Deadline, lit, now, query
+from zeus_data.street_names import name_variants
 
 #: Street-type abbreviations as they appear in City/County address strings.
 STREET_TYPES = frozenset(
@@ -122,24 +123,40 @@ def address_key(address: str | None) -> AddressKey | None:
     return AddressKey(number, direction, " ".join(rest), street_type)
 
 
+def soql_in(field: str, values: Iterable[str]) -> str:
+    """``field='a'`` or ``field in ('a', 'b')`` — every value escaped with :func:`lit`."""
+    vals = list(dict.fromkeys(values))
+    if not vals:
+        raise ToolError("invalid_input", "No value to match.")
+    if len(vals) == 1:
+        return f"{field}={lit(vals[0])}"
+    return f"{field} in (" + ", ".join(lit(v) for v in vals) + ")"
+
+
 def soql_match_components(keys: Iterable[AddressKey], *, name_has_type: bool = False) -> str:
     """``(street_number=.. AND street_direction=.. AND street_name=..) OR ...``.
 
     City datasets split addresses into parts; Building Permits keeps the type inside
-    ``street_name`` (``"BELMONT AVE"``), hence ``name_has_type``.
+    ``street_name`` (``"BELMONT AVE"``), hence ``name_has_type``. Every known spelling of the
+    street name is matched (``street_names.name_variants``: "LA SALLE" / "LASALLE", ...).
     """
     clauses = []
     for k in keys:
+        names = name_variants(k.name)
         parts = [f"street_number={lit(k.number)}"]
         if k.direction:
             parts.append(f"street_direction={lit(k.direction)}")
         if name_has_type:
             if k.street_type:
-                parts.append(f"street_name={lit(k.name + ' ' + k.street_type)}")
+                parts.append(soql_in("street_name", [f"{n} {k.street_type}" for n in names]))
             else:
-                parts.append(f"starts_with(street_name, {lit(k.name + ' ')})")
+                parts.append(
+                    "("
+                    + " OR ".join(f"starts_with(street_name, {lit(n + ' ')})" for n in names)
+                    + ")"
+                )
         else:
-            parts.append(f"street_name={lit(k.name)}")
+            parts.append(soql_in("street_name", names))
         clauses.append("(" + " AND ".join(parts) + ")")
     if not clauses:
         raise ToolError("not_found", "No street address is known for this building.")
@@ -149,10 +166,12 @@ def soql_match_components(keys: Iterable[AddressKey], *, name_has_type: bool = F
 def soql_match_string(field: str, keys: Iterable[AddressKey]) -> str:
     """Match a single free-text address column by ``number dir name`` with or without type."""
     clauses = []
+    col = f"upper(trim({field}))"
     for k in keys:
-        col = f"upper(trim({field}))"
-        clauses.append(f"{col}={lit(k.prefix)}")
-        clauses.append(f"starts_with({col}, {lit(k.prefix + ' ')})")
+        for name in name_variants(k.name):
+            prefix = " ".join(p for p in (k.number, k.direction, name) if p)
+            clauses.append(f"{col}={lit(prefix)}")
+            clauses.append(f"starts_with({col}, {lit(prefix + ' ')})")
     if not clauses:
         raise ToolError("not_found", "No street address is known for this building.")
     return " OR ".join(clauses)
